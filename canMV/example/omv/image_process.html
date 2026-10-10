@@ -1,0 +1,361 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/omv/image_process.html">https://www.kendryte.com/k230_canmv/zh/main/example/omv/image_process.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>影象處理例程講解<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>概述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>在 OpenMV 中，有許多影象處理函式用於不同的影象操作和特徵處理。這些函式可以幫助你實現各種視覺任務，如影象增強、降噪、二值化、邊緣檢測等。</p>
+<p>CanMV支援OpenMV演算法，同樣可以使用這些函式</p>
+</section>
+<section id="id3">
+<h2>影象處理函式說明<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>影象增強與校正<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">histeq</span></code></strong>: 直方圖均衡化</p>
+<ul class="simple">
+<li><p>用於增強影象的對比度，使影象的直方圖分佈更均勻。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">histeq</span><span class="p">()</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">gamma_corr</span></code></strong>: Gamma 校正</p>
+<ul class="simple">
+<li><p>調整影象的亮度和對比度。Gamma 值大於 1 可以增加對比度，Gamma 值小於 1 可以減小對比度。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">gamma_corr</span><span class="p">(</span><span class="mf">1.5</span><span class="p">)</span>  <span class="c1"># Gamma 值为 1.5</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">rotation_corr</span></code></strong>: 旋轉校正</p>
+<ul class="simple">
+<li><p>校正影象中的旋轉誤差。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">rotation_corr</span><span class="p">(</span><span class="mf">0.5</span><span class="p">)</span>  <span class="c1"># 校正旋转误差，校正角度为 0.5 弧度</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">lens_corr</span></code></strong>: 鏡頭畸變校正</p>
+<ul class="simple">
+<li><p>校正鏡頭的幾何畸變，通常用於糾正魚眼鏡頭的畸變。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">lens_corr</span><span class="p">(</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># 校正畸变，校正系数为 1.0</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id5">
+<h3>濾波與降噪<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">gaussian</span></code></strong>: 高斯濾波</p>
+<ul class="simple">
+<li><p>用於平滑影象，減少噪聲。高斯濾波透過均值濾波的方式進行加權平均。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">gaussian</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 高斯滤波，滤波核大小为 2</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">bilateral</span></code></strong>: 雙邊濾波</p>
+<ul class="simple">
+<li><p>旨在平滑影象同時保留邊緣。雙邊濾波結合了空間域和顏色域的平滑。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">bilateral</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">75</span><span class="p">,</span> <span class="mi">75</span><span class="p">)</span>  <span class="c1"># 双边滤波，空间域、颜色域的标准差分别为 5、75</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">median</span></code></strong>: 中值濾波</p>
+<ul class="simple">
+<li><p>去除影象中的噪聲，特別是椒鹽噪聲。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 中值滤波，窗口大小为 3x3</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">mean</span></code></strong>: 均值濾波</p>
+<ul class="simple">
+<li><p>平滑影象，透過計算鄰域畫素的均值來降低噪聲。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 均值滤波，窗口大小为 3x3</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id6">
+<h3>二值化與形態學操作<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">binary</span></code></strong>: 二值化</p>
+<ul class="simple">
+<li><p>將影象轉換為二值影象，根據閾值將畫素分為黑白兩種顏色。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([(</span><span class="mi">100</span><span class="p">,</span> <span class="mi">255</span><span class="p">)])</span>  <span class="c1"># 二值化，阈值范围为 (100, 255)</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">dilate</span></code></strong>: 膨脹</p>
+<ul class="simple">
+<li><p>形態學操作，擴充套件影象中的白色區域，通常用於填補孔洞。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">dilate</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 膨胀操作，膨胀次数为 2</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">erode</span></code></strong>: 腐蝕</p>
+<ul class="simple">
+<li><p>形態學操作，收縮影象中的白色區域，通常用於去除小的噪聲。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">erode</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 腐蚀操作，腐蚀次数为 2</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">morph</span></code></strong>: 形態學操作</p>
+<ul class="simple">
+<li><p>進行復雜的形態學操作，如開運算、閉運算等。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">morph</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">morph</span><span class="o">.</span><span class="n">MORPH_CLOSE</span><span class="p">)</span>  <span class="c1"># 形态学操作，闭运算</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id7">
+<h3>邊緣檢測<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">laplacian</span></code></strong>: 拉普拉斯邊緣檢測</p>
+<ul class="simple">
+<li><p>用於檢測影象中的邊緣。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">laplacian</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 拉普拉斯边缘检测，窗口大小为 3</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">sobel</span></code></strong>: Sobel 邊緣檢測</p>
+<ul class="simple">
+<li><p>另一種用於邊緣檢測的濾波器。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">sobel</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># Sobel 边缘检测，窗口大小为 3</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id8">
+<h3>極座標轉換<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">linpolar</span></code></strong>: 線性極座標轉換</p>
+<ul class="simple">
+<li><p>將影象從笛卡爾座標系轉換到極座標系。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">linpolar</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># 线性极坐标转换，半径步长为 10</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">logpolar</span></code></strong>: 對數極座標轉換</p>
+<ul class="simple">
+<li><p>將影象從笛卡爾座標系轉換到對數極座標系。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">logpolar</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>  <span class="c1"># 对数极坐标转换，半径步长为 10</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id9">
+<h3>影象反轉與模式<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">negate</span></code></strong>: 反轉影象</p>
+<ul class="simple">
+<li><p>將影象中的所有畫素值取反。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">negate</span><span class="p">()</span>  <span class="c1"># 反转图像</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">midpoint</span></code></strong>: 中值模式</p>
+<ul class="simple">
+<li><p>返回影象中值的畫素。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">midpoint</span><span class="p">()</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">mode</span></code></strong>: 模式值</p>
+<ul class="simple">
+<li><p>返回影象中最常見的畫素值。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">mode</span><span class="p">()</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id10">
+<h3>總結<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h3>
+<p>這些函式可以用來執行各種影象處理任務：</p>
+<ul class="simple">
+<li><p><strong>影象增強與校正</strong>: <code class="docutils literal notranslate"><span class="pre">histeq</span></code>, <code class="docutils literal notranslate"><span class="pre">gamma_corr</span></code>, <code class="docutils literal notranslate"><span class="pre">rotation_corr</span></code>, <code class="docutils literal notranslate"><span class="pre">lens_corr</span></code></p></li>
+<li><p><strong>濾波與降噪</strong>: <code class="docutils literal notranslate"><span class="pre">gaussian</span></code>, <code class="docutils literal notranslate"><span class="pre">bilateral</span></code>, <code class="docutils literal notranslate"><span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">mean</span></code></p></li>
+<li><p><strong>二值化與形態學操作</strong>: <code class="docutils literal notranslate"><span class="pre">binary</span></code>, <code class="docutils literal notranslate"><span class="pre">dilate</span></code>, <code class="docutils literal notranslate"><span class="pre">erode</span></code>, <code class="docutils literal notranslate"><span class="pre">morph</span></code></p></li>
+<li><p><strong>邊緣檢測</strong>: <code class="docutils literal notranslate"><span class="pre">laplacian</span></code>, <code class="docutils literal notranslate"><span class="pre">sobel</span></code></p></li>
+<li><p><strong>極座標轉換</strong>: <code class="docutils literal notranslate"><span class="pre">linpolar</span></code>, <code class="docutils literal notranslate"><span class="pre">logpolar</span></code></p></li>
+<li><p><strong>影象反轉與模式</strong>: <code class="docutils literal notranslate"><span class="pre">negate</span></code>, <code class="docutils literal notranslate"><span class="pre">midpoint</span></code>, <code class="docutils literal notranslate"><span class="pre">mode</span></code></p></li>
+</ul>
+<p>可以根據實際需要選擇合適的影象處理函式來處理和分析影象。</p>
+</section>
+</section>
+<section id="id11">
+<h2>示例<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h2>
+<p>這裡只列舉一個影象二值化demo，具體demo還請檢視韌體自帶虛擬隨身碟中的例程</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 颜色二值化滤波示例</span>
+<span class="c1">#</span>
+<span class="c1"># 这个脚本展示了二值化图像滤波。您可以传递任意数量的阈值来对图像进行分割。</span>
+<span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">gc</span><span class="o">,</span> <span class="nn">sys</span>
+
+<span class="kn">from</span> <span class="nn">media.sensor</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.display</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">DETECT_WIDTH</span> <span class="o">=</span> <span class="n">ALIGN_UP</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+<span class="n">DETECT_HEIGHT</span> <span class="o">=</span> <span class="mi">480</span>
+
+<span class="c1"># 使用工具 -&gt; 机器视觉 -&gt; 阈值编辑器来选择更好的阈值。</span>
+<span class="n">red_threshold</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">100</span><span class="p">,</span>   <span class="mi">0</span><span class="p">,</span><span class="mi">127</span><span class="p">,</span>   <span class="mi">0</span><span class="p">,</span><span class="mi">127</span><span class="p">)</span> <span class="c1"># L A B</span>
+<span class="n">green_threshold</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">100</span><span class="p">,</span>   <span class="o">-</span><span class="mi">128</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span>   <span class="mi">0</span><span class="p">,</span><span class="mi">127</span><span class="p">)</span> <span class="c1"># L A B</span>
+<span class="n">blue_threshold</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">100</span><span class="p">,</span>   <span class="o">-</span><span class="mi">128</span><span class="p">,</span><span class="mi">127</span><span class="p">,</span>   <span class="o">-</span><span class="mi">128</span><span class="p">,</span><span class="mi">0</span><span class="p">)</span> <span class="c1"># L A B</span>
+
+<span class="n">sensor</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">def</span> <span class="nf">camera_init</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">sensor</span>
+
+    <span class="c1"># 使用默认配置构造一个Sensor对象</span>
+    <span class="n">sensor</span> <span class="o">=</span> <span class="n">Sensor</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span><span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">)</span>
+    <span class="c1"># sensor复位</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="c1"># 设置水平镜像</span>
+    <span class="c1"># sensor.set_hmirror(False)</span>
+    <span class="c1"># 设置垂直翻转</span>
+    <span class="c1"># sensor.set_vflip(False)</span>
+
+    <span class="c1"># 设置通道 0 输出大小</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_framesize</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span><span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">)</span>
+    <span class="c1"># 设置通道 0 输出格式</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_pixformat</span><span class="p">(</span><span class="n">Sensor</span><span class="o">.</span><span class="n">RGB565</span><span class="p">)</span>
+
+    <span class="c1"># 使用 IDE 作为显示输出，如果您选择的屏幕无法点亮，请参考API文档中的k230_canmv_display_module_api_manual自行配置</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span> <span class="n">DETECT_WIDTH</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">DETECT_HEIGHT</span><span class="p">,</span><span class="n">fps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span><span class="n">to_ide</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="c1"># 初始化媒体管理器</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+    <span class="c1"># sensor开始运行</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">camera_deinit</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">sensor</span>
+
+    <span class="c1"># sensor停止运行</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="c1"># 销毁display</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+    <span class="c1"># 休眠</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE_SLEEP</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+    <span class="c1"># 释放媒体缓冲区</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">capture_picture</span><span class="p">():</span>
+
+    <span class="n">frame_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="n">fps</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">fps</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+
+            <span class="k">global</span> <span class="n">sensor</span>
+            <span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+
+            <span class="c1"># 测试红色阈值</span>
+            <span class="k">if</span> <span class="n">frame_count</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">:</span>
+                <span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([</span><span class="n">red_threshold</span><span class="p">])</span>
+            <span class="c1"># 测试绿色阈值</span>
+            <span class="k">elif</span> <span class="n">frame_count</span> <span class="o">&lt;</span> <span class="mi">200</span><span class="p">:</span>
+                <span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([</span><span class="n">green_threshold</span><span class="p">])</span>
+            <span class="c1"># 测试蓝色阈值</span>
+            <span class="k">elif</span> <span class="n">frame_count</span> <span class="o">&lt;</span> <span class="mi">300</span><span class="p">:</span>
+                <span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([</span><span class="n">blue_threshold</span><span class="p">])</span>
+            <span class="c1"># 测试非红色阈值</span>
+            <span class="k">elif</span> <span class="n">frame_count</span> <span class="o">&lt;</span> <span class="mi">400</span><span class="p">:</span>
+                <span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([</span><span class="n">red_threshold</span><span class="p">],</span> <span class="n">invert</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="c1"># 测试非绿色阈值</span>
+            <span class="k">elif</span> <span class="n">frame_count</span> <span class="o">&lt;</span> <span class="mi">500</span><span class="p">:</span>
+                <span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([</span><span class="n">green_threshold</span><span class="p">],</span> <span class="n">invert</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="c1"># 测试非蓝色阈值</span>
+            <span class="k">elif</span> <span class="n">frame_count</span> <span class="o">&lt;</span> <span class="mi">600</span><span class="p">:</span>
+                <span class="n">img</span><span class="o">.</span><span class="n">binary</span><span class="p">([</span><span class="n">blue_threshold</span><span class="p">],</span> <span class="n">invert</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">frame_count</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="n">frame_count</span> <span class="o">=</span> <span class="n">frame_count</span> <span class="o">+</span> <span class="mi">1</span>
+            <span class="c1"># 将结果绘制到屏幕上</span>
+            <span class="n">Display</span><span class="o">.</span><span class="n">show_image</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+            <span class="n">img</span> <span class="o">=</span> <span class="kc">None</span>
+            <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+            <span class="c1">#print(fps.fps())</span>
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">break</span>
+
+<span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="n">camera_is_init</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;camera init&quot;</span><span class="p">)</span>
+        <span class="n">camera_init</span><span class="p">()</span>
+        <span class="n">camera_is_init</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;camera capture&quot;</span><span class="p">)</span>
+        <span class="n">capture_picture</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">camera_is_init</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;camera deinit&quot;</span><span class="p">)</span>
+            <span class="n">camera_deinit</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>具體介面定義請參考 <a class="reference internal" href="../../api/openmv/image.html"><span class="std std-doc">image</span></a></p>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>

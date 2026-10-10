@@ -1,0 +1,268 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/omv/feature_decection.html">https://www.kendryte.com/k230_canmv/zh/main/example/omv/feature_decection.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>特徵值檢測例程講解<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>概述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>在 OpenMV 中，<code class="docutils literal notranslate"><span class="pre">find_hog</span></code>、<code class="docutils literal notranslate"><span class="pre">find_lines</span></code>、<code class="docutils literal notranslate"><span class="pre">find_rects</span></code>、<code class="docutils literal notranslate"><span class="pre">find_features</span></code> 和 <code class="docutils literal notranslate"><span class="pre">get_regression</span></code> 是一些用於影象處理和特徵檢測的函式。</p>
+<p>CanMV支援OpenMV演算法，同樣可以使用這些函式</p>
+</section>
+<section id="id3">
+<h2>函式說明<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="find-hog">
+<h3>find_hog<a class="headerlink" href="#find-hog" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">find_hog</span></code> 函式用於在影象中檢測使用 HOG (Histogram of Oriented Gradients) 特徵描述符的物體。HOG 是一種常用於物件檢測的特徵描述方法。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">objects</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">find_hog</span><span class="p">(</span><span class="n">roi</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">min_size</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p>roi: 可選引數，定義了一個感興趣區域 (Region of Interest)。預設值為 <code class="docutils literal notranslate"><span class="pre">None</span></code>，表示在整個影象上進行檢測。</p></li>
+<li><p>threshold: 置信度閾值。只有置信度大於這個值的檢測結果才會被返回。預設值是 <code class="docutils literal notranslate"><span class="pre">0.5</span></code>。</p></li>
+<li><p>min_size: 最小檢測物件的大小。指定為 <code class="docutils literal notranslate"><span class="pre">(width,</span> <span class="pre">height)</span></code> 的元組。預設值是 <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0)</span></code>，表示沒有最小大小限制。</p></li>
+</ul>
+</li>
+<li><p>返回值</p></li>
+</ul>
+<p>返回一個包含檢測到的物件的列表，每個物件是一個 <code class="docutils literal notranslate"><span class="pre">Rect</span></code> 物件，包含了物件的位置和大小。</p>
+</section>
+<section id="find-lines">
+<h3>find_lines<a class="headerlink" href="#find-lines" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">find_lines</span></code> 函式用於在影象中檢測直線。該函式適用於尋找影象中的長直線。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lines</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">find_lines</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">theta_margin</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">rho_margin</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul>
+<li><p>引數解釋</p>
+<ul class="simple">
+<li><p>threshold: 直線的最小長度。檢測到的直線必須超過這個長度。預設值是 <code class="docutils literal notranslate"><span class="pre">1000</span></code>。</p></li>
+<li><p>theta_margin: 角度的容忍度。單位是度。預設值是 <code class="docutils literal notranslate"><span class="pre">20</span></code>。</p></li>
+<li><p>rho_margin: 距離的容忍度。單位是畫素。預設值是 <code class="docutils literal notranslate"><span class="pre">20</span></code>。</p></li>
+</ul>
+</li>
+<li><p>返回值</p>
+<p>返回一個包含直線資訊的列表。每條直線是一個 <code class="docutils literal notranslate"><span class="pre">Line</span></code> 物件，包含了直線的起點、終點、長度和角度。</p>
+</li>
+</ul>
+</section>
+<section id="find-rects">
+<h3>find_rects<a class="headerlink" href="#find-rects" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">find_rects</span></code> 函式用於檢測影象中的矩形區域。這個函式可以用於找到影象中的方形或矩形物體。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rects</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">find_rects</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">margin</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul>
+<li><p>引數解釋</p>
+<ul class="simple">
+<li><p>threshold: 矩形的最小面積。預設值是 <code class="docutils literal notranslate"><span class="pre">2000</span></code>。</p></li>
+<li><p>margin: 矩形檢測的邊距容忍度。預設值是 <code class="docutils literal notranslate"><span class="pre">10</span></code>。</p></li>
+</ul>
+</li>
+<li><p>返回值</p>
+<p>返回一個包含矩形資訊的列表。每個矩形是一個 <code class="docutils literal notranslate"><span class="pre">Rect</span></code> 物件，包含矩形的座標和大小。</p>
+</li>
+</ul>
+</section>
+<section id="find-features">
+<h3>find_features<a class="headerlink" href="#find-features" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">find_features</span></code> 函式用於檢測影象中的特徵點。這些特徵點可以用於影象匹配、跟蹤等任務。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">features</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">find_features</span><span class="p">(</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul>
+<li><p>引數解釋</p>
+<ul class="simple">
+<li><p>algorithm: 要使用的特徵檢測演算法。常見的演算法包括 <code class="docutils literal notranslate"><span class="pre">image.FORBIDDEN</span></code>、<code class="docutils literal notranslate"><span class="pre">image.BRIEF</span></code> 等。</p></li>
+<li><p>threshold: 特徵檢測的閾值。預設值是 <code class="docutils literal notranslate"><span class="pre">10</span></code>。</p></li>
+</ul>
+</li>
+<li><p>返回值</p>
+<p>返回一個包含特徵點資訊的列表。每個特徵點是一個 <code class="docutils literal notranslate"><span class="pre">Feature</span></code> 物件，包含了特徵點的位置和其他資訊。</p>
+</li>
+</ul>
+</section>
+<section id="get-regression">
+<h3>get_regression<a class="headerlink" href="#get-regression" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">get_regression</span></code> 函式用於從影象中檢測迴歸線，即擬合資料點的直線。通常用於標記資料的趨勢或方向。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">line</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">get_regression</span><span class="p">(</span><span class="n">threshold</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">min_length</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">max_distance</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul>
+<li><p>引數解釋</p>
+<ul class="simple">
+<li><p>threshold:直線的最小長度。預設值是 <code class="docutils literal notranslate"><span class="pre">1000</span></code>。</p></li>
+<li><p>min_length: 擬合線的最小長度。預設值是 <code class="docutils literal notranslate"><span class="pre">10</span></code>。</p></li>
+<li><p>max_distance: 允許的資料點到迴歸線的最大距離。預設值是 <code class="docutils literal notranslate"><span class="pre">5</span></code>。</p></li>
+</ul>
+</li>
+<li><p>返回值</p>
+<p>返回一個包含迴歸線資訊的 <code class="docutils literal notranslate"><span class="pre">Line</span></code> 物件，表示擬合的直線。</p>
+</li>
+</ul>
+</section>
+<section id="id4">
+<h3>總結<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<p>這些函式是 OpenMV 影象處理庫中的重要工具，分別用於不同的視覺任務：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">find_hog</span></code>: 基於 HOG 特徵檢測物體。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">find_lines</span></code>: 檢測影象中的直線。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">find_rects</span></code>: 檢測影象中的矩形區域。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">find_features</span></code>: 檢測影象中的特徵點。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_regression</span></code>: 檢測影象中的迴歸線。</p></li>
+</ul>
+</section>
+</section>
+<section id="id5">
+<h2>示例<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<p>這裡只列舉一個尋找線段的demo，具體demo還請檢視韌體自帶虛擬隨身碟中的例程</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 直线检测示例</span>
+<span class="c1">#</span>
+<span class="c1"># 这个示例展示了如何在图像中找到直线。对于在图像中找到的每个直线对象，</span>
+<span class="c1"># 将返回一个包含该直线旋转的直线对象。</span>
+
+<span class="c1"># 注意：直线检测是通过霍夫变换完成的：</span>
+<span class="c1"># http://en.wikipedia.org/wiki/Hough_transform</span>
+<span class="c1"># 请阅读上述链接以获取有关 `theta` 和 `rho` 的更多信息。</span>
+
+<span class="c1"># find_lines() 找到的是无限长的直线。使用 find_line_segments() 可以找到非无限长的直线。</span>
+<span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">gc</span><span class="o">,</span> <span class="nn">sys</span>
+
+<span class="kn">from</span> <span class="nn">media.sensor</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.display</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">DETECT_WIDTH</span> <span class="o">=</span> <span class="n">ALIGN_UP</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+<span class="n">DETECT_HEIGHT</span> <span class="o">=</span> <span class="mi">480</span>
+
+<span class="c1"># 所有的直线对象都有一个 `theta()` 方法来获取其旋转角度（以度为单位）。</span>
+<span class="c1"># 你可以根据其旋转角度来过滤直线。</span>
+
+<span class="n">min_degree</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">max_degree</span> <span class="o">=</span> <span class="mi">179</span>
+
+<span class="c1"># 所有的直线对象还有 `x1()`, `y1()`, `x2()`, 和 `y2()` 方法来获取它们的端点，</span>
+<span class="c1"># 以及一个 `line()` 方法来将上述所有值作为一个包含 4 个值的元组返回给 `draw_line()` 使用。</span>
+
+<span class="c1"># 关于负的 rho 值：</span>
+<span class="c1">#</span>
+<span class="c1"># 一个 [theta+0:-rho] 元组与 [theta+180:+rho] 是一样的。</span>
+<span class="n">sensor</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">def</span> <span class="nf">camera_init</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">sensor</span>
+
+    <span class="c1"># 使用默认配置构造一个Sensor对象</span>
+    <span class="n">sensor</span> <span class="o">=</span> <span class="n">Sensor</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span><span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">)</span>
+    <span class="c1"># sensor复位</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="c1"># 设置水平镜像</span>
+    <span class="c1"># sensor.set_hmirror(False)</span>
+    <span class="c1"># 设置垂直翻转</span>
+    <span class="c1"># sensor.set_vflip(False)</span>
+
+    <span class="c1"># 设置通道 0 输出大小</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_framesize</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span><span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">)</span>
+    <span class="c1"># 设置通道 0 输出格式</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_pixformat</span><span class="p">(</span><span class="n">Sensor</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">)</span>
+    <span class="c1"># 使用 IDE 作为显示输出，如果您选择的屏幕无法点亮，请参考API文档中的k230_canmv_display_module_api_manual自行配置</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span> <span class="n">DETECT_WIDTH</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">DETECT_HEIGHT</span><span class="p">,</span><span class="n">fps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span><span class="n">to_ide</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+    <span class="c1"># 初始化媒体管理器</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+    <span class="c1"># sensor开始运行</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">camera_deinit</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">sensor</span>
+    <span class="c1"># sensor停止运行</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="c1"># 销毁显示</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+    <span class="c1"># 休眠</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE_SLEEP</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+    <span class="c1"># 释放媒体缓冲区</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">capture_picture</span><span class="p">():</span>
+
+    <span class="n">fps</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">fps</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+            <span class="k">global</span> <span class="n">sensor</span>
+            <span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+
+            <span class="c1"># `threshold` 控制在图像中找到的直线数量。只有边缘差异幅度和大于 `threshold` 的直线才会被检测到。</span>
+
+            <span class="c1"># 关于 `threshold` 的更多信息 - 图像中的每个像素都会为直线贡献一个幅度值。</span>
+            <span class="c1"># 所有贡献的总和就是该直线的幅度。然后，当直线合并时，它们的幅度会被相加。</span>
+            <span class="c1"># 注意，`threshold` 会在合并前过滤掉低幅度的直线。要查看未合并直线的幅度，请将 `theta_margin` 和 `rho_margin` 设置为 0。</span>
+
+            <span class="c1"># `theta_margin` 和 `rho_margin` 控制合并相似的直线。如果两条直线的 theta 和 rho 值差异小于该边界，它们会被合并。</span>
+
+            <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="n">img</span><span class="o">.</span><span class="n">find_lines</span><span class="p">(</span><span class="n">threshold</span> <span class="o">=</span> <span class="mi">1000</span><span class="p">,</span> <span class="n">theta_margin</span> <span class="o">=</span> <span class="mi">25</span><span class="p">,</span> <span class="n">rho_margin</span> <span class="o">=</span> <span class="mi">25</span><span class="p">):</span>
+                <span class="k">if</span> <span class="p">(</span><span class="n">min_degree</span> <span class="o">&lt;=</span> <span class="n">l</span><span class="o">.</span><span class="n">theta</span><span class="p">())</span> <span class="ow">and</span> <span class="p">(</span><span class="n">l</span><span class="o">.</span><span class="n">theta</span><span class="p">()</span> <span class="o">&lt;=</span> <span class="n">max_degree</span><span class="p">):</span>
+                    <span class="n">img</span><span class="o">.</span><span class="n">draw_line</span><span class="p">([</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">l</span><span class="o">.</span><span class="n">line</span><span class="p">()],</span> <span class="n">color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="n">l</span><span class="p">)</span>
+
+            <span class="c1"># 将结果绘制到屏幕上</span>
+            <span class="n">Display</span><span class="o">.</span><span class="n">show_image</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+            <span class="n">img</span> <span class="o">=</span> <span class="kc">None</span>
+
+            <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+            <span class="c1">#print(fps.fps())</span>
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+            <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+            <span class="k">break</span>
+
+<span class="k">def</span> <span class="nf">main</span><span class="p">():</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="n">camera_is_init</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;camera init&quot;</span><span class="p">)</span>
+        <span class="n">camera_init</span><span class="p">()</span>
+        <span class="n">camera_is_init</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;camera capture&quot;</span><span class="p">)</span>
+        <span class="n">capture_picture</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">camera_is_init</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;camera deinit&quot;</span><span class="p">)</span>
+            <span class="n">camera_deinit</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>具體介面定義請參考 <a class="reference internal" href="../../api/openmv/image.html"><span class="std std-doc">image</span></a></p>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>

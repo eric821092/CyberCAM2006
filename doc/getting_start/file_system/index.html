@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanMV K230 離線文件</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Microsoft JhengHei", sans-serif; line-height: 1.7; max-width: 1050px; margin: 0 auto; padding: 2rem; color: #1f2937; }
+    header { border-bottom: 1px solid #d1d5db; margin-bottom: 2rem; padding-bottom: 1rem; }
+    pre { overflow-x: auto; background: #111827; color: #e5e7eb; padding: 1rem; border-radius: .4rem; }
+    code { font-family: Consolas, monospace; } main img { display: block; max-width: 100%; height: auto; object-fit: contain; margin: .75rem 0; }
+    main svg { display: inline-block; width: 1em; height: 1em; vertical-align: -.125em; }
+    table { border-collapse: collapse; display: block; overflow-x: auto; } th, td { border: 1px solid #d1d5db; padding: .45rem .65rem; }
+    a { color: #0369a1; } .source { font-size: .9rem; color: #4b5563; }
+  </style>
+</head>
+<body>
+  <header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://wiki.01studio.cc/docs/canmv_k230/getting_start/file_system">https://wiki.01studio.cc/docs/canmv_k230/getting_start/file_system</a></div></header>
+  <main><h1>檔案系統</h1><p>CanMV K230系統內建了檔案系統，上電後出現的CanMV磁碟機代號就是。</p><p><img loading="lazy" alt="file_system1" src="../../assets/837cb7e347107cd7.png" width="1060" height="641" class="img_ev3q"></p><p>開啟後可以看到裡面又有2個磁碟機代號，分別是<code>sdcard</code>和<code>data</code>。</p><p><img loading="lazy" alt="file_system1" src="../../assets/c75eeb7a4c59e782.png" width="1221" height="471" class="img_ev3q"></p><ul><li><code>sdcard</code> 裡存放在一些MicroPython庫檔案、官方示例程式檔案。其中官方示例程式碼位於 <code>CanMV\examples\</code> 目錄下，<strong>由於隨身碟部分程式碼更新滯後存在差異可能無法執行，本線上教程請以01科技資料包配套的程式碼為準</strong>：</li></ul><p><img loading="lazy" alt="file_system1" src="../../assets/96520b062705147b.png" width="1980" height="1032" class="img_ev3q"></p><ul><li><code>data</code> 為使用者SD卡的剩餘可使用空間。</li></ul><p>檔案系統用途廣泛，可以存放自己程式設計的micropython程式碼檔案,以及圖片、音訊、影片等素材。</p></main>
+</body>
+</html>

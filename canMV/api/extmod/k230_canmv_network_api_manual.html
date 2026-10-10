@@ -1,0 +1,387 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_network_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_network_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="network-api">
+<h1><code class="docutils literal notranslate"><span class="pre">network</span></code> 模組 API 手冊<a class="headerlink" href="#network-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>本模組主要用於配置和檢視網路引數，配置完成後，方可使用 <code class="docutils literal notranslate"><span class="pre">socket</span></code> 模組進行網路通訊。</p>
+<p>系統會在網絡卡驅動載入時自動註冊網路裝置。裝置名由系統動態分配，例如 USB
+乙太網通常為 <code class="docutils literal notranslate"><span class="pre">eth0</span></code>，Wi-Fi STA/AP 通常為 <code class="docutils literal notranslate"><span class="pre">wlan0</span></code>/<code class="docutils literal notranslate"><span class="pre">wlan0ap</span></code>。應用不應寫死裝置名，
+應透過本模組的裝置查詢介面或 <code class="docutils literal notranslate"><span class="pre">libs.Network</span></code> 獲取當前名稱。公共網路庫在開發板
+韌體中的路徑為 <code class="docutils literal notranslate"><span class="pre">/sdcard/libs/Network.py</span></code>，SDK 原始碼路徑為
+<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/libs/Network.py</span></code>。</p>
+<p>支援的 Wi-Fi vendor driver、韌體配置和安全模式限制見
+<a class="reference internal" href="../../userguide/wifi_drivers.html"><span class="std std-doc">Wi-Fi 驅動與裝置選擇</span></a>。</p>
+</section>
+<section id="id2">
+<h2>網路裝置管理<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="network-get-dev-list">
+<h3><code class="docutils literal notranslate"><span class="pre">network.get_dev_list()</span></code><a class="headerlink" href="#network-get-dev-list" title="此标题的永久链接">#</a></h3>
+<p>返回當前已註冊的網路裝置名稱列表。裝置熱插拔後，列表會隨之變化。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">get_dev_list</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="network-get-default-dev">
+<h3><code class="docutils literal notranslate"><span class="pre">network.get_default_dev()</span></code><a class="headerlink" href="#network-get-default-dev" title="此标题的永久链接">#</a></h3>
+<p>返回當前預設上行網路裝置的名稱。沒有滿足路由條件的裝置時返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+</section>
+<section id="network-set-default-dev-device">
+<h3><code class="docutils literal notranslate"><span class="pre">network.set_default_dev(device)</span></code><a class="headerlink" href="#network-set-default-dev-device" title="此标题的永久链接">#</a></h3>
+<p>設定首選的預設上行裝置。<code class="docutils literal notranslate"><span class="pre">device</span></code> 可以是 LAN/WLAN 物件、<code class="docutils literal notranslate"><span class="pre">get_dev_list()</span></code> 返回的
+裝置名，或邏輯介面常量。Wi-Fi AP 不能作為預設上行裝置。</p>
+<p>首選裝置不可用時，系統會自動切換到其他可用上行裝置；首選裝置恢復後會自動
+切回。傳入 <code class="docutils literal notranslate"><span class="pre">None</span></code> 可清除首選裝置並恢復全自動選擇：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+
+<span class="n">lan</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">LAN</span><span class="p">()</span>
+<span class="n">network</span><span class="o">.</span><span class="n">set_default_dev</span><span class="p">(</span><span class="n">lan</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">get_default_dev</span><span class="p">())</span>
+
+<span class="c1"># 恢复自动选择，而不是禁用默认路由</span>
+<span class="n">network</span><span class="o">.</span><span class="n">set_default_dev</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>自動選擇只考慮已啟用、鏈路已連線、已取得非零 IP 和閘道器的 LAN 與 Wi-Fi STA
+介面。多個介面同時可用時，預設優先 LAN。</p>
+</section>
+<section id="network-get-netdev-name-interface-id">
+<h3><code class="docutils literal notranslate"><span class="pre">network.get_netdev_name(interface_id)</span></code><a class="headerlink" href="#network-get-netdev-name-interface-id" title="此标题的永久链接">#</a></h3>
+<p>將邏輯介面解析為當前裝置名。<code class="docutils literal notranslate"><span class="pre">interface_id</span></code> 可使用 <code class="docutils literal notranslate"><span class="pre">network.STA_IF</span></code>、
+<code class="docutils literal notranslate"><span class="pre">network.AP_IF</span></code> 或 <code class="docutils literal notranslate"><span class="pre">network.LAN_IF</span></code>；介面尚不可用時返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+</section>
+</section>
+<section id="lan">
+<h2><code class="docutils literal notranslate"><span class="pre">LAN</span></code> 類<a class="headerlink" href="#lan" title="此标题的永久链接">#</a></h2>
+<p>參考文件: <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.LAN.html">Micropython LAN</a></p>
+<p>此類為有線網路的配置介面。示例程式碼如下：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+<span class="n">nic</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">LAN</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">nic</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">())</span>
+
+<span class="c1"># 配置完成后，即可像往常一样使用 socket</span>
+<span class="o">...</span>
+</pre></div>
+</div>
+<section id="id3">
+<h3>建構函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>class</strong> <code class="docutils literal notranslate"><span class="pre">network.LAN([interface_id])</span></code> <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN">¶</a></p>
+<p>建立一個有線乙太網物件。推薦省略 <code class="docutils literal notranslate"><span class="pre">interface_id</span></code>，或傳入
+<code class="docutils literal notranslate"><span class="pre">network.LAN_IF</span></code>。<code class="docutils literal notranslate"><span class="pre">LAN_RTL8152</span></code>、<code class="docutils literal notranslate"><span class="pre">LAN_NCM</span></code> 和 <code class="docutils literal notranslate"><span class="pre">LAN_ECM</span></code> 為相容舊程式碼保留，
+新程式碼不應透過晶片型號選擇 LAN。</p>
+</li>
+</ul>
+</section>
+<section id="id4">
+<h3>方法<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>LAN.active([state])</strong> <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN.active">¶</a></p>
+<p>不傳引數時查詢介面是否可用。傳入 <code class="docutils literal notranslate"><span class="pre">True</span></code> 可確認介面已就緒；RT-Smart 不支援
+透過該方法停用網路介面，傳入 <code class="docutils literal notranslate"><span class="pre">False</span></code> 不會關閉裝置。</p>
+</li>
+<li><p><strong>LAN.isconnected()</strong> <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN.isconnected">¶</a></p>
+<p>返回 <code class="docutils literal notranslate"><span class="pre">True</span></code> 表示已連線到網路，返回 <code class="docutils literal notranslate"><span class="pre">False</span></code> 表示未連線。</p>
+</li>
+<li><p><strong>LAN.ifconfig([(ip, subnet, gateway, dns)])</strong> <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN.ifconfig">¶</a></p>
+<p>獲取或設定 IP 級別的網路介面引數，包括 IP 地址、子網掩碼、閘道器和 DNS 伺服器。無引數呼叫時，返回一個包含上述資訊的四元組；如需設定引數，傳入包含 IP 地址、子網掩碼、閘道器和 DNS 的四元組。例如：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">nic</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">((</span><span class="s1">&#39;192.168.0.4&#39;</span><span class="p">,</span> <span class="s1">&#39;255.255.255.0&#39;</span><span class="p">,</span> <span class="s1">&#39;192.168.0.1&#39;</span><span class="p">,</span> <span class="s1">&#39;8.8.8.8&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>LAN.config(<em>config_parameters</em>)</strong> <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.LAN.html#network.LAN.config">¶</a></p>
+<p>獲取或設定網路介面引數。當前僅支援設定或獲取 MAC 地址。例如：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+<span class="n">lan</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">LAN</span><span class="p">()</span>
+<span class="c1"># 设置 MAC 地址</span>
+<span class="n">lan</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">mac</span><span class="o">=</span><span class="s2">&quot;42:EA:D0:C2:0D:83&quot;</span><span class="p">)</span>
+<span class="c1"># 获取 MAC 地址</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">lan</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s2">&quot;mac&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>LAN.netdev_name()</strong></p>
+<p>返回該物件當前對應的動態網路裝置名；裝置不可用時返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+</li>
+</ul>
+</section>
+</section>
+<section id="wlan">
+<h2><code class="docutils literal notranslate"><span class="pre">WLAN</span></code> 類<a class="headerlink" href="#wlan" title="此标题的永久链接">#</a></h2>
+<p>參考文件: <a class="reference external" href="https://docs.micropython.org/en/latest/library/network.WLAN.html">Micropython WLAN</a></p>
+<p>此類為 WiFi 網路配置介面。示例程式碼如下：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+<span class="kn">import</span> <span class="nn">time</span>
+
+<span class="n">SSID</span> <span class="o">=</span> <span class="s2">&quot;TEST&quot;</span>
+<span class="n">PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;12345678&quot;</span>
+
+<span class="n">sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">)</span>
+
+<span class="n">sta</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">SSID</span><span class="p">,</span> <span class="n">PASSWORD</span><span class="p">)</span>
+
+<span class="n">timeout</span> <span class="o">=</span> <span class="mi">10</span>  <span class="c1"># 单位：秒</span>
+<span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+<span class="k">while</span> <span class="ow">not</span> <span class="n">sta</span><span class="o">.</span><span class="n">isconnected</span><span class="p">():</span>
+    <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span> <span class="o">&gt;</span> <span class="n">timeout</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;连接超时&quot;</span><span class="p">)</span>
+        <span class="k">break</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 请稍等片刻再连接</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">())</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">status</span><span class="p">())</span>
+
+<span class="c1"># 这里的断开网络，只是一个测试。实际应用可不断开</span>
+<span class="n">sta</span><span class="o">.</span><span class="n">disconnect</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;断开网络&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">status</span><span class="p">())</span>
+
+</pre></div>
+</div>
+<section id="id5">
+<h3>建構函式<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>class</strong> <code class="docutils literal notranslate"><span class="pre">network.WLAN([interface_id[,</span> <span class="pre">wlan_device]])</span></code></p>
+<p>建立 WLAN 網路介面物件。省略 <code class="docutils literal notranslate"><span class="pre">interface_id</span></code> 時預設為 STA。該引數支援
+<code class="docutils literal notranslate"><span class="pre">network.STA_IF</span></code>（站模式，連線
+上游 Wi-Fi 接入點）和 <code class="docutils literal notranslate"><span class="pre">network.AP_IF</span></code>（接入點模式）。可選的
+<code class="docutils literal notranslate"><span class="pre">wlan_device</span></code> 用於在多塊 Wi-Fi 裝置間選擇物理傳輸型別：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_AUTO</span></code>：自動選擇，推薦使用；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_USB</span></code>：USB Wi-Fi；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_SDIO</span></code>：SDIO Wi-Fi；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_SPI</span></code>：SPI Wi-Fi。</p></li>
+</ul>
+<p>自動選擇優先使用已在當前角色工作的裝置；否則按 SDIO、SPI、USB 的順序
+查詢。該引數選擇傳輸型別，不選擇 vendor model；只有確實需要固定某種硬體
+連線方式時才傳第二個引數。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 自动选择可用 Wi-Fi</span>
+<span class="n">sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_AUTO</span><span class="p">)</span>
+
+<span class="c1"># 明确选择 USB Wi-Fi</span>
+<span class="n">usb_sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_USB</span><span class="p">)</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="id6">
+<h3>方法<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>WLAN.active()</strong></p>
+<p>不傳引數時查詢介面是否可用。傳入 <code class="docutils literal notranslate"><span class="pre">True</span></code> 時等待所選 WLAN 裝置完成註冊；
+RT-Smart 不支援透過該方法停用介面，傳入 <code class="docutils literal notranslate"><span class="pre">False</span></code> 不會關閉裝置。</p>
+</li>
+<li><p><strong>WLAN.connect(ssid=None, key=None, [info = None])</strong></p>
+<p>連線到指定 <code class="docutils literal notranslate"><span class="pre">ssid</span></code> 或者 <code class="docutils literal notranslate"><span class="pre">info</span></code>，<code class="docutils literal notranslate"><span class="pre">info</span></code> 是透過 <code class="docutils literal notranslate"><span class="pre">scan</span></code> 返回的結果。</p>
+<blockquote>
+<div><p>僅 <code class="docutils literal notranslate"><span class="pre">Sta</span></code> 模式可用</p>
+</div></blockquote>
+</li>
+<li><p><strong>WLAN.disconnect()</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">Sta</span></code> 模式時斷開當前的 WiFi 網路連線。
+<code class="docutils literal notranslate"><span class="pre">Ap</span></code> 模式時，可傳入指定 <code class="docutils literal notranslate"><span class="pre">mac</span></code> 來斷開裝置的連線。</p>
+</li>
+<li><p><strong>WLAN.scan()</strong></p>
+<p>掃描可用的 WiFi 網路。此方法僅在 STA 模式下有效，返回的列表包含每個網路的資訊，例如：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># print(sta.scan())</span>
+<span class="o">[{</span><span class="s2">&quot;ssid&quot;</span>:<span class="s2">&quot;XCTech&quot;</span>,<span class="w"> </span><span class="s2">&quot;bssid&quot;</span>:xxxxxxxxx,<span class="w"> </span><span class="s2">&quot;channel&quot;</span>:3,<span class="w"> </span><span class="s2">&quot;rssi&quot;</span>:-76,<span class="w"> </span><span class="s2">&quot;security&quot;</span>:<span class="s2">&quot;SECURITY_WPA_WPA2_MIXED_PSK&quot;</span>,<span class="w"> </span><span class="s2">&quot;band&quot;</span>:<span class="s2">&quot;2.4G&quot;</span>,<span class="w"> </span><span class="s2">&quot;hidden&quot;</span>:0<span class="o">}</span>,...<span class="o">]</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>WLAN.status([param])</strong></p>
+<p>返回當前網路連線的資訊。當不傳引數時，返回當前的連線狀態。例如：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 查看连接状态 等同与 sta.isconnected()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">status</span><span class="p">())</span>
+
+<span class="c1"># 查看连接的信号质量</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">status</span><span class="p">(</span><span class="s2">&quot;rssi&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>支援的配置引數包括：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Sta</span></code> 模式時</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rssi</span></code>: 連線訊號質量</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ap</span></code>: 連線的熱點名稱</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Ap</span></code> 模式時</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">stations</span></code>: 返回連線的裝置資訊</p></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><p><strong>WLAN.isconnected()</strong></p>
+<p>返回是否連線到熱點</p>
+<blockquote>
+<div><p>僅 <code class="docutils literal notranslate"><span class="pre">Sta</span></code> 模式可用</p>
+</div></blockquote>
+</li>
+<li><p><strong>WLAN.ifconfig([(ip, subnet, gateway, dns)])</strong></p>
+<p>獲取或設定 IP 級別的網路介面引數。無引數呼叫時，返回包含 IP 地址、子網掩碼、閘道器和 DNS 伺服器的四元組；傳入引數則設定這些值。例如：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sta</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">((</span><span class="s1">&#39;192.168.0.4&#39;</span><span class="p">,</span> <span class="s1">&#39;255.255.255.0&#39;</span><span class="p">,</span> <span class="s1">&#39;192.168.0.1&#39;</span><span class="p">,</span> <span class="s1">&#39;8.8.8.8&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+</li>
+<li><p><strong>WLAN.config(param)</strong></p>
+<p>獲取或設定網路介面的配置引數。設定引數時使用關鍵字引數語法；查詢引數時，傳遞引數名即可。例如：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 查看 auto_reconnect 配置</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s1">&#39;auto_reconnect&#39;</span><span class="p">))</span>
+
+<span class="c1"># 设置自动重连</span>
+<span class="n">sta</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">auto_reconnect</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>支援的配置引數包括：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Sta</span></code> 模式時</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">mac</span></code>: <code class="docutils literal notranslate"><span class="pre">mac</span></code> 地址</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">auto_reconnect</span></code>: 是否自動重連</p></li>
+</ul>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Ap</span></code> 模式時</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">ssid</span></code>: 熱點名稱。傳入該引數時會配置並啟動熱點，可同時使用 <code class="docutils literal notranslate"><span class="pre">key</span></code> 和 <code class="docutils literal notranslate"><span class="pre">security</span></code> 指定密碼及安全型別</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">key</span></code>: 熱點密碼，加密模式下長度應為 8 到 64 個字元；開放模式下省略該引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">security</span></code>: 熱點安全型別。配置時須同時傳入 <code class="docutils literal notranslate"><span class="pre">ssid</span></code>，也可透過 <code class="docutils literal notranslate"><span class="pre">ap.config('security')</span></code> 查詢當前值</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">info</span></code>: 當前熱點資訊，僅可查詢</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">country</span></code>: 國家程式碼</p></li>
+</ul>
+</li>
+</ul>
+<p>AP 模式常用的安全型別如下。具體可用型別取決於開發板使用的 WiFi 驅動，不支援的型別會導致配置失敗並返回 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SECURITY_OPEN</span></code>: 開放熱點，不使用密碼</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SECURITY_WPA_TKIP_PSK</span></code>: WPA-PSK（TKIP）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SECURITY_WPA2_AES_PSK</span></code>: WPA2-PSK（AES），推薦使用</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SECURITY_WPA2_MIXED_PSK</span></code>: WPA2-PSK（AES/TKIP 混合模式）</p></li>
+</ul>
+<p>建立 WPA2 加密熱點：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+
+<span class="n">ap</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">AP_IF</span><span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">ap</span><span class="o">.</span><span class="n">config</span><span class="p">(</span>
+    <span class="n">ssid</span><span class="o">=</span><span class="s1">&#39;CanMV_AP&#39;</span><span class="p">,</span>
+    <span class="n">key</span><span class="o">=</span><span class="s1">&#39;12345678&#39;</span><span class="p">,</span>
+    <span class="n">security</span><span class="o">=</span><span class="n">ap</span><span class="o">.</span><span class="n">SECURITY_WPA2_AES_PSK</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ap</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s1">&#39;security&#39;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>建立開放熱點時省略 <code class="docutils literal notranslate"><span class="pre">key</span></code>，並將安全型別設為 <code class="docutils literal notranslate"><span class="pre">SECURITY_OPEN</span></code>：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ap</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="n">ssid</span><span class="o">=</span><span class="s1">&#39;CanMV_Open&#39;</span><span class="p">,</span> <span class="n">security</span><span class="o">=</span><span class="n">ap</span><span class="o">.</span><span class="n">SECURITY_OPEN</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>未指定 <code class="docutils literal notranslate"><span class="pre">security</span></code> 時，傳入 <code class="docutils literal notranslate"><span class="pre">key</span></code> 預設使用 <code class="docutils literal notranslate"><span class="pre">SECURITY_WPA2_AES_PSK</span></code>；未傳入 <code class="docutils literal notranslate"><span class="pre">key</span></code> 預設使用 <code class="docutils literal notranslate"><span class="pre">SECURITY_OPEN</span></code>。</p>
+</li>
+<li><p><strong>WLAN.stop()</strong></p>
+<p>停止開啟熱點</p>
+<blockquote>
+<div><p>僅 <code class="docutils literal notranslate"><span class="pre">Ap</span></code> 模式可用</p>
+</div></blockquote>
+</li>
+<li><p><strong>WLAN.info()</strong></p>
+<p>查詢當前熱點資訊</p>
+<blockquote>
+<div><p>僅 <code class="docutils literal notranslate"><span class="pre">Ap</span></code> 模式可用</p>
+</div></blockquote>
+</li>
+<li><p><strong>WLAN.netdev_name()</strong></p>
+<p>返回該 WLAN 物件所選物理裝置在當前角色下的動態網路裝置名；裝置不可用時
+返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+</li>
+</ul>
+</section>
+</section>
+<section id="libs-network">
+<h2><code class="docutils literal notranslate"><span class="pre">libs.Network</span></code> 公共網路庫<a class="headerlink" href="#libs-network" title="此标题的永久链接">#</a></h2>
+<p>CanMV 示例統一使用 <code class="docutils literal notranslate"><span class="pre">/sdcard/libs/Network.py</span></code> 管理網路。該庫負責選擇介面、等待
+IP、設定預設上行、顯示裝置資訊，並讓一個應用的各元件複用同一個介面物件。</p>
+<section id="wi-fi">
+<h3>網路型別與 Wi-Fi 裝置<a class="headerlink" href="#wi-fi" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">network_type</span></code> 支援：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>：複用已經聯網的預設/自動介面；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;lan&quot;</span></code>：使用 LAN；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;wifi_sta&quot;</span></code>：連線 Wi-Fi AP；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;wifi_ap&quot;</span></code>：建立 Wi-Fi AP。</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">wlan_device</span></code> 支援 <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>、<code class="docutils literal notranslate"><span class="pre">&quot;usb&quot;</span></code>、<code class="docutils literal notranslate"><span class="pre">&quot;sdio&quot;</span></code> 和 <code class="docutils literal notranslate"><span class="pre">&quot;spi&quot;</span></code>，預設使用
+<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>。</p>
+</section>
+<section id="connect-network">
+<h3><code class="docutils literal notranslate"><span class="pre">connect_network()</span></code><a class="headerlink" href="#connect-network" title="此标题的永久链接">#</a></h3>
+<p>連線指定網路並返回 <code class="docutils literal notranslate"><span class="pre">(netif,</span> <span class="pre">ip)</span></code>：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">libs.Network</span> <span class="kn">import</span> <span class="n">connect_network</span>
+
+<span class="n">netif</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span>
+    <span class="s2">&quot;wifi_sta&quot;</span><span class="p">,</span>
+    <span class="n">ssid</span><span class="o">=</span><span class="s2">&quot;TEST&quot;</span><span class="p">,</span>
+    <span class="n">password</span><span class="o">=</span><span class="s2">&quot;12345678&quot;</span><span class="p">,</span>
+    <span class="n">wlan_device</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">ip</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>常用引數包括 <code class="docutils literal notranslate"><span class="pre">ip_config</span></code>（<code class="docutils literal notranslate"><span class="pre">&quot;dhcp&quot;</span></code> 或靜態 <code class="docutils literal notranslate"><span class="pre">ifconfig</span></code> 四元組）、<code class="docutils literal notranslate"><span class="pre">channel</span></code>、
+<code class="docutils literal notranslate"><span class="pre">set_default</span></code> 和 <code class="docutils literal notranslate"><span class="pre">show</span></code>。LAN 與 Wi-Fi STA 預設會被設定為首選上行；Wi-Fi AP
+不會被設定為預設上行。</p>
+</section>
+<section id="networkmanager">
+<h3><code class="docutils literal notranslate"><span class="pre">NetworkManager</span></code><a class="headerlink" href="#networkmanager" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">NetworkManager</span></code> 儲存並複用介面，適合 HTTP、WebSocket、媒體推流等由多個元件
+共享網路的應用。重複呼叫 <code class="docutils literal notranslate"><span class="pre">connect()</span></code> 時，若原介面仍然可用，不會建立第二個
+介面。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">libs.Network</span> <span class="kn">import</span> <span class="n">NetworkManager</span>
+
+<span class="n">manager</span> <span class="o">=</span> <span class="n">NetworkManager</span><span class="p">(</span>
+    <span class="n">network_type</span><span class="o">=</span><span class="s2">&quot;wifi_sta&quot;</span><span class="p">,</span>
+    <span class="n">ssid</span><span class="o">=</span><span class="s2">&quot;TEST&quot;</span><span class="p">,</span>
+    <span class="n">password</span><span class="o">=</span><span class="s2">&quot;12345678&quot;</span><span class="p">,</span>
+    <span class="n">wlan_device</span><span class="o">=</span><span class="s2">&quot;auto&quot;</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">netif</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">connect</span><span class="p">()</span>
+<span class="n">manager</span><span class="o">.</span><span class="n">show_info</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>主要方法：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">connect(**kwargs)</span></code>：連線或複用介面，返回 <code class="docutils literal notranslate"><span class="pre">(netif,</span> <span class="pre">ip)</span></code>；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disconnect(restore_default=True)</span></code>：停止 Wi-Fi，並按需恢復自動路由選擇；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">info()</span></code> / <code class="docutils literal notranslate"><span class="pre">show_info()</span></code>：返回或列印當前介面資訊；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">show_devices()</span></code>：列印並返回已註冊裝置列表；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wait_for_ip()</span></code>：等待當前介面取得 IP；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set_default()</span></code>：將當前介面設為首選上行；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scan()</span></code>：使用所選 Wi-Fi 裝置掃描熱點。</p></li>
+</ul>
+</section>
+<section id="id7">
+<h3>其他輔助函式<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">get_interface()</span></code>：取得介面物件，但不連線或修改預設路由；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_devices()</span></code> / <code class="docutils literal notranslate"><span class="pre">get_default_device()</span></code> / <code class="docutils literal notranslate"><span class="pre">set_default_device()</span></code>：裝置列表與預設
+上行管理；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">configure_ip()</span></code> / <code class="docutils literal notranslate"><span class="pre">wait_for_ip()</span></code> / <code class="docutils literal notranslate"><span class="pre">has_ip()</span></code>：IP 配置與就緒檢查；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">network_device_name()</span></code> / <code class="docutils literal notranslate"><span class="pre">network_info()</span></code> / <code class="docutils literal notranslate"><span class="pre">show_network_info()</span></code>：查詢介面執行
+資訊；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mac_address()</span></code>：以小寫冒號格式返回 MAC 地址；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scan_wifi()</span></code>：在指定 Wi-Fi 裝置上掃描熱點。</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

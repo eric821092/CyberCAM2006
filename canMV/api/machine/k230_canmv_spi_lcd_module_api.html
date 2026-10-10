@@ -1,0 +1,268 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_spi_lcd_module_api.html">https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_spi_lcd_module_api.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="spi-lcd-api">
+<h1><code class="docutils literal notranslate"><span class="pre">SPI_LCD</span></code> 模組 API 手冊<a class="headerlink" href="#spi-lcd-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SPI_LCD</span></code> 模組提供了透過 SPI 匯流排與 LCD 顯示屏進行互動的介面，包括螢幕初始化、繪圖、文字顯示等操作。</p>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<section id="id2">
+<h3>建構函式<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">SPI_LCD</span><span class="p">(</span><span class="n">spi</span><span class="p">:</span> <span class="n">SPI</span><span class="p">,</span> <span class="n">dc</span><span class="p">:</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">cs</span><span class="p">:</span> <span class="n">Pin</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">rst</span><span class="p">:</span> <span class="n">Pin</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">bl</span><span class="p">:</span> <span class="n">Pin</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">type</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">SPI_LCD</span><span class="o">.</span><span class="n">ST7789</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>初始化一個 SPI_LCD 物件，建立與指定的 SPI 匯流排和引腳的連線。</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">spi</span></code>: SPI 物件，用於與 LCD 通訊。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dc</span></code>: 資料/命令控制引腳。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">cs</span></code>: （可選）片選引腳。強烈建議用軟體 <code class="docutils literal notranslate"><span class="pre">CS</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rst</span></code>: （可選）復位引腳。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bl</span></code>: （可選）背光引腳。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code>: LCD 型別（例如 <code class="docutils literal notranslate"><span class="pre">SPI_LCD.ST7789</span></code>）。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SPI_LCD</span></code> 物件。</p></li>
+</ul>
+</section>
+<section id="configure">
+<h3><code class="docutils literal notranslate"><span class="pre">configure</span></code> 方法<a class="headerlink" href="#configure" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">hmirror</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">vflip</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">bgr</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>配置 LCD 顯示屏的基本引數。</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: 螢幕寬度。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">height</span></code>: 螢幕高度。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hmirror</span></code>: （可選）是否啟用水平映象，預設 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">vflip</span></code>: （可選）是否啟用垂直翻轉，預設 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bgr</span></code>: （可選）是否啟用 BGR 顏色格式，為 <code class="docutils literal notranslate"><span class="pre">True</span></code> 時，會設定螢幕為 <code class="docutils literal notranslate"><span class="pre">BGR565</span></code>, 為 <code class="docutils literal notranslate"><span class="pre">False</span></code> 時，設定螢幕為 <code class="docutils literal notranslate"><span class="pre">RGB565</span></code>，預設 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>必須在 init 之前配置模組引數</p>
+</div>
+</section>
+<section id="init">
+<h3><code class="docutils literal notranslate"><span class="pre">init</span></code> 方法<a class="headerlink" href="#init" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">custom_command</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>初始化 LCD 螢幕。</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">custom_command</span></code>: （可選）預設為 <code class="docutils literal notranslate"><span class="pre">False</span></code> ，會自動傳送指令初始化螢幕（HD24019C18），如果為 <code class="docutils literal notranslate"><span class="pre">True</span></code> ，使用者需要使用 <code class="docutils literal notranslate"><span class="pre">commnand</span></code> 來進行初始化螢幕。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>img: <code class="docutils literal notranslate"><span class="pre">Image</span></code> 物件，使用者可使用該buffer進行影象繪製操作</p></li>
+</ul>
+</section>
+<section id="command">
+<h3><code class="docutils literal notranslate"><span class="pre">command</span></code> 方法<a class="headerlink" href="#command" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>向 LCD 傳送命令。</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">cmd</span></code>: 要傳送的命令。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: 要傳輸的資料。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+</section>
+<section id="deinit">
+<h3><code class="docutils literal notranslate"><span class="pre">deinit</span></code> 方法<a class="headerlink" href="#deinit" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>關閉並釋放 LCD 顯示屏。</p>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+</section>
+<section id="id3">
+<h3>顯示尺寸獲取方法<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">width</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>獲取 LCD 的寬度。</p>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>寬度值。</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">height</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>獲取 LCD 的高度。</p>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>高度值。</p></li>
+</ul>
+</section>
+<section id="id4">
+<h3>顯示方向與屬性<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">hmirror</span><span class="p">()</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">vflip</span><span class="p">()</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">bgr</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>這些方法分別返回是否啟用了水平映象、垂直翻轉和 BGR 顏色格式。</p>
+<p>傳入引數 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或者 <code class="docutils literal notranslate"><span class="pre">False</span></code> 進行屬性設定，不傳引數則返回當前配置</p>
+<section id="get-direction">
+<h4><code class="docutils literal notranslate"><span class="pre">get_direction</span></code> 方法<a class="headerlink" href="#get-direction" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">get_direction</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>獲取當前配置的方向暫存器值，通常是 <code class="docutils literal notranslate"><span class="pre">0x36</span></code>。</p>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>方向暫存器的值</p></li>
+</ul>
+</section>
+</section>
+<section id="id5">
+<h3>背光控制<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">light</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>設定 LCD 背光亮度。</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code>: 亮度值（0-100）。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h3>畫素操作<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>獲取指定位置的畫素值</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">pixel</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>在指定位置繪製一個畫素。</p>
+<p><code class="docutils literal notranslate"><span class="pre">get</span></code> 和 <code class="docutils literal notranslate"><span class="pre">set</span></code>、<code class="docutils literal notranslate"><span class="pre">pixel</span></code> 都是操作在 <code class="docutils literal notranslate"><span class="pre">init</span></code> 時返回的 <code class="docutils literal notranslate"><span class="pre">Image</span></code>，需要呼叫 <code class="docutils literal notranslate"><span class="pre">show</span></code> 才會顯示到螢幕</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>, <code class="docutils literal notranslate"><span class="pre">y</span></code>: 畫素的座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: 畫素的顏色。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+</section>
+<section id="id7">
+<h3>螢幕填充<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">color</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>用指定顏色填充整個螢幕。</p>
+<p><code class="docutils literal notranslate"><span class="pre">fill</span></code> 是操作在 <code class="docutils literal notranslate"><span class="pre">init</span></code> 時返回的 <code class="docutils literal notranslate"><span class="pre">Image</span></code>，需要呼叫 <code class="docutils literal notranslate"><span class="pre">show</span></code> 才會顯示到螢幕</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>: 填充顏色。</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+</section>
+<section id="id8">
+<h3>圖片顯示<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">lcd</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="n">img</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">lcd</span><span class="o">.</span><span class="n">show_image</span><span class="p">(</span><span class="n">img</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">x</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>在 LCD 上顯示影象。
+如果不傳入 <code class="docutils literal notranslate"><span class="pre">img</span></code> 則顯示內部影象快取</p>
+<p><strong>引數</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">img</span></code>: （可選）要顯示的影象物件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: （可選）顯示影象的起始座標</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: （可選）顯示影象的起始座標</p></li>
+</ul>
+<p><strong>返回</strong>:</p>
+<ul class="simple">
+<li><p>無返回值。</p></li>
+</ul>
+</section>
+</section>
+<section id="id9">
+<h2>螢幕型別<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">SPI_LCD.ST7789</span></code>: <code class="docutils literal notranslate"><span class="pre">ST7789</span></code> 主控，4線 <code class="docutils literal notranslate"><span class="pre">SPI</span></code> 介面</p>
+</section>
+<section id="id10">
+<h2>示例程式碼<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h2>
+<section id="id11">
+<h3>在螢幕上顯示字元<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">image</span>
+<span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">FPIOA</span><span class="p">,</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">SPI</span><span class="p">,</span> <span class="n">SPI_LCD</span>
+
+<span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+
+<span class="c1"># 使用 gpio 19 接屏幕 cs脚</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO19</span><span class="p">)</span>
+<span class="n">pin_cs</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">19</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_NONE</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">pin_cs</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 使用 gpio 20 接屏幕 dc 脚</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO20</span><span class="p">)</span>
+<span class="n">pin_dc</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_NONE</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+<span class="n">pin_dc</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 使用 gpio 44 接屏幕 reset 脚</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO44</span><span class="p">,</span> <span class="n">pu</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">pin_rst</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">44</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">15</span><span class="p">)</span>
+
+<span class="c1"># spi</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="n">fpioa</span><span class="o">.</span><span class="n">QSPI0_CLK</span><span class="p">)</span> <span class="c1"># scl</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="n">fpioa</span><span class="o">.</span><span class="n">QSPI0_D0</span><span class="p">)</span> <span class="c1"># mosi</span>
+
+<span class="n">spi1</span> <span class="o">=</span> <span class="n">SPI</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="n">baudrate</span><span class="o">=</span><span class="mi">1000</span><span class="o">*</span><span class="mi">1000</span><span class="o">*</span><span class="mi">50</span><span class="p">,</span> <span class="n">polarity</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">phase</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">bits</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>
+
+<span class="n">lcd</span> <span class="o">=</span> <span class="n">SPI_LCD</span><span class="p">(</span><span class="n">spi1</span><span class="p">,</span> <span class="n">pin_dc</span><span class="p">,</span> <span class="n">pin_cs</span><span class="p">,</span> <span class="n">pin_rst</span><span class="p">)</span>
+
+<span class="n">lcd</span><span class="o">.</span><span class="n">configure</span><span class="p">(</span><span class="mi">320</span><span class="p">,</span> <span class="mi">240</span><span class="p">,</span> <span class="n">hmirror</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="n">vflip</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span> <span class="n">bgr</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">lcd</span><span class="p">)</span>
+
+<span class="n">img</span> <span class="o">=</span> <span class="n">lcd</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+
+<span class="n">img</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+<span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;RED, 你好世界~&quot;</span><span class="p">,</span> <span class="n">color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">40</span><span class="p">,</span><span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;GREEN, 你好世界~&quot;</span><span class="p">,</span> <span class="n">color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">80</span><span class="p">,</span><span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;BLUE, 你好世界~&quot;</span><span class="p">,</span> <span class="n">color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">))</span>
+
+<span class="n">lcd</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>該例程會在螢幕上顯示紅綠藍三種顏色的 <code class="docutils literal notranslate"><span class="pre">你好世界~</span></code> 字串</p>
+<p><img alt="hello-world" src="../../assets/c8df4c76a5c3811d.jpg"></p>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

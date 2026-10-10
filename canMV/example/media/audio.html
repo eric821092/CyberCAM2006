@@ -1,0 +1,786 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/media/audio.html">https://www.kendryte.com/k230_canmv/zh/main/example/media/audio.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="audio">
+<h1>Audio例程講解<a class="headerlink" href="#audio" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>本例程演示瞭如何利用內建 codec 鏈路實現 I2S 音訊的採集與輸出功能，同時支援 PDM 音訊採集功能的實現。使用者可透過兩種方式完成音訊採集：一是透過板載模擬麥克風（走 I2S 通路）採集聲音；二是配合 PDM 音訊子板，透過 PDM 數字麥克風（走 PDM 通路）採集聲音，該通路可支援 8 聲道同時採集。此外，I2S 通路還支援音訊輸出功能，可透過相關介面實現音訊訊號的輸出。</p>
+<p>CanMV K230 開發板配備了一顆模擬麥克風和耳機輸出介面，同時支援外接 PDM 音訊子板以擴充套件 PDM 數字麥克風接入能力，能夠滿足 I2S 單路音訊採集與輸出、PDM 8 聲道音訊採集的多樣化測試需求，方便使用者完成錄音與音訊播放的功能驗證。</p>
+</section>
+<section id="id2">
+<h2>示例<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="id3">
+<h3>audio - 音訊採集與播放例程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<p>該示例程式展示了 CanMV 開發板的i2s通路音訊採集和輸出功能。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 音频输入和输出示例</span>
+<span class="c1">#</span>
+<span class="c1"># 注意：运行此示例需要一个 SD 卡。</span>
+<span class="c1">#</span>
+<span class="c1"># 您可以播放WAV文件或捕获音频并保存为 WAV 格式。</span>
+
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>   <span class="c1">#导入media模块，用于初始化vb buffer</span>
+<span class="kn">from</span> <span class="nn">media.pyaudio</span> <span class="kn">import</span> <span class="o">*</span> <span class="c1">#导入pyaudio模块，用于采集和播放音频</span>
+<span class="kn">import</span> <span class="nn">media.wave</span> <span class="k">as</span> <span class="nn">wave</span>   <span class="c1">#导入wav模块，用于保存和加载wav音频文件</span>
+
+<span class="k">def</span> <span class="nf">exit_check</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">record_audio</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="mi">44100</span><span class="o">//</span><span class="mi">25</span>  <span class="c1">#设置音频chunk值</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>       <span class="c1">#设置采样精度,支持16bit(paInt16)/24bit(paInt24)/32bit(paInt32)</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">2</span>           <span class="c1">#设置声道数,支持单声道(1)/立体声(2)</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>           <span class="c1">#设置采样率</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+        <span class="c1">#创建音频输入流</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">LEFT</span><span class="p">)</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">RIGHT</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;volume :&quot;</span><span class="p">,</span><span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">())</span>
+
+        <span class="c1">#启用音频3A功能：自动噪声抑制(ANS)</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">enable_audio3a</span><span class="p">(</span><span class="n">AUDIO_3A_ENABLE_ANS</span><span class="p">)</span>
+
+        <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1">#采集音频数据并存入列表</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="c1">#将列表中的数据保存到wav文件中</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;wb&#39;</span><span class="p">)</span> <span class="c1">#创建wav 文件</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_channels</span><span class="p">(</span><span class="n">CHANNELS</span><span class="p">)</span> <span class="c1">#设置wav 声道数</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">get_sample_size</span><span class="p">(</span><span class="n">FORMAT</span><span class="p">))</span>  <span class="c1">#设置wav 采样精度</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="n">RATE</span><span class="p">)</span>  <span class="c1">#设置wav 采样率</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">write_frames</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">frames</span><span class="p">))</span> <span class="c1">#存储wav音频数据</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1">#关闭wav文件</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止采集音频数据</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输入流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span><span class="c1">#释放音频对象</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+
+<span class="k">def</span> <span class="nf">play_audio</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span><span class="c1">#打开wav文件</span>
+        <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span><span class="o">/</span><span class="mi">25</span><span class="p">)</span><span class="c1">#设置音频chunk值</span>
+
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+        <span class="c1">#创建音频输出流，设置的音频参数均为wave中获取到的参数</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">get_format_from_width</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()),</span>
+                    <span class="n">channels</span><span class="o">=</span><span class="n">wf</span><span class="o">.</span><span class="n">get_channels</span><span class="p">(),</span>
+                    <span class="n">rate</span><span class="o">=</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">(),</span>
+                    <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1">#设置音频输出流的音量</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">)</span>
+
+        <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span><span class="c1">#从wav文件中读取数一帧数据</span>
+
+        <span class="k">while</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1">#将帧数据写入到音频输出流中</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span> <span class="c1">#从wav文件中读取数一帧数据</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止音频输出流</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输出流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span><span class="c1">#释放音频对象</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭wav文件</span>
+
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+
+
+<span class="k">def</span> <span class="nf">loop_audio</span><span class="p">(</span><span class="n">duration</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="mi">44100</span><span class="o">//</span><span class="mi">25</span><span class="c1">#设置音频chunck</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span> <span class="c1">#设置音频采样精度,支持16bit(paInt16)/24bit(paInt24)/32bit(paInt32)</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">2</span> <span class="c1">#设置音频声道数，支持单声道(1)/立体声(2)</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span> <span class="c1">#设置音频采样率</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+        <span class="c1">#创建音频输入流</span>
+        <span class="n">input_stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1">#设置音频输入流的音量</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">LEFT</span><span class="p">)</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">RIGHT</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;input volume :&quot;</span><span class="p">,</span><span class="n">input_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">())</span>
+
+        <span class="c1">#启用音频3A功能：自动噪声抑制(ANS)</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">enable_audio3a</span><span class="p">(</span><span class="n">AUDIO_3A_ENABLE_ANS</span><span class="p">)</span>
+
+        <span class="c1">#创建音频输出流</span>
+        <span class="n">output_stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1">#设置音频输出流的音量</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">)</span>
+
+        <span class="c1">#从音频输入流中获取数据写入到音频输出流中</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)):</span>
+            <span class="n">output_stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">input_stream</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span><span class="c1">#停止音频输入流</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span><span class="c1">#停止音频输出流</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1">#关闭音频输入流</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1">#关闭音频输出流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span> <span class="c1">#释放音频对象</span>
+
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+
+<span class="k">def</span> <span class="nf">audio_recorder</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="mi">44100</span><span class="o">//</span><span class="mi">25</span>      <span class="c1">#设置音频chunk值</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>       <span class="c1">#设置采样精度,支持16bit(paInt16)/24bit(paInt24)/32bit(paInt32)</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">1</span>           <span class="c1">#设置声道数,支持单声道(1)/立体声(2)</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>           <span class="c1">#设置采样率</span>
+
+    <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1">#创建音频输入流</span>
+        <span class="n">input_stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">LEFT</span><span class="p">)</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">RIGHT</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;input volume :&quot;</span><span class="p">,</span><span class="n">input_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">())</span>
+
+        <span class="c1">#启用音频3A功能：自动噪声抑制(ANS)</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">enable_audio3a</span><span class="p">(</span><span class="n">AUDIO_3A_ENABLE_ANS</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;enable audio 3a:ans&quot;</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;start record...&quot;</span><span class="p">)</span>
+        <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1">#采集音频数据并存入列表</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">input_stream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;stop record...&quot;</span><span class="p">)</span>
+        <span class="c1">#将列表中的数据保存到wav文件中</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;wb&#39;</span><span class="p">)</span> <span class="c1">#创建wav 文件</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_channels</span><span class="p">(</span><span class="n">CHANNELS</span><span class="p">)</span> <span class="c1">#设置wav 声道数</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">get_sample_size</span><span class="p">(</span><span class="n">FORMAT</span><span class="p">))</span>  <span class="c1">#设置wav 采样精度</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="n">RATE</span><span class="p">)</span>  <span class="c1">#设置wav 采样率</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">write_frames</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">frames</span><span class="p">))</span> <span class="c1">#存储wav音频数据</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1">#关闭wav文件</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止采集音频数据</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输入流</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span><span class="c1">#打开wav文件</span>
+        <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span><span class="o">/</span><span class="mi">25</span><span class="p">)</span><span class="c1">#设置音频chunk值</span>
+
+        <span class="c1">#创建音频输出流，设置的音频参数均为wave中获取到的参数</span>
+        <span class="n">output_stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">get_format_from_width</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()),</span>
+                    <span class="n">channels</span><span class="o">=</span><span class="n">wf</span><span class="o">.</span><span class="n">get_channels</span><span class="p">(),</span>
+                    <span class="n">rate</span><span class="o">=</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">(),</span>
+                    <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1">#设置音频输出流的音量</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;output volume :&quot;</span><span class="p">,</span><span class="n">output_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">())</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;start play...&quot;</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span><span class="c1">#从wav文件中读取数一帧数据</span>
+
+        <span class="k">while</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">output_stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1">#将帧数据写入到音频输出流中</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span> <span class="c1">#从wav文件中读取数一帧数据</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;stop play...&quot;</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止音频输出流</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输出流</span>
+
+    <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span> <span class="c1">#释放音频对象</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;音频示例开始&quot;</span><span class="p">)</span>
+    <span class="c1"># record_audio(&#39;/sdcard/examples/test.wav&#39;, 15)  # 录制WAV文件</span>
+    <span class="c1"># play_audio(&#39;/sdcard/examples/test.wav&#39;)  # 播放WAV文件</span>
+    <span class="c1"># loop_audio(15)  # 采集音频并输出</span>
+    <span class="n">audio_recorder</span><span class="p">(</span><span class="s1">&#39;/sdcard/examples/test.wav&#39;</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span> <span class="c1">#录制15秒音频文件保存并播放</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;音频示例完成&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>有關audio i2s模組的具體介面，請參考<a class="reference internal" href="../../api/mpp/k230_canmv_audio_module_api_manual.html"><span class="std std-doc">API文件</span></a></p>
+</div>
+</section>
+<section id="pdm">
+<h3>pdm - 多聲道音訊採集例程<a class="headerlink" href="#pdm" title="此标题的永久链接">#</a></h3>
+<p>該示例程式展示了PDM 數字麥克風多聲道音訊採集功能，支援最多 8 聲道同時採集並分別儲存為 WAV 檔案。
+程式中透過init_audio_pdm_io()函式專門針對立創・廬山派 K230CanMV 開發板的 GPIO 引腳進行配置，將引腳 26 對映為 PDM 時鐘線、引腳 27/35/36/34 分別對映為 4 路 PDM 資料線，實現了基於該開發板的多聲道音訊採集，並能將不同通道的音訊資料分別儲存為獨立的 WAV 檔案。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># audio input and output example</span>
+<span class="c1">#</span>
+<span class="c1"># Note: You will need an SD card to run this example.</span>
+<span class="c1">#</span>
+<span class="c1"># Records audio from multiple channels and saves each to separate wav files</span>
+
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>   <span class="c1">#导入media模块，用于初始化vb buffer</span>
+<span class="kn">from</span> <span class="nn">media.pyaudio</span> <span class="kn">import</span> <span class="o">*</span> <span class="c1">#导入pyaudio模块，用于采集和播放音频</span>
+<span class="kn">import</span> <span class="nn">media.wave</span> <span class="k">as</span> <span class="nn">wave</span>   <span class="c1">#导入wav模块，用于保存和加载wav音频文件</span>
+<span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">FPIOA</span>
+
+<span class="k">def</span> <span class="nf">exit_check</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span> <span class="nf">init_audio_pdm_io</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">    初始化PDM音频接口的IO配置（基于庐山派开发板）</span>
+
+<span class="sd">    函数功能：配置庐山派开发板上与PDM音频采集相关的GPIO引脚功能，</span>
+<span class="sd">    映射PDM时钟线和数据线到指定物理引脚，设置引脚为输入/输出模式。</span>
+<span class="sd">    具体引脚分配如下：</span>
+<span class="sd">    - 引脚26：PDM时钟线(PDM_CLK)，配置为输出模式</span>
+<span class="sd">    - 引脚27：PDM数据0线(PDM_IN0)，配置为输入模式</span>
+<span class="sd">    - 引脚35：PDM数据1线(IIS_D_OUT0_PDM_IN1)，配置为输入模式</span>
+<span class="sd">    - 引脚36：PDM数据2线(IIS_D_IN1_PDM_IN2)，配置为输入模式</span>
+<span class="sd">    - 引脚34：PDM数据3线(IIS_D_IN0_PDM_IN3)，配置为输入模式</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+    <span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">26</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">PDM_CLK</span><span class="p">,</span><span class="n">oe</span><span class="o">=</span><span class="mh">0x1</span><span class="p">,</span><span class="n">ie</span><span class="o">=</span><span class="mh">0x0</span><span class="p">)</span>   <span class="c1">#pdm clk</span>
+    <span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">27</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">PDM_IN0</span><span class="p">,</span><span class="n">oe</span><span class="o">=</span><span class="mh">0x0</span><span class="p">,</span><span class="n">ie</span><span class="o">=</span><span class="mh">0x1</span><span class="p">)</span>  <span class="c1">#pdm data0</span>
+    <span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">35</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIS_D_OUT0_PDM_IN1</span><span class="p">,</span><span class="n">oe</span><span class="o">=</span><span class="mh">0x0</span><span class="p">,</span><span class="n">ie</span><span class="o">=</span><span class="mh">0x1</span><span class="p">)</span>  <span class="c1">#pdm data1</span>
+    <span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">36</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIS_D_IN1_PDM_IN2</span><span class="p">,</span><span class="n">oe</span><span class="o">=</span><span class="mh">0x0</span><span class="p">,</span><span class="n">ie</span><span class="o">=</span><span class="mh">0x1</span><span class="p">)</span>  <span class="c1">#pdm data2</span>
+    <span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">34</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIS_D_IN0_PDM_IN3</span><span class="p">,</span><span class="n">oe</span><span class="o">=</span><span class="mh">0x0</span><span class="p">,</span><span class="n">ie</span><span class="o">=</span><span class="mh">0x1</span><span class="p">)</span>  <span class="c1">#pdm data3</span>
+
+<span class="k">def</span> <span class="nf">record_audio_pdm</span><span class="p">(</span><span class="n">base_filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">num_channels</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="mi">44100</span><span class="o">//</span><span class="mi">25</span>  <span class="c1">#设置音频chunk值</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>       <span class="c1">#设置采样精度,支持16bit(paInt16)/24bit(paInt24)/32bit(paInt32)</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>           <span class="c1">#设置采样率</span>
+    <span class="n">pdm_chn_cnt</span> <span class="o">=</span> <span class="n">num_channels</span> <span class="o">//</span> <span class="mi">2</span>
+
+    <span class="n">init_audio_pdm_io</span><span class="p">()</span>  <span class="c1">#初始化pdm音频io口</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+        <span class="c1">#创建音频输入流</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">num_channels</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">,</span>
+                        <span class="n">input_device_index</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="c1">#使用PDM设备采集音频</span>
+
+
+        <span class="c1"># 初始化音频帧存储数组，每个元素对应一个通道的帧列表</span>
+        <span class="n">channel_frames</span> <span class="o">=</span> <span class="p">[[]</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">pdm_chn_cnt</span><span class="p">)]</span>
+
+        <span class="c1"># 计算总帧数</span>
+        <span class="n">total_frames</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)</span>
+
+        <span class="c1">#采集音频数据并存入列表</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;开始录制 </span><span class="si">{</span><span class="n">pdm_chn_cnt</span><span class="si">}</span><span class="s2">组 </span><span class="si">{</span><span class="n">num_channels</span><span class="si">}</span><span class="s2">声道pdm音频，持续 </span><span class="si">{</span><span class="n">duration</span><span class="si">}</span><span class="s2"> 秒...&quot;</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">total_frames</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">pdm_chn_cnt</span><span class="p">):</span>
+                <span class="n">data</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">chn</span><span class="o">=</span><span class="n">ch</span><span class="p">)</span>
+                <span class="n">channel_frames</span><span class="p">[</span><span class="n">ch</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+
+            <span class="c1"># 每100帧打印一次进度</span>
+            <span class="k">if</span> <span class="n">i</span> <span class="o">%</span> <span class="mi">100</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">progress</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">/</span> <span class="n">total_frames</span><span class="p">)</span> <span class="o">*</span> <span class="mi">100</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;录制进度: </span><span class="si">{</span><span class="n">progress</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%&quot;</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s1">&#39;</span><span class="se">\r</span><span class="s1">&#39;</span><span class="p">)</span>
+
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">用户中断录制&quot;</span><span class="p">)</span>
+                <span class="k">break</span>
+
+        <span class="c1"># 为每组pdm创建单独的WAV文件</span>
+        <span class="k">for</span> <span class="n">ch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">pdm_chn_cnt</span><span class="p">):</span>
+            <span class="c1"># 生成带索引号的文件名，如 base_0.wav, base_1.wav</span>
+            <span class="n">filename</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">base_filename</span><span class="si">}</span><span class="s2">_ch</span><span class="si">{</span><span class="n">ch</span><span class="si">}</span><span class="s2">.wav&quot;</span>
+
+            <span class="c1"># 将列表中的数据保存到wav文件中</span>
+            <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;wb&#39;</span><span class="p">)</span> <span class="c1">#创建wav 文件</span>
+            <span class="n">wf</span><span class="o">.</span><span class="n">set_channels</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 每个文件保存双声道</span>
+            <span class="n">wf</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">get_sample_size</span><span class="p">(</span><span class="n">FORMAT</span><span class="p">))</span>  <span class="c1">#设置wav 采样精度</span>
+            <span class="n">wf</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="n">RATE</span><span class="p">)</span>  <span class="c1">#设置wav 采样率</span>
+            <span class="n">wf</span><span class="o">.</span><span class="n">write_frames</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">channel_frames</span><span class="p">[</span><span class="n">ch</span><span class="p">]))</span> <span class="c1">#存储对应通道的音频数据</span>
+            <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1">#关闭wav文件</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;已保存声道 </span><span class="si">{</span><span class="n">ch</span><span class="o">*</span><span class="mi">2</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">ch</span><span class="o">*</span><span class="mi">2</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2"> 到 </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="kn">import</span> <span class="nn">sys</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">print_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止采集音频数据</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输入流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span><span class="c1">#释放音频对象</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;录制完成，资源已释放&quot;</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;pdm sample start&quot;</span><span class="p">)</span>
+    <span class="c1"># 录制4组共8声道音频，保存为/sdcard/examples/test_ch0.wav 至 test_ch3.wav</span>
+    <span class="n">record_audio_pdm</span><span class="p">(</span><span class="s1">&#39;/data/test&#39;</span><span class="p">,</span> <span class="mi">15</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;pdm sample done&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>PDM音訊採集需要外接PDM音訊子板，具體硬體連線和引腳定義請參考開發板硬體手冊。使用時需注意IO口的正確配置以確保多聲道採集正常工作。
+有關audio pdm模組的具體介面，請參考<a class="reference internal" href="../../api/mpp/k230_canmv_audio_module_api_manual.html"><span class="std std-doc">API文件</span></a></p>
+</div>
+</section>
+<section id="audio3a-3a-aec">
+<h3>audio3a - 音訊3A處理例程（AEC回聲消除）<a class="headerlink" href="#audio3a-3a-aec" title="此标题的永久链接">#</a></h3>
+<p>該示例程式展示了 CanMV 開發板的音訊3A處理功能，透過多執行緒實現播放和錄製音訊的同時進行，並在錄製流上啟用 AEC（回聲消除）、AGC（自動增益控制）和 ANS（自動噪聲抑制）功能，有效消除播放聲音對錄製訊號的回聲干擾。適用於需要對講、語音互動等場景。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># aec_playrec.py</span>
+<span class="c1"># 多线程播放和录制音频</span>
+
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">_thread</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.pyaudio</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span> <span class="nn">media.wave</span> <span class="k">as</span> <span class="nn">wave</span>
+<span class="kn">import</span> <span class="nn">time</span>
+
+<span class="c1"># 全局PyAudio实例</span>
+<span class="n">global_p</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="n">stop_flag</span> <span class="o">=</span> <span class="kc">False</span>        <span class="c1"># 线程停止信号</span>
+<span class="n">play_complete</span> <span class="o">=</span> <span class="kc">False</span>    <span class="c1"># 播放完成标志</span>
+<span class="n">play_thread_done</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1"># 播放线程是否结束</span>
+<span class="n">record_thread_done</span> <span class="o">=</span> <span class="kc">False</span> <span class="c1"># 录制线程是否结束</span>
+<span class="n">DIV</span> <span class="o">=</span> <span class="mi">50</span>
+
+<span class="k">def</span> <span class="nf">exit_check</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;User stopped: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">init_global_pyaudio</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;初始化全局PyAudio实例&quot;&quot;&quot;</span>
+    <span class="k">global</span> <span class="n">global_p</span>
+    <span class="k">if</span> <span class="n">global_p</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">global_p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+
+<span class="k">def</span> <span class="nf">terminate_global_pyaudio</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;终止全局PyAudio实例&quot;&quot;&quot;</span>
+    <span class="k">global</span> <span class="n">global_p</span>
+    <span class="k">if</span> <span class="n">global_p</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">global_p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>
+        <span class="n">global_p</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">def</span> <span class="nf">get_wav_duration</span><span class="p">(</span><span class="n">wf</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;从WAV文件元数据计算播放时长（秒）&quot;&quot;&quot;</span>
+    <span class="n">nframes</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">get_frames</span><span class="p">()</span>
+    <span class="n">framerate</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">framerate</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">nframes</span> <span class="o">/</span> <span class="n">framerate</span>
+    <span class="k">return</span> <span class="mi">0</span>
+
+<span class="k">def</span> <span class="nf">play_thread_func</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">wf</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;播放线程函数&quot;&quot;&quot;</span>
+    <span class="k">global</span> <span class="n">stop_flag</span><span class="p">,</span> <span class="n">play_complete</span><span class="p">,</span> <span class="n">play_thread_done</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span> <span class="o">/</span> <span class="n">DIV</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="k">while</span> <span class="n">data</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">stop_flag</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">exit_check</span><span class="p">():</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="n">play_complete</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Playback completed (end of file)&quot;</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="kn">import</span> <span class="nn">sys</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">print_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+        <span class="n">play_complete</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># 释放资源</span>
+        <span class="k">if</span> <span class="n">stream</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span> <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">();</span> <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span><span class="p">:</span> <span class="k">pass</span>
+        <span class="k">if</span> <span class="n">wf</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span> <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span><span class="p">:</span> <span class="k">pass</span>
+        <span class="c1"># 标记播放线程结束</span>
+        <span class="n">play_thread_done</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Playback thread finished&quot;</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">record_thread_func</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span> <span class="n">filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">,</span> <span class="n">channels</span><span class="p">,</span> <span class="n">rate</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;录制线程函数 - 基于时间驱动，精确控制录制时长&quot;&quot;&quot;</span>
+    <span class="k">global</span> <span class="n">stop_flag</span><span class="p">,</span> <span class="n">record_thread_done</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="n">rate</span> <span class="o">//</span> <span class="n">DIV</span>
+    <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">while</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">duration</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">stop_flag</span> <span class="ow">or</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">block</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">data</span><span class="p">:</span>
+                <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.01</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="kn">import</span> <span class="nn">sys</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">print_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="c1"># 释放资源</span>
+        <span class="k">if</span> <span class="n">stream</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span> <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">();</span> <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span><span class="p">:</span> <span class="k">pass</span>
+        <span class="c1"># 保存录制文件</span>
+        <span class="k">if</span> <span class="n">frames</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Saving file ...&quot;</span><span class="p">)</span>
+                <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;wb&#39;</span><span class="p">)</span>
+                <span class="n">wf</span><span class="o">.</span><span class="n">set_channels</span><span class="p">(</span><span class="n">channels</span><span class="p">)</span>
+                <span class="n">wf</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="n">global_p</span><span class="o">.</span><span class="n">get_sample_size</span><span class="p">(</span><span class="n">paInt16</span><span class="p">))</span>
+                <span class="n">wf</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span>
+                <span class="n">wf</span><span class="o">.</span><span class="n">write_frames</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">frames</span><span class="p">))</span>
+                <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Recorded to </span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2"> (duration: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span><span class="o">*</span><span class="n">CHUNK</span><span class="o">/</span><span class="n">rate</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s)&quot;</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Save failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;No audio recorded&quot;</span><span class="p">)</span>
+        <span class="c1"># 标记录制线程结束</span>
+        <span class="n">record_thread_done</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Recording thread finished&quot;</span><span class="p">)</span>
+
+<span class="k">def</span> <span class="nf">play_and_record</span><span class="p">(</span><span class="n">play_filename</span><span class="p">,</span> <span class="n">record_filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">stop_flag</span><span class="p">,</span> <span class="n">play_complete</span><span class="p">,</span> <span class="n">play_thread_done</span><span class="p">,</span> <span class="n">record_thread_done</span>
+    <span class="n">stop_flag</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">play_complete</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">play_thread_done</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">record_thread_done</span> <span class="o">=</span> <span class="kc">False</span>
+
+    <span class="n">play_stream</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">record_stream</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">wf_play</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">init_global_pyaudio</span><span class="p">()</span>
+
+        <span class="n">wf_play</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">play_filename</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span>
+        <span class="n">channels</span> <span class="o">=</span> <span class="n">wf_play</span><span class="o">.</span><span class="n">get_channels</span><span class="p">()</span>
+        <span class="n">rate</span> <span class="o">=</span> <span class="n">wf_play</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span>
+        <span class="n">wav_duration</span> <span class="o">=</span> <span class="n">get_wav_duration</span><span class="p">(</span><span class="n">wf_play</span><span class="p">)</span>
+        <span class="n">actual_duration</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="n">wav_duration</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;WAV duration: </span><span class="si">{</span><span class="n">wav_duration</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s, record duration: </span><span class="si">{</span><span class="n">actual_duration</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">s&quot;</span><span class="p">)</span>
+
+        <span class="n">play_stream</span> <span class="o">=</span> <span class="n">global_p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span>
+            <span class="nb">format</span><span class="o">=</span><span class="n">global_p</span><span class="o">.</span><span class="n">get_format_from_width</span><span class="p">(</span><span class="n">wf_play</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()),</span>
+            <span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">,</span>
+            <span class="n">rate</span><span class="o">=</span><span class="n">rate</span><span class="p">,</span>
+            <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">frames_per_buffer</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">rate</span><span class="o">/</span><span class="n">DIV</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="n">play_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Play volume: </span><span class="si">{</span><span class="n">play_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="n">record_stream</span> <span class="o">=</span> <span class="n">global_p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span>
+            <span class="nb">format</span><span class="o">=</span><span class="n">paInt16</span><span class="p">,</span>
+            <span class="n">channels</span><span class="o">=</span><span class="n">channels</span><span class="p">,</span>
+            <span class="n">rate</span><span class="o">=</span><span class="n">rate</span><span class="p">,</span>
+            <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">rate</span><span class="o">//</span><span class="n">DIV</span>
+        <span class="p">)</span>
+        <span class="n">record_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="n">LEFT</span><span class="p">)</span>
+        <span class="n">record_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="mi">85</span><span class="p">,</span> <span class="n">RIGHT</span><span class="p">)</span>
+        <span class="n">record_stream</span><span class="o">.</span><span class="n">enable_audio3a</span><span class="p">(</span><span class="n">AUDIO_3A_ENABLE_AEC</span> <span class="o">|</span> <span class="n">AUDIO_3A_ENABLE_AGC</span> <span class="o">|</span> <span class="n">AUDIO_3A_ENABLE_ANS</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Record volume: </span><span class="si">{</span><span class="n">record_stream</span><span class="o">.</span><span class="n">volume</span><span class="p">()</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+        <span class="n">_thread</span><span class="o">.</span><span class="n">start_new_thread</span><span class="p">(</span><span class="n">play_thread_func</span><span class="p">,</span> <span class="p">(</span><span class="n">play_stream</span><span class="p">,</span> <span class="n">wf_play</span><span class="p">))</span>
+        <span class="n">_thread</span><span class="o">.</span><span class="n">start_new_thread</span><span class="p">(</span><span class="n">record_thread_func</span><span class="p">,</span> <span class="p">(</span><span class="n">record_stream</span><span class="p">,</span> <span class="n">record_filename</span><span class="p">,</span> <span class="n">actual_duration</span><span class="p">,</span> <span class="n">channels</span><span class="p">,</span> <span class="n">rate</span><span class="p">))</span>
+
+        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span> <span class="o">&gt;=</span> <span class="n">actual_duration</span><span class="p">)</span> <span class="ow">or</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="n">stop_flag</span> <span class="o">=</span> <span class="kc">True</span>
+                <span class="k">break</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Waiting for threads to exit...&quot;</span><span class="p">)</span>
+        <span class="n">timeout</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="mi">10</span>
+        <span class="k">while</span> <span class="ow">not</span> <span class="p">(</span><span class="n">play_thread_done</span> <span class="ow">and</span> <span class="n">record_thread_done</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">&gt;</span> <span class="n">timeout</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Warning: Thread wait timeout!&quot;</span><span class="p">)</span>
+                <span class="k">break</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="n">stop_flag</span> <span class="o">=</span> <span class="kc">True</span>  <span class="c1"># 异常时立即停止线程</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">play_stream</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span> <span class="n">play_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">();</span> <span class="n">play_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span><span class="p">:</span> <span class="k">pass</span>
+        <span class="k">if</span> <span class="n">record_stream</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span> <span class="n">record_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">();</span> <span class="n">record_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span><span class="p">:</span> <span class="k">pass</span>
+        <span class="k">if</span> <span class="n">wf_play</span><span class="p">:</span>
+            <span class="k">try</span><span class="p">:</span> <span class="n">wf_play</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+            <span class="k">except</span><span class="p">:</span> <span class="k">pass</span>
+        <span class="c1"># 终止PyAudio</span>
+        <span class="n">terminate_global_pyaudio</span><span class="p">()</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;All resources released&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;AEC play and record start&quot;</span><span class="p">)</span>
+    <span class="n">PLAY_FILE</span> <span class="o">=</span> <span class="s1">&#39;/data/play.wav&#39;</span>
+    <span class="n">RECORD_FILE</span> <span class="o">=</span> <span class="s1">&#39;/data/record.wav&#39;</span>
+    <span class="n">DURATION</span> <span class="o">=</span> <span class="mi">30</span>
+    <span class="n">play_and_record</span><span class="p">(</span><span class="n">PLAY_FILE</span><span class="p">,</span> <span class="n">RECORD_FILE</span><span class="p">,</span> <span class="n">DURATION</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;AEC play and record done&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>音訊3A功能透過 <code class="docutils literal notranslate"><span class="pre">enable_audio3a()</span></code> 介面啟用，支援以下功能組合：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">AUDIO_3A_ENABLE_AEC</span></code>：回聲消除，需同時進行播放和錄製才能生效</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AUDIO_3A_ENABLE_AGC</span></code>：自動增益控制</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AUDIO_3A_ENABLE_ANS</span></code>：自動噪聲抑制</p></li>
+</ul>
+<p>推薦使用 8kHz 或 16kHz 單聲道音訊，該取樣率覆蓋語音訊段，3A 演算法針對此頻段最佳化處理效果最佳；同時可降低資料量和計算開銷，更適合嵌入式平臺的實時處理需求。</p>
+<p>其中 AEC 回聲消除要求播放和錄製同時進行，程式使用多執行緒實現播放與錄製的並行處理。有關 audio3a 模組的具體介面，請參考<a class="reference internal" href="../../api/mpp/k230_canmv_audio_module_api_manual.html"><span class="std std-doc">API文件</span></a></p>
+</div>
+</section>
+<section id="acodec-g711">
+<h3>acodec - G711 編解碼例程<a class="headerlink" href="#acodec-g711" title="此标题的永久链接">#</a></h3>
+<p>該示例程式展示了 CanMV 開發板的 G711 編解碼功能。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># G711 编码/解码示例</span>
+<span class="c1">#</span>
+<span class="c1"># 注意：运行此示例需要一个SD卡。</span>
+<span class="c1">#</span>
+<span class="c1"># 您可以收集原始数据并编码为G711，或将其解码为原始数据输出。</span>
+
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">mpp.payload_struct</span> <span class="kn">import</span> <span class="o">*</span>  <span class="c1"># 导入payload模块，用于获取音视频编解码类型</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>         <span class="c1"># 导入media模块，用于初始化vb buffer</span>
+<span class="kn">from</span> <span class="nn">media.pyaudio</span> <span class="kn">import</span> <span class="o">*</span>       <span class="c1"># 导入pyaudio模块，用于采集和播放音频</span>
+<span class="kn">import</span> <span class="nn">media.g711</span> <span class="k">as</span> <span class="nn">g711</span>         <span class="c1"># 导入g711模块，用于G711编解码</span>
+
+<span class="k">def</span> <span class="nf">exit_check</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;用户停止：&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">encode_audio</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">44100</span> <span class="o">/</span> <span class="mi">25</span><span class="p">)</span>  <span class="c1"># 设置音频块大小</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>         <span class="c1"># 设置采样精度</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">2</span>             <span class="c1"># 设置声道数</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>             <span class="c1"># 设置采样率</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">enc</span> <span class="o">=</span> <span class="n">g711</span><span class="o">.</span><span class="n">Encoder</span><span class="p">(</span><span class="n">K_PT_G711A</span><span class="p">,</span> <span class="n">CHUNK</span><span class="p">)</span>  <span class="c1"># 创建G711编码器对象</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>   <span class="c1"># 初始化vb buffer</span>
+
+        <span class="n">enc</span><span class="o">.</span><span class="n">create</span><span class="p">()</span>  <span class="c1"># 创建编码器</span>
+        <span class="c1"># 创建音频输入流</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1"># 采集音频数据并编码，存入列表</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)):</span>
+            <span class="n">frame_data</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>  <span class="c1"># 从音频输入流中读取音频数据</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">enc</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">frame_data</span><span class="p">)</span>  <span class="c1"># 编码音频数据为G711</span>
+            <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1"># 保存G711编码</span>
+
+<span class="n">数据到列表中</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="c1"># 将G711编码数据存入文件</span>
+        <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">&#39;wb&#39;</span><span class="p">)</span> <span class="k">as</span> <span class="n">wf</span><span class="p">:</span>
+            <span class="n">wf</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">frames</span><span class="p">))</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span>  <span class="c1"># 停止音频输入流</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>        <span class="c1"># 关闭音频输入流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>         <span class="c1"># 释放音频对象</span>
+        <span class="n">enc</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>         <span class="c1"># 销毁G711编码器</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;异常：</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>  <span class="c1"># 释放vb buffer</span>
+
+<span class="k">def</span> <span class="nf">decode_audio</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>         <span class="c1"># 设置音频块大小</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">2</span>             <span class="c1"># 设置声道数</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>             <span class="c1"># 设置采样率</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="mi">25</span><span class="p">)</span>   <span class="c1"># 设置音频块大小</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="nb">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s1">&#39;rb&#39;</span><span class="p">)</span>  <span class="c1"># 打开G711文件</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">dec</span> <span class="o">=</span> <span class="n">g711</span><span class="o">.</span><span class="n">Decoder</span><span class="p">(</span><span class="n">K_PT_G711A</span><span class="p">,</span> <span class="n">CHUNK</span><span class="p">)</span>  <span class="c1"># 创建G711解码器对象</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>   <span class="c1"># 初始化vb buffer</span>
+
+        <span class="n">dec</span><span class="o">.</span><span class="n">create</span><span class="p">()</span>  <span class="c1"># 创建解码器</span>
+
+        <span class="c1"># 创建音频输出流</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                         <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                         <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                         <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                         <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="n">stream_len</span> <span class="o">=</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">CHANNELS</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">//</span> <span class="mi">2</span>  <span class="c1"># 设置每次读取的G711数据流长度</span>
+        <span class="n">stream_data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">stream_len</span><span class="p">)</span>  <span class="c1"># 从G711文件中读取数据</span>
+
+        <span class="c1"># 解码G711文件并播放</span>
+        <span class="k">while</span> <span class="n">stream_data</span><span class="p">:</span>
+            <span class="n">frame_data</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">stream_data</span><span class="p">)</span>  <span class="c1"># 解码G711文件</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">frame_data</span><span class="p">)</span>  <span class="c1"># 播放原始数据</span>
+            <span class="n">stream_data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">stream_len</span><span class="p">)</span>  <span class="c1"># 继续从G711文件中读取数据</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span>  <span class="c1"># 停止音频输出流</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>        <span class="c1"># 关闭音频输出流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>         <span class="c1"># 释放音频对象</span>
+        <span class="n">dec</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>         <span class="c1"># 销毁解码器</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>           <span class="c1"># 关闭G711文件</span>
+
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;异常：</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>  <span class="c1"># 释放vb buffer</span>
+
+<span class="k">def</span> <span class="nf">loop_codec</span><span class="p">(</span><span class="n">duration</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">44100</span> <span class="o">/</span> <span class="mi">25</span><span class="p">)</span>  <span class="c1"># 设置音频块大小</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>         <span class="c1"># 设置采样精度</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">2</span>             <span class="c1"># 设置声道数</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>             <span class="c1"># 设置采样率</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">dec</span> <span class="o">=</span> <span class="n">g711</span><span class="o">.</span><span class="n">Decoder</span><span class="p">(</span><span class="n">K_PT_G711A</span><span class="p">,</span> <span class="n">CHUNK</span><span class="p">)</span>  <span class="c1"># 创建G711解码器对象</span>
+        <span class="n">enc</span> <span class="o">=</span> <span class="n">g711</span><span class="o">.</span><span class="n">Encoder</span><span class="p">(</span><span class="n">K_PT_G711A</span><span class="p">,</span> <span class="n">CHUNK</span><span class="p">)</span>  <span class="c1"># 创建G711编码器对象</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>   <span class="c1"># 初始化vb buffer</span>
+
+        <span class="n">dec</span><span class="o">.</span><span class="n">create</span><span class="p">()</span>  <span class="c1"># 创建G711解码器</span>
+        <span class="n">enc</span><span class="o">.</span><span class="n">create</span><span class="p">()</span>  <span class="c1"># 创建G711编码器</span>
+
+        <span class="c1"># 创建音频输入流</span>
+        <span class="n">input_stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                               <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                               <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                               <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                               <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1"># 创建音频输出流</span>
+        <span class="n">output_stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                                <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                                <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                                <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                                <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1"># 从音频输入流获取数据，编码，解码并写入音频输出流</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)):</span>
+            <span class="n">frame_data</span> <span class="o">=</span> <span class="n">input_stream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>  <span class="c1"># 从音频输入流获取原始音频数据</span>
+            <span class="n">stream_data</span> <span class="o">=</span> <span class="n">enc</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">frame_data</span><span class="p">)</span>  <span class="c1"># 编码音频数据为G711</span>
+            <span class="n">frame_data</span> <span class="o">=</span> <span class="n">dec</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">stream_data</span><span class="p">)</span>  <span class="c1"># 解码G711数据为原始数据</span>
+            <span class="n">output_stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">frame_data</span><span class="p">)</span>  <span class="c1"># 播放原始数据</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span>  <span class="c1"># 停止音频输入流</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span>  <span class="c1"># 停止音频输出流</span>
+        <span class="n">input_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>         <span class="c1"># 关闭音频输入流</span>
+        <span class="n">output_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>        <span class="c1"># 关闭音频输出流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span>                <span class="c1"># 释放音频对象</span>
+        <span class="n">dec</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>                <span class="c1"># 销毁G711解码器</span>
+        <span class="n">enc</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>                <span class="c1"># 销毁G711编码器</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;异常：</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>  <span class="c1"># 释放vb buffer</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;音频编解码示例开始&quot;</span><span class="p">)</span>
+    <span class="c1"># encode_audio(&#39;/sdcard/examples/test.g711a&#39;, 15) # 采集并编码G711文件</span>
+    <span class="c1"># decode_audio(&#39;/sdcard/examples/test.g711a&#39;)  # 解码G711文件并输出</span>
+    <span class="n">loop_codec</span><span class="p">(</span><span class="mi">15</span><span class="p">)</span>  <span class="c1"># 采集音频数据 -&gt; 编码G711 -&gt; 解码G711 -&gt; 播放音频</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;音频编解码示例完成&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>有關 acodec 模組的具體介面，請參考<a class="reference internal" href="../../api/mpp/k230_canmv_player_module_api_manual.html"><span class="std std-doc">API文件</span></a></p>
+</div>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

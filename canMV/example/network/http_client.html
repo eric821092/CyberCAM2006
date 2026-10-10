@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/http_client.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/http_client.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="http-client">
+<h1>HTTP Client 例程講解<a class="headerlink" href="#http-client" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>例程位置<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/http_client.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/http_client.py</span></code></p></li>
+</ul>
+<p>該例程先建立網路連線，再訪問 <code class="docutils literal notranslate"><span class="pre">http://www.baidu.com/index.html</span></code>，並分別演示 Socket
+的檔案流介面與普通收發介面。</p>
+</section>
+<section id="id2">
+<h2>執行前準備<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>在指令碼頂部修改網路配置：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">NETWORK_TYPE</span> <span class="o">=</span> <span class="s2">&quot;wifi_sta&quot;</span>  <span class="c1"># &quot;default&quot;、&quot;lan&quot;、&quot;wifi_sta&quot; 或 &quot;wifi_ap&quot;</span>
+<span class="n">WLAN_DEVICE</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span>       <span class="c1"># &quot;auto&quot;、&quot;usb&quot;、&quot;sdio&quot; 或 &quot;spi&quot;</span>
+<span class="n">WIFI_SSID</span> <span class="o">=</span> <span class="s2">&quot;TEST&quot;</span>
+<span class="n">WIFI_PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;12345678&quot;</span>
+<span class="n">NETWORK_TIMEOUT</span> <span class="o">=</span> <span class="mi">20</span>
+</pre></div>
+</div>
+<p>HTTP 客戶端需要可訪問網際網路並能正常解析 DNS。使用有線網路時，將
+<code class="docutils literal notranslate"><span class="pre">NETWORK_TYPE</span></code> 改為 <code class="docutils literal notranslate"><span class="pre">&quot;lan&quot;</span></code>；複用已經聯網的預設介面時使用 <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code>。</p>
+</section>
+<section id="id3">
+<h2>程式碼流程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>連線網路<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">netif</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span>
+    <span class="n">NETWORK_TYPE</span><span class="p">,</span>
+    <span class="n">ssid</span><span class="o">=</span><span class="n">WIFI_SSID</span><span class="p">,</span>
+    <span class="n">password</span><span class="o">=</span><span class="n">WIFI_PASSWORD</span><span class="p">,</span>
+    <span class="n">wlan_device</span><span class="o">=</span><span class="n">WLAN_DEVICE</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="n">NETWORK_TIMEOUT</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">connect_network()</span></code> 會等待介面取得有效 IP，並將它設為預設上行介面。網路未在
+<code class="docutils literal notranslate"><span class="pre">NETWORK_TIMEOUT</span></code> 秒內就緒時會丟擲異常，HTTP 請求不會繼續執行。</p>
+</section>
+<section id="id5">
+<h3>解析伺服器地址<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ai</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;www.baidu.com&quot;</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+<span class="n">addr</span> <span class="o">=</span> <span class="n">ai</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>例程最多重試 DNS 解析 3 次。串列埠中的 <code class="docutils literal notranslate"><span class="pre">Address</span> <span class="pre">infos</span></code> 是解析結果，
+<code class="docutils literal notranslate"><span class="pre">Connect</span> <span class="pre">address</span></code> 是本次連線實際使用的地址。</p>
+</section>
+<section id="tcp">
+<h3>建立 TCP 連線<a class="headerlink" href="#tcp" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">()</span>
+<span class="n">s</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>HTTP/1.0 執行在 TCP 上，因此必須先連線伺服器的 <code class="docutils literal notranslate"><span class="pre">80</span></code> 埠。</p>
+</section>
+<section id="id6">
+<h3>使用檔案流介面收發<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">makefile</span><span class="p">(</span><span class="s2">&quot;rwb&quot;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;GET /index.html HTTP/1.0</span><span class="se">\r\n\r\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">makefile()</span></code> 將 Socket 包裝為可呼叫 <code class="docutils literal notranslate"><span class="pre">read()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write()</span></code> 的流。HTTP/1.0 請求完成
+後伺服器關閉連線，<code class="docutils literal notranslate"><span class="pre">read()</span></code> 因而能夠讀取到響應結束。</p>
+</section>
+<section id="socket">
+<h3>使用普通 Socket 介面收發<a class="headerlink" href="#socket" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span><span class="o">.</span><span class="n">send</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;GET /index.html HTTP/1.0</span><span class="se">\r\n\r\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="mi">4096</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>普通介面使用 <code class="docutils literal notranslate"><span class="pre">send()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">recv()</span></code>。一次 <code class="docutils literal notranslate"><span class="pre">recv(4096)</span></code> 最多讀取 4096 位元組，不保證
+取得完整響應；實際應用應迴圈讀取，直到伺服器關閉連線或協議已給出完整長度。</p>
+<p>指令碼末尾依次呼叫 <code class="docutils literal notranslate"><span class="pre">main(use_stream=True)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">main(use_stream=False)</span></code>，因此會發起兩次
+獨立請求。</p>
+</section>
+</section>
+<section id="id7">
+<h2>執行與排查<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>在 CanMV IDE 中開啟開發板韌體路徑下的指令碼並執行。</p></li>
+<li><p>確認串列埠先輸出聯網資訊，再輸出 DNS 地址和 HTTP 響應。</p></li>
+<li><p>若一直出現 <code class="docutils literal notranslate"><span class="pre">getaddrinfo</span> <span class="pre">again</span></code>，檢查 DNS、閘道器和網際網路連線。</p></li>
+<li><p>若域名可解析但連線失敗，檢查目標服務、預設上行和網路防火牆。</p></li>
+</ol>
+<p>相關介面見 <a class="reference internal" href="../../api/extmod/k230_canmv_network_api_manual.html"><span class="std std-doc">network 模組</span></a> 和
+<a class="reference internal" href="../../api/extmod/k230_canmv_socket_api_manual.html"><span class="std std-doc">socket 模組</span></a>。</p>
+</section>
+</section>
+
+
+                </main></body></html>

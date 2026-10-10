@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/tcp_server.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/tcp_server.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="tcp-server">
+<h1>TCP Server 例程講解<a class="headerlink" href="#tcp-server" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>例程位置<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/tcp_server.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/tcp_server.py</span></code></p></li>
+</ul>
+<p>該例程把開發板作為 TCP 服務端，在 <code class="docutils literal notranslate"><span class="pre">8080</span></code> 埠等待連線，向客戶端傳送歡迎訊息，
+並回顯收到的資料。</p>
+</section>
+<section id="id2">
+<h2>執行前準備<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>在指令碼頂部配置聯網方式：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">NETWORK_TYPE</span> <span class="o">=</span> <span class="s2">&quot;wifi_sta&quot;</span>  <span class="c1"># &quot;default&quot;、&quot;lan&quot;、&quot;wifi_sta&quot; 或 &quot;wifi_ap&quot;</span>
+<span class="n">WLAN_DEVICE</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span>       <span class="c1"># &quot;auto&quot;、&quot;usb&quot;、&quot;sdio&quot; 或 &quot;spi&quot;</span>
+<span class="n">WIFI_SSID</span> <span class="o">=</span> <span class="s2">&quot;TEST&quot;</span>
+<span class="n">WIFI_PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;12345678&quot;</span>
+<span class="n">NETWORK_TIMEOUT</span> <span class="o">=</span> <span class="mi">20</span>
+</pre></div>
+</div>
+<p>電腦端需要 TCP 客戶端或網路除錯工具，並且能夠訪問開發板取得的 IP。</p>
+</section>
+<section id="id3">
+<h2>程式碼流程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="ip">
+<h3>聯網並取得 IP<a class="headerlink" href="#ip" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">netif</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>連線成功後，<code class="docutils literal notranslate"><span class="pre">ip</span></code> 會用於輸出 <code class="docutils literal notranslate"><span class="pre">tcp</span> <span class="pre">server</span> <span class="pre">&lt;IP&gt;</span> <span class="pre">port:8080</span></code>，這是客戶端應連線的地址。</p>
+</section>
+<section id="socket">
+<h3>建立並配置監聽 Socket<a class="headerlink" href="#socket" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_STREAM</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">setsockopt</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">SOL_SOCKET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SO_REUSEADDR</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">addr</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span> <span class="mi">8080</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">s</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SOCK_STREAM</span></code> 建立 TCP Socket。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SO_REUSEADDR</span></code> 便於指令碼重啟後重新繫結同一埠。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">0.0.0.0</span></code> 監聽所有 IPv4 介面，不依賴動態 netdev 名稱。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">settimeout(0)</span></code> 使用非阻塞模式，等待期間仍可呼叫 <code class="docutils literal notranslate"><span class="pre">os.exitpoint()</span></code> 響應退出。</p></li>
+</ul>
+</section>
+<section id="id4">
+<h3>接受連線<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">client_sock</span><span class="p">,</span> <span class="n">client_addr</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">accept</span><span class="p">()</span>
+<span class="n">client_sock</span><span class="o">.</span><span class="n">setblocking</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>沒有待處理連線時，非阻塞 <code class="docutils literal notranslate"><span class="pre">accept()</span></code> 可能返回 <code class="docutils literal notranslate"><span class="pre">errno</span> <span class="pre">==</span> <span class="pre">11</span></code>，例程會繼續等待。連線
+建立後會列印客戶端地址，併傳送一條包含連線計數的歡迎訊息。</p>
+</section>
+<section id="id5">
+<h3>讀取並回顯資料<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">h</span> <span class="o">=</span> <span class="n">client_stream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="k">if</span> <span class="n">h</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">continue</span>
+<span class="k">if</span> <span class="n">h</span> <span class="o">!=</span> <span class="sa">b</span><span class="s2">&quot;&quot;</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">h</span><span class="p">)</span>
+    <span class="n">client_stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;recv :</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">h</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> 表示當前暫時沒有資料；非空資料會列印到串列埠並加上 <code class="docutils literal notranslate"><span class="pre">recv</span> <span class="pre">:</span></code> 回發。由於 TCP
+不保留訊息邊界，正式應用應自行定義定長、分隔符或長度欄位協議。</p>
+</section>
+<section id="id6">
+<h3>連線生命週期<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<p>例程把包含 <code class="docutils literal notranslate"><span class="pre">end</span></code> 的資料作為當前連線的結束標記，關閉客戶端 Socket 後返回
+<code class="docutils literal notranslate"><span class="pre">accept()</span></code> 等待下一個連線：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="sa">b</span><span class="s2">&quot;end&quot;</span> <span class="ow">in</span> <span class="n">h</span><span class="p">:</span>
+    <span class="n">client_stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">break</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">read()</span></code> 返回位元組資料，因此結束標記也應使用 <code class="docutils literal notranslate"><span class="pre">b&quot;end&quot;</span></code>。若當前指令碼仍使用字串
+<code class="docutils literal notranslate"><span class="pre">&quot;end&quot;</span></code>，請先按上面的寫法修正，否則嚴格區分字串和位元組的執行時會報告型別
+錯誤。計數超過 10 後，服務關閉監聽 Socket 並退出。這個例程按客戶端逐個處理
+連線；需要持續併發服務時，應增加連線狀態管理和多客戶端排程。</p>
+</section>
+</section>
+<section id="id7">
+<h2>執行與驗證<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>執行指令碼並記下串列埠輸出的 IP 和 <code class="docutils literal notranslate"><span class="pre">8080</span></code> 埠。</p></li>
+<li><p>在電腦 TCP 客戶端中連線該地址。</p></li>
+<li><p>確認電腦收到歡迎訊息，然後傳送文字。</p></li>
+<li><p>串列埠應列印收到的位元組，電腦端應收到帶 <code class="docutils literal notranslate"><span class="pre">recv</span> <span class="pre">:</span></code> 字首的回顯。</p></li>
+<li><p>傳送 <code class="docutils literal notranslate"><span class="pre">end</span></code> 結束當前連線。</p></li>
+</ol>
+<p>連線失敗時檢查開發板 IP 是否變化、兩端是否處於可達網路，以及 TCP <code class="docutils literal notranslate"><span class="pre">8080</span></code> 是否被
+防火牆攔截。</p>
+</section>
+</section>
+
+
+                </main></body></html>

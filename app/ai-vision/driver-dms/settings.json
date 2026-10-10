@@ -1,0 +1,13 @@
+{
+  "eye_threshold": null,
+  "mouth_threshold": null,
+  "closed_warning_sec": 1.5,
+  "closed_critical_sec": 3.0,
+  "yawn_warning_sec": 1.0,
+  "yawn_critical_sec": 2.5,
+  "calibration_samples": 25,
+  "alert_volume": 73,
+  "camera_idle_sec": 180,
+  "camera_shutdown_countdown_sec": 5,
+  "orientation_stable_sec": 0.75
+}

@@ -1,0 +1,337 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_player_module_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_player_module_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="api">
+<h1><code class="docutils literal notranslate"><span class="pre">播放器</span></code>模組 API 手冊<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>本檔案詳細介紹 K230_CanMV 播放器模組 API，旨在支援 MP4 格式檔案的播放。該模組能夠同時播放音訊與影片，音訊格式支援 G.711A/U，影片格式支援 H.264/H.265 編碼。</p>
+</section>
+<section id="id2">
+<h2>API 介紹<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>該模組提供了 <code class="docutils literal notranslate"><span class="pre">Player</span></code> 類，包含以下方法：</p>
+<section id="id3">
+<h3>建構函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>根據指定的 <code class="docutils literal notranslate"><span class="pre">display_type</span></code> 構造 <code class="docutils literal notranslate"><span class="pre">Player</span></code> 物件。使用者需先建立 <code class="docutils literal notranslate"><span class="pre">Player</span></code> 物件以進行後續操作。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">(</span><span class="n">display_type</span> <span class="o">=</span> <span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">,</span><span class="n">display_to_ide</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>display_type</p></td>
+<td><p>顯示裝置型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>display_to_ide</p></td>
+<td><p>是否同時輸出到 IDE 虛擬屏</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Player 物件</p></td>
+<td><p>建立的 Player 例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">)</span>
+<span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">ST7701</span><span class="p">)</span>
+<span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">LT9611</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="player-load">
+<h3>Player.load<a class="headerlink" href="#player-load" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>載入指定檔案，目前版本僅支援 MP4 格式檔案。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">()</span>
+<span class="n">Player</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span> <span class="o">=</span> <span class="s2">&quot;test.mp4&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>filename</p></td>
+<td><p>檔名稱</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<p>當前版本僅支援播放 MP4 格式檔案。</p>
+</section>
+<section id="player-start">
+<h3>Player.start<a class="headerlink" href="#player-start" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>開始播放音影片內容。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">()</span>
+<span class="n">player</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="player-pause">
+<h3>Player.pause<a class="headerlink" href="#player-pause" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>暫停當前播放。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">()</span>
+<span class="n">player</span><span class="o">.</span><span class="n">pause</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="player-resume">
+<h3>Player.resume<a class="headerlink" href="#player-resume" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>恢復播放。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">()</span>
+<span class="n">player</span><span class="o">.</span><span class="n">resume</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="player-stop">
+<h3>Player.stop<a class="headerlink" href="#player-stop" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>停止播放。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">()</span>
+<span class="n">player</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="player-destroy-mp4">
+<h3>Player.destroy_mp4<a class="headerlink" href="#player-destroy-mp4" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>銷燬 mp4 播放器</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Player</span><span class="o">.</span><span class="n">destroy_mp4</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="player-set-event-callback">
+<h3>Player.set_event_callback<a class="headerlink" href="#player-set-event-callback" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>設定播放事件的回撥函式。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span> <span class="nf">player_event</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+    <span class="k">pass</span>
+
+<span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">()</span>
+<span class="n">player</span><span class="o">.</span><span class="n">set_event_callback</span><span class="p">(</span><span class="n">callback</span><span class="o">=</span><span class="n">player_event</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>callback</p></td>
+<td><p>回撥函式名稱</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id4">
+<h2>資料結構描述<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<section id="play-event-type">
+<h3>play_event_type<a class="headerlink" href="#play-event-type" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>定義了播放事件的型別。</p>
+<p><strong>成員</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>成員名稱</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>K_PLAYER_EVENT_EOF</p></td>
+<td><p>播放結束</p></td>
+</tr>
+<tr class="row-odd"><td><p>K_PLAYER_EVENT_PROGRESS</p></td>
+<td><p>播放進度</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id5">
+<h2>示例程式<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<section id="id6">
+<h3>例程 1<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">media.player</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">time</span>
+
+<span class="n">start_play</span> <span class="o">=</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">player_event</span><span class="p">(</span><span class="n">event</span><span class="p">,</span> <span class="n">data</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">start_play</span>
+    <span class="k">if</span> <span class="n">event</span> <span class="o">==</span> <span class="n">K_PLAYER_EVENT_EOF</span><span class="p">:</span>
+        <span class="n">start_play</span> <span class="o">=</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">play_mp4_test</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">start_play</span>
+    <span class="c1"># 使用 IDE 作为输出显示，支持任意分辨率；适用于 BPI 开发板</span>
+    <span class="n">player</span> <span class="o">=</span> <span class="n">Player</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">)</span>
+    <span class="c1"># 使用 ST7701 LCD 屏幕作为输出显示，最大分辨率为 800x480</span>
+    <span class="c1"># player = Player(Display.ST7701)</span>
+    <span class="c1"># 使用 HDMI 作为输出显示</span>
+    <span class="c1"># player = Player(Display.LT9611)</span>
+
+    <span class="n">player</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">filename</span><span class="p">)</span>
+    <span class="n">player</span><span class="o">.</span><span class="n">set_event_callback</span><span class="p">(</span><span class="n">player_event</span><span class="p">)</span>
+    <span class="n">player</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+    <span class="n">start_play</span> <span class="o">=</span> <span class="kc">True</span>
+
+    <span class="k">while</span> <span class="n">start_play</span><span class="p">:</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+
+    <span class="n">player</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;播放结束&quot;</span><span class="p">)</span>
+
+<span class="n">play_mp4_test</span><span class="p">(</span><span class="s2">&quot;/sdcard/examples/test.mp4&quot;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

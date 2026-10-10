@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/udp_server.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/udp_server.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="udp-server">
+<h1>UDP Server 例程講解<a class="headerlink" href="#udp-server" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>例程位置<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/udp_server.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/udp_server.py</span></code></p></li>
+</ul>
+<p>該例程在開發板的 UDP <code class="docutils literal notranslate"><span class="pre">8080</span></code> 埠接收資料包，列印傳送端資訊，並向原傳送端回覆
+帶計數的資料。</p>
+</section>
+<section id="id2">
+<h2>執行前準備<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>在指令碼頂部配置聯網方式：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">NETWORK_TYPE</span> <span class="o">=</span> <span class="s2">&quot;wifi_sta&quot;</span>  <span class="c1"># &quot;default&quot;、&quot;lan&quot;、&quot;wifi_sta&quot; 或 &quot;wifi_ap&quot;</span>
+<span class="n">WLAN_DEVICE</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span>       <span class="c1"># &quot;auto&quot;、&quot;usb&quot;、&quot;sdio&quot; 或 &quot;spi&quot;</span>
+<span class="n">WIFI_SSID</span> <span class="o">=</span> <span class="s2">&quot;TEST&quot;</span>
+<span class="n">WIFI_PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;12345678&quot;</span>
+<span class="n">NETWORK_TIMEOUT</span> <span class="o">=</span> <span class="mi">20</span>
+</pre></div>
+</div>
+<p>電腦需要 UDP 除錯工具，並且能訪問開發板取得的 IP。</p>
+</section>
+<section id="id3">
+<h2>程式碼流程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>聯網並解析監聽地址<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">netif</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+<span class="n">addr</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span> <span class="mi">8080</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">ip</span></code> 用於列印客戶端應訪問的地址，<code class="docutils literal notranslate"><span class="pre">0.0.0.0</span></code> 則讓服務監聽所有當前 IPv4 介面。</p>
+</section>
+<section id="udp-socket">
+<h3>建立並繫結 UDP Socket<a class="headerlink" href="#udp-socket" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_DGRAM</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">setsockopt</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">SOL_SOCKET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SO_REUSEADDR</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">settimeout</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SOCK_DGRAM</span></code> 建立 UDP Socket。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SO_REUSEADDR</span></code> 便於重啟指令碼後重新繫結埠。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">settimeout(0)</span></code> 將 Socket 設為非阻塞模式。</p></li>
+</ul>
+</section>
+<section id="id5">
+<h3>接收資料包<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">,</span> <span class="n">peer_addr</span> <span class="o">=</span> <span class="n">s</span><span class="o">.</span><span class="n">recvfrom</span><span class="p">(</span><span class="mi">800</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>一次最多讀取 800 位元組。<code class="docutils literal notranslate"><span class="pre">recvfrom()</span></code> 同時返回資料和傳送端地址，因此 UDP 不建立
+連線也能把響應發回正確的客戶端。指令碼在進入迴圈前等待 1 秒；為避免非阻塞讀取在
+暫無資料時立即報錯，測試端應在服務啟動後及時傳送資料。</p>
+</section>
+<section id="id6">
+<h3>回覆傳送端<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span><span class="o">.</span><span class="n">sendto</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;</span><span class="si">%s</span><span class="s2"> have recv count=</span><span class="si">%d</span><span class="s2"> &quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">counter</span><span class="p">),</span> <span class="n">peer_addr</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>響應包含收到的原始資料和當前計數。計數從 <code class="docutils literal notranslate"><span class="pre">0</span></code> 開始，處理 11 個非空資料包後關閉
+Socket 並退出。</p>
+</section>
+</section>
+<section id="id7">
+<h2>執行與驗證<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>執行指令碼並檢視串列埠輸出的開發板 IP 和 <code class="docutils literal notranslate"><span class="pre">8080</span></code> 埠。</p></li>
+<li><p>在電腦 UDP 工具中將開發板地址設為目標併傳送文字。</p></li>
+<li><p>串列埠應列印計數、資料和電腦地址，電腦端應收到開發板回覆。</p></li>
+<li><p>沒有資料時檢查 UDP <code class="docutils literal notranslate"><span class="pre">8080</span></code> 防火牆規則、目標 IP 和熱點客戶端隔離設定。</p></li>
+</ol>
+</section>
+</section>
+
+
+                </main></body></html>

@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_fpioa_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_fpioa_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="fpioa-api">
+<h1><code class="docutils literal notranslate"><span class="pre">FPIOA</span></code> 模組 API 手冊<a class="headerlink" href="#fpioa-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>FPIOA（Pin Multiplexer）模組主要負責配置物理引腳（PAD）的功能。在 SoC 中，雖然有多種功能可用，但由於引腳數量有限，多個功能可能會共享同一個 I/O 引腳。此時，每個引腳在同一時刻只能啟用一種功能，因此需要透過 IOMUX（即 FPIOA）來選擇合適的功能。</p>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<p>FPIOA 類位於 <code class="docutils literal notranslate"><span class="pre">machine</span></code> 模組中。</p>
+<p><strong>示例</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">FPIOA</span>
+
+<span class="c1"># 实例化 FPIOA 对象</span>
+<span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+
+<span class="c1"># 打印所有引脚的配置</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">()</span>
+
+<span class="c1"># 打印指定引脚的详细配置</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># 打印指定功能的所有可用配置引脚</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="n">FPIOA</span><span class="o">.</span><span class="n">IIC0_SDA</span><span class="p">,</span> <span class="n">func</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="c1"># 设置 Pin0 为 GPIO0</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO0</span><span class="p">)</span>
+
+<span class="c1"># 设置 Pin2 为 GPIO2，同时配置其它参数</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO2</span><span class="p">,</span> <span class="n">ie</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">oe</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">pu</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pd</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">st</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ds</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+
+<span class="c1"># 获取指定功能当前所用的引脚</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">get_pin_num</span><span class="p">(</span><span class="n">FPIOA</span><span class="o">.</span><span class="n">UART0_TXD</span><span class="p">)</span>
+
+<span class="c1"># 获取指定引脚当前的功能</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">get_pin_func</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="id2">
+<h3>建構函式<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+</section>
+<section id="set-function">
+<h3><code class="docutils literal notranslate"><span class="pre">set_function</span></code> 方法<a class="headerlink" href="#set-function" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">FPIOA</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="n">pin</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">ie</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">oe</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">pu</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">pd</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">st</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span> <span class="n">ds</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>設定引腳的功能。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pin</span></code>: 引腳號，範圍：[0, 63]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">func</span></code>: 功能號</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ie</span></code>: 輸入使能，可選引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">oe</span></code>: 輸出使能，可選引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pu</span></code>: 上拉使能，可選引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pd</span></code>: 下拉使能，可選引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">st</span></code>: 施密特觸發器使能，可選引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ds</span></code>: 驅動能力，可選引數</p></li>
+</ul>
+<p>更多詳細資訊，參考<a class="reference internal" href="#io-configuration"><span class="xref myst">IO 驅動能力</span></a></p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="get-pin-num">
+<h3><code class="docutils literal notranslate"><span class="pre">get_pin_num</span></code> 方法<a class="headerlink" href="#get-pin-num" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">get_pin_num</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>獲取指定功能當前所在的引腳。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">func</span></code>: 功能號</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回引腳號，或 <code class="docutils literal notranslate"><span class="pre">None</span></code> 如果未找到相應功能。</p>
+</section>
+<section id="get-pin-func">
+<h3><code class="docutils literal notranslate"><span class="pre">get_pin_func</span></code> 方法<a class="headerlink" href="#get-pin-func" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">get_pin_func</span><span class="p">(</span><span class="n">pin</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>獲取指定引腳當前的功能。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pin</span></code>: 引腳號</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回引腳當前的功能號。</p>
+</section>
+<section id="help">
+<h3><code class="docutils literal notranslate"><span class="pre">help</span></code> 方法<a class="headerlink" href="#help" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">([</span><span class="n">number</span><span class="p">,</span> <span class="n">func</span><span class="o">=</span><span class="kc">False</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>列印引腳配置提示資訊。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">number</span></code>: 引腳號或功能號， 可選引數</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">func</span></code>: 是否啟用功能號查詢，預設為 <code class="docutils literal notranslate"><span class="pre">False</span></code></p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>可能為以下三種：</p>
+<ol class="arabic simple">
+<li><p>所有引腳的配置資訊（未設定 <code class="docutils literal notranslate"><span class="pre">number</span></code>）</p></li>
+<li><p>指定引腳的詳細配置資訊（設定了 <code class="docutils literal notranslate"><span class="pre">number</span></code>，未設定 <code class="docutils literal notranslate"><span class="pre">func</span></code> 或設定為 <code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
+<li><p>指定功能的所有可配置引腳號（設定了 <code class="docutils literal notranslate"><span class="pre">number</span></code>，並將 <code class="docutils literal notranslate"><span class="pre">func</span></code> 設定為 <code class="docutils literal notranslate"><span class="pre">True</span></code>）</p></li>
+</ol>
+</section>
+</section>
+<section id="id3">
+<h2>附錄<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<p><a id="io-configuration"></a></p>
+<section id="io">
+<h3>IO 配置說明<a class="headerlink" href="#io" title="此标题的永久链接">#</a></h3>
+<p><img alt="io-ds" src="../../assets/6fb546a12fdaf086.jpg"></p>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

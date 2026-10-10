@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_machine_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_machine_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="machine-api">
+<h1><code class="docutils literal notranslate"><span class="pre">machine</span></code> 模組 API 手冊<a class="headerlink" href="#machine-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">machine</span></code> 模組包含與特定硬體板相關的功能。該模組中的大多數功能允許對系統上的硬體元件進行直接且不受限制的訪問和控制。若不當使用，可能會導致主機板故障、宕機或崩潰，甚至在極端情況下造成硬體損壞。</p>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<section id="reset">
+<h3><code class="docutils literal notranslate"><span class="pre">reset</span></code> 方法<a class="headerlink" href="#reset" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">machine</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>立即復位 SoC（系統級晶片）。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="bootloader">
+<h3><code class="docutils literal notranslate"><span class="pre">bootloader</span></code> 方法<a class="headerlink" href="#bootloader" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">machine</span><span class="o">.</span><span class="n">bootloader</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>進入引導載入程式。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="mem-copy">
+<h3><code class="docutils literal notranslate"><span class="pre">mem_copy</span></code> 方法<a class="headerlink" href="#mem-copy" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">machine</span><span class="o">.</span><span class="n">mem_copy</span><span class="p">(</span><span class="n">dst</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>將指定數量的資料從源記憶體地址複製到目標記憶體地址。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dst</span></code>: 目標地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src</span></code>: 源地址。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>: 要複製的位元組數。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="temperature">
+<h3><code class="docutils literal notranslate"><span class="pre">temperature</span></code> 方法<a class="headerlink" href="#temperature" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">temp</span> <span class="o">=</span> <span class="n">machine</span><span class="o">.</span><span class="n">temperature</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>獲取晶片內部溫度感測器結果</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>溫度值，浮點數</p>
+</section>
+<section id="chipid">
+<h3><code class="docutils literal notranslate"><span class="pre">chipid</span></code> 方法<a class="headerlink" href="#chipid" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">chipid</span> <span class="o">=</span> <span class="n">machine</span><span class="o">.</span><span class="n">chipid</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>獲取晶片 <code class="docutils literal notranslate"><span class="pre">ID</span></code></p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">bytearray</span></code> 長度 <code class="docutils literal notranslate"><span class="pre">32</span></code></p>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

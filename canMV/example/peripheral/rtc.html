@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/rtc.html">https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/rtc.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="rtc">
+<h1>RTC 實時時鐘使用教程<a class="headerlink" href="#rtc" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>什麼是 RTC？<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p><strong>RTC（Real-Time Clock）實時時鐘</strong>
+是一種獨立於主處理器的時鐘模組，用於跟蹤當前日期和時間，即使系統重啟也能保留設定時間（若電池供電）。它廣泛應用於：</p>
+<ul class="simple">
+<li><p>資料時間戳記錄（如日誌）</p></li>
+<li><p>定時觸發控制</p></li>
+<li><p>低功耗喚醒場景</p></li>
+</ul>
+</section>
+<section id="k230-rtc">
+<h2>K230 RTC 特性<a class="headerlink" href="#k230-rtc" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>特性</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>模組支援</p></td>
+<td><p>K230 內建 1 路 RTC 模組</p></td>
+</tr>
+<tr class="row-odd"><td><p>精度</p></td>
+<td><p>秒級精度，支援設定至微秒</p></td>
+</tr>
+<tr class="row-even"><td><p>典型應用</p></td>
+<td><p>時間同步、日期顯示、事件排程</p></td>
+</tr>
+<tr class="row-odd"><td><p>時間格式</p></td>
+<td><p>返回元組格式 <code class="docutils literal notranslate"><span class="pre">(年,</span> <span class="pre">月,</span> <span class="pre">日,</span> <span class="pre">周,</span> <span class="pre">时,</span> <span class="pre">分,</span> <span class="pre">秒,</span> <span class="pre">微秒)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id2">
+<h2>應用示例：獲取與設定系統時間<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>本示例展示瞭如何使用 <code class="docutils literal notranslate"><span class="pre">RTC</span></code> 模組設定並讀取系統時間。</p>
+<section id="id3">
+<h3>示例程式碼<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">RTC</span>
+
+<span class="c1"># ========== 初始化 RTC ==========</span>
+<span class="n">rtc</span> <span class="o">=</span> <span class="n">RTC</span><span class="p">()</span>
+
+<span class="c1"># ========== 获取当前时间 ==========</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;当前时间：&quot;</span><span class="p">,</span> <span class="n">rtc</span><span class="o">.</span><span class="n">datetime</span><span class="p">())</span>
+
+<span class="c1"># ========== 设置当前时间 ==========</span>
+<span class="c1"># 设置为：2024 年 2 月 28 日（星期三）23:59:00.000000</span>
+<span class="n">rtc</span><span class="o">.</span><span class="n">init</span><span class="p">((</span><span class="mi">2024</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">23</span><span class="p">,</span> <span class="mi">59</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;新时间设置后：&quot;</span><span class="p">,</span> <span class="n">rtc</span><span class="o">.</span><span class="n">datetime</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id4">
+<h2>介面說明<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法名</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RTC()</span></code></p></td>
+<td><p>建立 RTC 例項</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">datetime()</span></code></p></td>
+<td><p>獲取當前 RTC 時間，返回元組</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">init(datetime)</span></code></p></td>
+<td><p>設定 RTC 時間，引數為 8 元素的元組 <code class="docutils literal notranslate"><span class="pre">(年,</span> <span class="pre">月,</span> <span class="pre">日,</span> <span class="pre">周,</span> <span class="pre">时,</span> <span class="pre">分,</span> <span class="pre">秒,</span> <span class="pre">微秒)</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id5">
+<h2>示例解析<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p><strong>初始化 RTC 物件</strong>
+<code class="docutils literal notranslate"><span class="pre">rtc</span> <span class="pre">=</span> <span class="pre">RTC()</span></code> 建立並繫結實時時鐘例項。</p></li>
+<li><p><strong>獲取當前時間</strong>
+<code class="docutils literal notranslate"><span class="pre">rtc.datetime()</span></code> 返回當前設定的時間元組，如 <code class="docutils literal notranslate"><span class="pre">(2024,</span> <span class="pre">2,</span> <span class="pre">28,</span> <span class="pre">2,</span> <span class="pre">23,</span> <span class="pre">59,</span> <span class="pre">0,</span> <span class="pre">0)</span></code> 表示 2024 年 2 月 28 日，星期三 23:59:00。</p></li>
+<li><p><strong>設定當前時間</strong>
+<code class="docutils literal notranslate"><span class="pre">rtc.init(...)</span></code> 可設定新的時間，通常用於程式啟動時同步外部時間源。</p></li>
+</ol>
+</section>
+<section id="id6">
+<h2>時間元組說明<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>索引</p></th>
+<th class="head"><p>含義</p></th>
+<th class="head"><p>示例值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>年</p></td>
+<td><p>2024</p></td>
+</tr>
+<tr class="row-odd"><td><p>1</p></td>
+<td><p>月</p></td>
+<td><p>2</p></td>
+</tr>
+<tr class="row-even"><td><p>2</p></td>
+<td><p>日</p></td>
+<td><p>28</p></td>
+</tr>
+<tr class="row-odd"><td><p>3</p></td>
+<td><p>星期</p></td>
+<td><p>2（0=星期日）</p></td>
+</tr>
+<tr class="row-even"><td><p>4</p></td>
+<td><p>小時</p></td>
+<td><p>23</p></td>
+</tr>
+<tr class="row-odd"><td><p>5</p></td>
+<td><p>分鐘</p></td>
+<td><p>59</p></td>
+</tr>
+<tr class="row-even"><td><p>6</p></td>
+<td><p>秒</p></td>
+<td><p>0</p></td>
+</tr>
+<tr class="row-odd"><td><p>7</p></td>
+<td><p>微秒</p></td>
+<td><p>0</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<h2>延伸閱讀<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../api/machine/k230_canmv_rtc_api_manual.html"><span class="std std-doc">K230 RTC API 文件</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </main></body></html>

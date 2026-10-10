@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/lan.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/lan.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>使用有線網例程講解<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>例程位置<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/network_lan.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/network_lan.py</span></code></p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>環境準備<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<p>將開發板支援的 USB 乙太網介面卡或 USB 4G ECM/NCM 網絡卡接入開發板，並連線到
+能夠提供 DHCP 的路由器或網路。USB LAN 的裝置名會動態分配，例程透過邏輯 LAN
+介面選擇裝置，不依賴固定名稱。</p>
+</section>
+<section id="id4">
+<h2>程式碼流程<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<section id="id5">
+<h3>匯入公共網路函式<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">libs.Network</span> <span class="kn">import</span> <span class="n">configure_ip</span><span class="p">,</span> <span class="n">connect_network</span><span class="p">,</span> <span class="n">network_device_name</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">connect_network()</span></code>：選擇 LAN、啟動 DHCP、等待 IP，並設定預設上行；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">configure_ip()</span></code>：應用靜態地址或 DHCP，並等待地址生效；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">network_device_name()</span></code>：讀取當前 LAN 對應的實際 netdev 名稱。</p></li>
+</ul>
+</section>
+<section id="dhcp-lan">
+<h3>使用 DHCP 連線 LAN<a class="headerlink" href="#dhcp-lan" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">a</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span><span class="s2">&quot;lan&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">active</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">())</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">a</span></code> 是 <code class="docutils literal notranslate"><span class="pre">network.LAN</span></code> 物件，<code class="docutils literal notranslate"><span class="pre">ip</span></code> 是等待成功後取得的 IPv4 地址。<code class="docutils literal notranslate"><span class="pre">active()</span></code> 在
+RT-Smart 上用於查詢介面是否可用，不用於關閉裝置。<code class="docutils literal notranslate"><span class="pre">ifconfig()</span></code> 返回：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(IP 地址, 子网掩码, 默认网关, DNS 服务器)
+</pre></div>
+</div>
+</section>
+<section id="id6">
+<h3>臨時切換為靜態地址<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">configure_ip</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">(</span>
+    <span class="s2">&quot;192.168.0.4&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;255.255.255.0&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;192.168.0.1&quot;</span><span class="p">,</span>
+    <span class="s2">&quot;8.8.8.8&quot;</span><span class="p">,</span>
+<span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>四個值必須與實際網路匹配。示例地址只用於演示；若網段或閘道器不匹配，切換後
+網路通訊會中斷。</p>
+</section>
+<section id="dhcp">
+<h3>恢復 DHCP<a class="headerlink" href="#dhcp" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ip</span> <span class="o">=</span> <span class="n">configure_ip</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s2">&quot;dhcp&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;LAN device:&quot;</span><span class="p">,</span> <span class="n">network_device_name</span><span class="p">(</span><span class="n">a</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;LAN address:&quot;</span><span class="p">,</span> <span class="n">ip</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">configure_ip()</span></code> 不只發起 DHCP，還會等待非零 IP，因此後續 Socket 程式碼無需
+自行輪詢 <code class="docutils literal notranslate"><span class="pre">ifconfig()</span></code>。</p>
+</section>
+<section id="mac">
+<h3>查詢 MAC 地址<a class="headerlink" href="#mac" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">config</span><span class="p">(</span><span class="s2">&quot;mac&quot;</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>返回值為 6 位元組 MAC。需要冒號分隔字串時，可使用
+<code class="docutils literal notranslate"><span class="pre">libs.Network.mac_address(a)</span></code>。</p>
+</section>
+</section>
+<section id="id7">
+<h2>執行與驗證<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>在 CanMV IDE 中開啟 <code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/network_lan.py</span></code>。</p></li>
+<li><p>確認網絡卡和網線已連線，再執行指令碼。</p></li>
+<li><p>第一次 <code class="docutils literal notranslate"><span class="pre">ifconfig()</span></code> 應顯示 DHCP 地址。</p></li>
+<li><p>靜態地址階段應顯示示例四元組。</p></li>
+<li><p>恢復 DHCP 後，<code class="docutils literal notranslate"><span class="pre">LAN</span> <span class="pre">address</span></code> 應重新顯示路由器分配的地址。</p></li>
+</ol>
+<div class="admonition important">
+<p class="admonition-title">重要</p>
+<p>靜態地址 <code class="docutils literal notranslate"><span class="pre">192.168.0.4</span></code> 可能與現有裝置衝突。正式使用前必須根據實際網段修改，
+或刪去靜態地址測試，只保留 DHCP 部分。</p>
+</div>
+<p>USB 4G ECM/NCM 的 Python 使用方式與 LAN 相同。支援的模組和驅動配置可參考
+<a class="reference internal" href="modules/ec200m.html"><span class="std std-doc">EC200M-CN</span></a>。完整介面見
+<a class="reference internal" href="../../api/extmod/k230_canmv_network_api_manual.html"><span class="std std-doc">network 模組 API 手冊</span></a>。</p>
+</section>
+</section>
+
+
+                </main></body></html>

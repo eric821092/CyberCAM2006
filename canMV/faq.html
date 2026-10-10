@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/faq.html">https://www.kendryte.com/k230_canmv/zh/main/faq.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>常見問題解答<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>硬體問題<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="usb">
+<h3>電腦未識別正確的 USB 裝置<a class="headerlink" href="#usb" title="此标题的永久链接">#</a></h3>
+<section id="k230-usb-boot-device">
+<h4>顯示 <code class="docutils literal notranslate"><span class="pre">K230</span> <span class="pre">USB</span> <span class="pre">Boot</span> <span class="pre">Device</span></code><a class="headerlink" href="#k230-usb-boot-device" title="此标题的永久链接">#</a></h4>
+<p>當出現 <code class="docutils literal notranslate"><span class="pre">K230</span> <span class="pre">USB</span> <span class="pre">Boot</span> <span class="pre">Device</span></code> 時，可能是由以下原因造成的：</p>
+<ul class="simple">
+<li><p>啟動介質中未燒錄韌體，導致晶片啟動失敗，自動進入 USB 燒錄模式。</p></li>
+<li><p>Boot 模式設定不正確，導致晶片無法讀取到正確的韌體，從而啟動失敗。</p></li>
+</ul>
+<p>您可以透過按住 BOOT 按鍵強制 K230 進入 USB 燒錄模式，此時電腦上將顯示 <code class="docutils literal notranslate"><span class="pre">K230</span> <span class="pre">USB</span> <span class="pre">Boot</span> <span class="pre">Device</span></code>，您可以使用 <a class="reference external" href="https://kendryte-download.canaan-creative.com/k230/downloads/burn_tool/">K230 Burning Tool</a> 燒錄韌體。</p>
+<p>在使用 <code class="docutils literal notranslate"><span class="pre">K230</span> <span class="pre">USB</span> <span class="pre">Boot</span> <span class="pre">Device</span></code> 時，需要透過 <a class="reference external" href="https://zadig.akeo.ie/">Zadig</a> 安裝相應的驅動，以便正常使用燒錄工具。</p>
+</section>
+<section id="id3">
+<h4>顯示未知 USB 裝置（裝置描述符請求失敗）<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h4>
+<p>這種情況通常是由於燒錄了錯誤的韌體，導致 U-Boot 啟動失敗。請重新燒錄正確的韌體並重啟裝置，以解決該問題。</p>
+</section>
+</section>
+<section id="canmv-k230-v1-1-led-ws2812">
+<h3>CanMV-K230 V1.1 如何點亮LED燈(WS2812)<a class="headerlink" href="#canmv-k230-v1-1-led-ws2812" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">CanmV-K230-V1.1</span></code> 開發板需要修改硬體才可以點亮板載<code class="docutils literal notranslate"><span class="pre">LED</span></code>燈</p>
+<p><img alt="how-to-fix" src="assets/5e56e8ae6bc8bf38.jpg"></p>
+</section>
+</section>
+<section id="sdk">
+<h2>SDK 問題<a class="headerlink" href="#sdk" title="此标题的永久链接">#</a></h2>
+<section id="ide-canmv-k230">
+<h3>IDE 無法連線 Canmv-K230 開發板<a class="headerlink" href="#ide-canmv-k230" title="此标题的永久链接">#</a></h3>
+<ol class="arabic simple">
+<li><p>確保開發板的兩個 USB 介面均與電腦正確連線。</p></li>
+<li><p>確認 TF 卡中燒錄的韌體以 “CanMV-K230_micropython” 開頭，其他型別的韌體將無法連線。</p></li>
+<li><p>檢查電腦的裝置管理器中是否顯示 “USB 序列裝置 (COMxx)” ，若未顯示，請嘗試重新插拔 USB 線或更換 USB 線。</p></li>
+</ol>
+</section>
+<section id="u">
+<h3>虛擬 U 盤的使用<a class="headerlink" href="#u" title="此标题的永久链接">#</a></h3>
+<p>自 V0.5 版本起，CanMV 支援虛擬 U 盤功能，開發板的 TF 卡將被虛擬為 U 盤。在系統啟動後，您將在“此電腦”的裝置與驅動器中看到名為“CanMV”的裝置。您可以像使用普通 U 盤一樣操作 TF 卡，其中儲存了 MicroPython 的示例程式碼，建議優先使用這些示例以確保與當前映象版本匹配。</p>
+</section>
+</section>
+<section id="nncase">
+<h2>nncase 問題<a class="headerlink" href="#nncase" title="此标题的永久链接">#</a></h2>
+<p>（此部分待補充）</p>
+</section>
+<section id="ai-demo">
+<h2>AI demo 問題<a class="headerlink" href="#ai-demo" title="此标题的永久链接">#</a></h2>
+<p>（此部分待補充）</p>
+</section>
+<section id="ide">
+<h2>IDE 問題<a class="headerlink" href="#ide" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>IDE 顯示影象幀率低<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<p>IDE 預設顯示透過 VideoOutput 模組回傳的 1080P HDMI 影象，由於 USB 傳輸速率的限制，幀率僅為 15-20 FPS。</p>
+<p>您可以使用 <code class="docutils literal notranslate"><span class="pre">image.compress_for_ide()</span></code> 函式傳送指定影象。參見 camera_480p.py 示例，硬體編碼器在傳送 480P 影象時可達 30 FPS。需注意，影象必須滿足以下條件：</p>
+<ol class="arabic simple">
+<li><p>影象來源必須透過 <code class="docutils literal notranslate"><span class="pre">sensor.snapshot()</span></code> 獲取的 vb 快取。</p></li>
+<li><p>影象 buffer 的實體地址需對齊到 4096。</p></li>
+<li><p>影象格式必須為 YUV420SP、YUV422SP、ARGB8888 或 BGRA8888。</p></li>
+</ol>
+<p>若影象不滿足上述要求，<code class="docutils literal notranslate"><span class="pre">compress_for_ide()</span></code> 將使用 CPU 進行編碼，幀率將會降低。</p>
+</section>
+<section id="id5">
+<h3>提高幀率的方法<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p>選擇 <code class="docutils literal notranslate"><span class="pre">Displ.VIRT</span></code> 作為顯示輸出裝置，並設定合適的解析度和幀率，以獲得更高的幀率。</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

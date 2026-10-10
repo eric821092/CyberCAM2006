@@ -1,0 +1,272 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/usb_hid.html">https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/usb_hid.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="usb-hid">
+<h1>USB HID 示例<a class="headerlink" href="#usb-hid" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>CanMV 提供 <code class="docutils literal notranslate"><span class="pre">usb</span></code> 模組下的 HID 輸入封裝，可直接讀取 USB 鍵盤、滑鼠和觸控輸入。</p>
+<p>當前韌體內建了 3 個配套例程。開發板韌體路徑分別為：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">/sdcard/examples/03-Machine/usb_hid_keyboard.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/sdcard/examples/03-Machine/usb_hid_mouse.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">/sdcard/examples/03-Machine/usb_hid_touch.py</span></code></p></li>
+</ul>
+<p>對應的 SDK 原始碼路徑分別為：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/03-Machine/usb_hid_keyboard.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/03-Machine/usb_hid_mouse.py</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/03-Machine/usb_hid_touch.py</span></code></p></li>
+</ul>
+<p>這組示例具備以下特點：</p>
+<ul class="simple">
+<li><p>裝置未插入時迴圈等待並重試開啟</p></li>
+<li><p>裝置斷開後支援自動重連</p></li>
+<li><p>鍵盤示例會輸出按鍵事件以及解析後的字元</p></li>
+<li><p>滑鼠示例會輸出按鍵邊沿、相對位移和滾輪</p></li>
+<li><p>觸控示例會輸出按下狀態、壓力和座標</p></li>
+</ul>
+</section>
+<section id="id2">
+<h2>使用前提<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>開發板工作在 USB Host 模式</p></li>
+<li><p>已插入 USB HID 裝置，例如鍵盤、滑鼠或 USB 觸控裝置</p></li>
+<li><p>韌體中包含 <code class="docutils literal notranslate"><span class="pre">usb</span></code> 模組和 USB HID 主機支援</p></li>
+</ol>
+</section>
+<section id="id3">
+<h2>鍵盤示例<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">from</span> <span class="nn">usb</span> <span class="kn">import</span> <span class="n">Keyboard</span>
+
+<span class="k">def</span> <span class="nf">open_keyboard</span><span class="p">():</span>
+    <span class="n">keyboard</span> <span class="o">=</span> <span class="n">Keyboard</span><span class="p">(</span><span class="n">timeout_ms</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">auto_reconnect</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">keyboard</span><span class="o">.</span><span class="n">open</span><span class="p">()</span>
+            <span class="n">info</span> <span class="o">=</span> <span class="n">keyboard</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;USB keyboard ready:&quot;</span><span class="p">,</span> <span class="n">info</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">keyboard</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;waiting for USB keyboard:&quot;</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+
+<span class="n">keyboard</span> <span class="o">=</span> <span class="n">open_keyboard</span><span class="p">()</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">keyboard</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="n">events</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;events&quot;</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">events</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="n">text</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;text&quot;</span><span class="p">]</span>
+    <span class="n">chars</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;chars&quot;</span><span class="p">]</span>
+
+    <span class="k">for</span> <span class="n">keycode</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">value</span> <span class="o">==</span> <span class="n">Keyboard</span><span class="o">.</span><span class="n">VALUE_PRESSED</span><span class="p">:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="s2">&quot;pressed&quot;</span>
+        <span class="k">elif</span> <span class="n">value</span> <span class="o">==</span> <span class="n">Keyboard</span><span class="o">.</span><span class="n">VALUE_REPEAT</span><span class="p">:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="s2">&quot;repeat&quot;</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">state</span> <span class="o">=</span> <span class="s2">&quot;released&quot;</span>
+
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;keycode=</span><span class="si">%d</span><span class="s2"> state=</span><span class="si">%s</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="p">(</span><span class="n">keycode</span><span class="p">,</span> <span class="n">state</span><span class="p">))</span>
+
+    <span class="k">if</span> <span class="n">chars</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span>
+            <span class="s2">&quot;parsed chars=</span><span class="si">%s</span><span class="s2"> text=</span><span class="si">%r</span><span class="s2"> ctrl=</span><span class="si">%s</span><span class="s2"> shift=</span><span class="si">%s</span><span class="s2"> alt=</span><span class="si">%s</span><span class="s2"> meta=</span><span class="si">%s</span><span class="s2"> caps_lock=</span><span class="si">%s</span><span class="s2">&quot;</span>
+            <span class="o">%</span> <span class="p">(</span>
+                <span class="n">chars</span><span class="p">,</span>
+                <span class="n">text</span><span class="p">,</span>
+                <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;ctrl&quot;</span><span class="p">],</span>
+                <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;shift&quot;</span><span class="p">],</span>
+                <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;alt&quot;</span><span class="p">],</span>
+                <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;meta&quot;</span><span class="p">],</span>
+                <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;caps_lock&quot;</span><span class="p">],</span>
+            <span class="p">)</span>
+        <span class="p">)</span>
+</pre></div>
+</div>
+<section id="id4">
+<h3>輸出說明<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">events</span></code>：原始鍵盤事件幀，每個元素是 <code class="docutils literal notranslate"><span class="pre">(keycode,</span> <span class="pre">value)</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">chars</span></code>：本幀解析出的字元編碼列表</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">text</span></code>：本幀解析出的位元組串，例如 <code class="docutils literal notranslate"><span class="pre">b&quot;abc&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ctrl</span></code> / <code class="docutils literal notranslate"><span class="pre">shift</span></code> / <code class="docutils literal notranslate"><span class="pre">alt</span></code> / <code class="docutils literal notranslate"><span class="pre">meta</span></code> / <code class="docutils literal notranslate"><span class="pre">caps_lock</span></code>：當前修飾鍵狀態</p></li>
+</ul>
+</section>
+<section id="id5">
+<h3>鍵盤示例輸出參考<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>USB keyboard ready: {&#39;kind&#39;: &#39;keyboard&#39;, &#39;name&#39;: &#39;Logitech USB Keyboard&#39;, &#39;path&#39;: &#39;/dev/hidk0&#39;, ...}
+keycode=34 state=pressed
+parsed chars=(103,) text=b&#39;g&#39; ctrl=False shift=False alt=False meta=False caps_lock=False
+keycode=34 state=released
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id6">
+<h2>滑鼠示例<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">from</span> <span class="nn">usb</span> <span class="kn">import</span> <span class="n">Mouse</span>
+
+<span class="k">def</span> <span class="nf">open_mouse</span><span class="p">():</span>
+    <span class="n">mouse</span> <span class="o">=</span> <span class="n">Mouse</span><span class="p">(</span><span class="n">timeout_ms</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">auto_reconnect</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">mouse</span><span class="o">.</span><span class="n">open</span><span class="p">()</span>
+            <span class="n">info</span> <span class="o">=</span> <span class="n">mouse</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;USB mouse ready:&quot;</span><span class="p">,</span> <span class="n">info</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;button masks:&quot;</span><span class="p">,</span> <span class="n">Mouse</span><span class="o">.</span><span class="n">BTN_LEFT_MASK</span><span class="p">,</span> <span class="n">Mouse</span><span class="o">.</span><span class="n">BTN_RIGHT_MASK</span><span class="p">,</span> <span class="n">Mouse</span><span class="o">.</span><span class="n">BTN_MIDDLE_MASK</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">mouse</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;waiting for USB mouse:&quot;</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+
+<span class="n">mouse</span> <span class="o">=</span> <span class="n">open_mouse</span><span class="p">()</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">mouse</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="n">moved</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;has_rel&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;has_abs&quot;</span><span class="p">]</span>
+    <span class="n">button_edge</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;pressed_mask&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;released_mask&quot;</span><span class="p">]</span>
+    <span class="n">wheel_move</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;wheel&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;hwheel&quot;</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">moved</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">button_edge</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">wheel_move</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">&quot;buttons=</span><span class="si">%d</span><span class="s2"> pressed=</span><span class="si">%d</span><span class="s2"> released=</span><span class="si">%d</span><span class="s2"> rel=(</span><span class="si">%d</span><span class="s2">,</span><span class="si">%d</span><span class="s2">) abs=(</span><span class="si">%d</span><span class="s2">,</span><span class="si">%d</span><span class="s2">) wheel=(</span><span class="si">%d</span><span class="s2">,</span><span class="si">%d</span><span class="s2">)&quot;</span> <span class="o">%</span> <span class="p">(</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;buttons&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;pressed_mask&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;released_mask&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;rel_x&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;rel_y&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;abs_x&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;abs_y&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;wheel&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;hwheel&quot;</span><span class="p">],</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<section id="id7">
+<h3>滑鼠示例輸出參考<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>USB mouse ready: {&#39;kind&#39;: &#39;mouse&#39;, &#39;name&#39;: &#39;USB Optical Mouse&#39;, &#39;path&#39;: &#39;/dev/hidm0&#39;, ...}
+button masks: 1 2 4
+buttons=1 pressed=1 released=0 rel=(12,-3) abs=(0,0) wheel=(0,0)
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id8">
+<h2>觸控示例<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">from</span> <span class="nn">usb</span> <span class="kn">import</span> <span class="n">Touch</span>
+
+<span class="k">def</span> <span class="nf">open_touch</span><span class="p">():</span>
+    <span class="n">touch</span> <span class="o">=</span> <span class="n">Touch</span><span class="p">(</span><span class="n">timeout_ms</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">auto_reconnect</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">touch</span><span class="o">.</span><span class="n">open</span><span class="p">()</span>
+            <span class="n">info</span> <span class="o">=</span> <span class="n">touch</span><span class="o">.</span><span class="n">info</span><span class="p">()</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;USB touch ready:&quot;</span><span class="p">,</span> <span class="n">info</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">touch</span>
+        <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;waiting for USB touch device:&quot;</span><span class="p">,</span> <span class="n">err</span><span class="p">)</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">500</span><span class="p">)</span>
+
+<span class="n">touch</span> <span class="o">=</span> <span class="n">open_touch</span><span class="p">()</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">frame</span> <span class="o">=</span> <span class="n">touch</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="n">active</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;touch_seen&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;buttons&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;pressure&quot;</span><span class="p">]</span>
+    <span class="n">moved</span> <span class="o">=</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;has_abs&quot;</span><span class="p">]</span> <span class="ow">or</span> <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;has_rel&quot;</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">active</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">moved</span><span class="p">:</span>
+        <span class="k">continue</span>
+
+    <span class="nb">print</span><span class="p">(</span>
+        <span class="s2">&quot;down=</span><span class="si">%s</span><span class="s2"> pressure=</span><span class="si">%d</span><span class="s2"> buttons=</span><span class="si">%d</span><span class="s2"> abs=(</span><span class="si">%d</span><span class="s2">,</span><span class="si">%d</span><span class="s2">) rel=(</span><span class="si">%d</span><span class="s2">,</span><span class="si">%d</span><span class="s2">)&quot;</span> <span class="o">%</span> <span class="p">(</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;touch_down&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;pressure&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;buttons&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;abs_x&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;abs_y&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;rel_x&quot;</span><span class="p">],</span>
+            <span class="n">frame</span><span class="p">[</span><span class="s2">&quot;rel_y&quot;</span><span class="p">],</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h2>常見用法建議<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h2>
+<section id="id10">
+<h3>使用自動重連<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h3>
+<p>建議建立物件時啟用：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">kbd</span> <span class="o">=</span> <span class="n">Keyboard</span><span class="p">(</span><span class="n">timeout_ms</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">auto_reconnect</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>這樣在 USB HID 裝置拔出後，後續 <code class="docutils literal notranslate"><span class="pre">poll()</span></code>、<code class="docutils literal notranslate"><span class="pre">read()</span></code>、<code class="docutils literal notranslate"><span class="pre">info()</span></code> 會嘗試自動恢復。</p>
+</section>
+<section id="id11">
+<h3>區分原始按鍵與解析字元<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p>需要做快捷鍵、遊戲控制、原始按鍵處理時，用 <code class="docutils literal notranslate"><span class="pre">events</span></code></p></li>
+<li><p>需要輸入文字時，用 <code class="docutils literal notranslate"><span class="pre">chars</span></code> 和 <code class="docutils literal notranslate"><span class="pre">text</span></code></p></li>
+</ul>
+</section>
+<section id="id12">
+<h3>處理超時返回<a class="headerlink" href="#id12" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">poll(timeout_ms)</span></code>：超時返回 <code class="docutils literal notranslate"><span class="pre">False</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">read(timeout_ms)</span></code>：超時返回 <code class="docutils literal notranslate"><span class="pre">None</span></code></p></li>
+</ul>
+<p>因此示例裡通常先判斷：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">frame</span> <span class="o">=</span> <span class="n">keyboard</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">frame</span><span class="p">:</span>
+    <span class="k">continue</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id13">
+<h2>常見問題<a class="headerlink" href="#id13" title="此标题的永久链接">#</a></h2>
+<section id="id14">
+<h3>鍵盤按鍵字元和實際輸入不一致怎麼辦？<a class="headerlink" href="#id14" title="此标题的永久链接">#</a></h3>
+<p>請更新到包含最新 USB HID 修復的韌體版本。當前實現已經按 Linux input keycode 對映修正了字母鍵解析，並支援 <code class="docutils literal notranslate"><span class="pre">Ctrl</span></code>、<code class="docutils literal notranslate"><span class="pre">Shift</span></code>、<code class="docutils literal notranslate"><span class="pre">Caps</span> <span class="pre">Lock</span></code> 的組合處理。</p>
+</section>
+<section id="id15">
+<h3>裝置拔出後指令碼會停止嗎？<a class="headerlink" href="#id15" title="此标题的永久链接">#</a></h3>
+<p>如果啟用了 <code class="docutils literal notranslate"><span class="pre">auto_reconnect=True</span></code>，指令碼會進入等待重連狀態；重新插入同類裝置後會自動恢復。</p>
+</section>
+<section id="id16">
+<h3>滑鼠和觸控都使用相同返回結構嗎？<a class="headerlink" href="#id16" title="此标题的永久链接">#</a></h3>
+<p>兩者都返回指標類幀結構，但滑鼠主要使用相對座標和按鍵位，觸控更常使用絕對座標、壓力和 <code class="docutils literal notranslate"><span class="pre">touch_down</span></code>。</p>
+</section>
+</section>
+<section id="id17">
+<h2>相關文件<a class="headerlink" href="#id17" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../api/extmod/usb_hid.html"><span class="std std-doc">USB HID 模組 API 手冊</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </main></body></html>

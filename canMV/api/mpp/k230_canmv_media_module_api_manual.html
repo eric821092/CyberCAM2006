@@ -1,0 +1,541 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_media_module_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_media_module_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="api">
+<h1><code class="docutils literal notranslate"><span class="pre">媒体</span></code>模組 API 手冊`<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h1>
+<div class="admonition attention">
+<p class="admonition-title">注意</p>
+<p>該模組在韌體版本 V0.7 之後發生了較大變化，若使用 V0.7 之前的韌體，請參考舊版本文件。</p>
+</div>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>CanMV K230 平臺的媒體模組是一個軟體抽象層，主要用於封裝 CanMV K230 平臺的媒體資料鏈路及媒體緩衝區相關操作。</p>
+<p>媒體模組的 VB 緩衝系統在系統啟動時自動初始化，使用者無需手動呼叫 <code class="docutils literal notranslate"><span class="pre">init</span></code> / <code class="docutils literal notranslate"><span class="pre">deinit</span></code>。</p>
+</section>
+<section id="id2">
+<h2>API 介紹<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>CanMV K230 平臺的媒體模組提供了 <code class="docutils literal notranslate"><span class="pre">MediaManager</span></code> 靜態類，該類包含以下章節所描述的方法。</p>
+<section id="link">
+<h3>link<a class="headerlink" href="#link" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>該方法用於為不同模組的通道建立連線，實現資料自動流轉。<code class="docutils literal notranslate"><span class="pre">Display</span></code> 模組可以透過 <code class="docutils literal notranslate"><span class="pre">bind_layer</span></code> 自動建立 <code class="docutils literal notranslate"><span class="pre">link</span></code>。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MediaManager</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">src</span><span class="o">=</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">dev</span><span class="p">,</span> <span class="n">chn</span><span class="p">),</span> <span class="n">dst</span><span class="o">=</span><span class="p">(</span><span class="n">mod</span><span class="p">,</span> <span class="n">dev</span><span class="p">,</span> <span class="n">chn</span><span class="p">))</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>src</p></td>
+<td><p>源通道三元組 <code class="docutils literal notranslate"><span class="pre">(mod_id,</span> <span class="pre">dev_id,</span> <span class="pre">chn_id)</span></code></p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>dst</p></td>
+<td><p>目標通道三元組 <code class="docutils literal notranslate"><span class="pre">(mod_id,</span> <span class="pre">dev_id,</span> <span class="pre">chn_id)</span></code></p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.linker</span></code></p></td>
+<td><p>鏈路物件，可用於後續銷燬</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 将 Sensor 通道 0 连接到视频编码器通道 0</span>
+<span class="n">link</span> <span class="o">=</span> <span class="n">MediaManager</span><span class="o">.</span><span class="n">link</span><span class="p">(</span>
+    <span class="n">src</span><span class="o">=</span><span class="p">(</span><span class="n">CAMERA_MOD_ID</span><span class="p">,</span> <span class="n">CAM_DEV_ID_0</span><span class="p">,</span> <span class="n">CAM_CHN_ID_0</span><span class="p">),</span>
+    <span class="n">dst</span><span class="o">=</span><span class="p">(</span><span class="n">VIDEO_ENCODE_MOD_ID</span><span class="p">,</span> <span class="n">VENC_DEV_ID</span><span class="p">,</span> <span class="n">VENC_CHN_ID_0</span><span class="p">)</span>
+<span class="p">)</span>
+<span class="c1"># 销毁链路</span>
+<span class="n">link</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+</pre></div>
+</div>
+<blockquote>
+<div><p><strong>注意</strong>：連線 Sensor 到 Display 請使用 <code class="docutils literal notranslate"><span class="pre">Display.bind_layer()</span></code> 而非 <code class="docutils literal notranslate"><span class="pre">MediaManager.link()</span></code>。</p>
+</div></blockquote>
+</section>
+<section id="buffer">
+<h3>Buffer 類<a class="headerlink" href="#buffer" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MediaManager.Buffer</span></code> 提供 VB 緩衝區的獲取與管理方法。</p>
+<section id="buffer-get">
+<h4>Buffer.get<a class="headerlink" href="#buffer-get" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>從 VB 緩衝池中獲取指定大小的緩衝區。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MediaManager</span><span class="o">.</span><span class="n">Buffer</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">size</span><span class="p">,</span> <span class="n">poolid</span><span class="o">=</span><span class="n">VB_INVALID_POOLID</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>請求獲取的 buffer 大小（位元組）</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>poolid</p></td>
+<td><p>緩衝池 ID，<code class="docutils literal notranslate"><span class="pre">VB_INVALID_POOLID</span></code> 表示從任意池中獲取（可選）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.Buffer</span></code> 物件</p></td>
+<td><p>成功</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="buffer-alloc">
+<h4>Buffer.alloc<a class="headerlink" href="#buffer-alloc" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>透過 MMZ 直接分配緩衝區（不依賴 VB 池）。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MediaManager</span><span class="o">.</span><span class="n">Buffer</span><span class="o">.</span><span class="n">alloc</span><span class="p">(</span><span class="n">size</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>size</p></td>
+<td><p>請求分配的 buffer 大小（位元組）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.Buffer</span></code> 物件</p></td>
+<td><p>成功</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="buffer-destroy-buffer-free">
+<h4>Buffer.destroy / Buffer.free<a class="headerlink" href="#buffer-destroy-buffer-free" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>釋放已獲取或已分配的 <code class="docutils literal notranslate"><span class="pre">buffer</span></code> 資源。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">buffer</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+<span class="c1"># 或</span>
+<span class="n">buffer</span><span class="o">.</span><span class="n">free</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p>成功返回 <code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="buffer-flush-cache">
+<h4>Buffer.flush_cache<a class="headerlink" href="#buffer-flush-cache" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>重新整理 buffer 的 cache，確保資料一致性。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">buffer</span><span class="o">.</span><span class="n">flush_cache</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p>成功返回 <code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id3">
+<h4>Buffer 屬性<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h4>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>屬性名</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">handle</span></code></p></td>
+<td><p>int</p></td>
+<td><p>VB 塊控制代碼</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pool_id</span></code></p></td>
+<td><p>int</p></td>
+<td><p>所屬 VB 池 ID</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">phys_addr</span></code></p></td>
+<td><p>int</p></td>
+<td><p>實體地址</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">virt_addr</span></code></p></td>
+<td><p>int</p></td>
+<td><p>虛擬地址</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">size</span></code></p></td>
+<td><p>int</p></td>
+<td><p>緩衝區大小（位元組）</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="vbpool">
+<h3>VBPool 類<a class="headerlink" href="#vbpool" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">MediaManager.VBPool</span></code> 用於手動建立和管理 VB 緩衝池。</p>
+<section id="vbpool-create">
+<h4>VBPool.create<a class="headerlink" href="#vbpool-create" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>建立一個 VB 緩衝池。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">MediaManager</span><span class="o">.</span><span class="n">VBPool</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">blk_size</span><span class="p">,</span> <span class="n">blk_cnt</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">VB_REMAP_MODE_NOCACHE</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>blk_size</p></td>
+<td><p>每個緩衝塊的大小（位元組）</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>blk_cnt</p></td>
+<td><p>緩衝塊數量</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>mode</p></td>
+<td><p>重對映模式，預設 <code class="docutils literal notranslate"><span class="pre">VB_REMAP_MODE_NOCACHE</span></code>（可選）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.VBPool</span></code> 物件</p></td>
+<td><p>成功</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="vbpool-destroy">
+<h4>VBPool.destroy<a class="headerlink" href="#vbpool-destroy" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>銷燬 VB 緩衝池並釋放所有關聯資源。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pool</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p></td>
+<td><p>成功返回 <code class="docutils literal notranslate"><span class="pre">True</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id4">
+<h4>VBPool 屬性<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h4>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>屬性名</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pool_id</span></code></p></td>
+<td><p>int</p></td>
+<td><p>池 ID</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">blk_size</span></code></p></td>
+<td><p>int</p></td>
+<td><p>塊大小（位元組）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">blk_cnt</span></code></p></td>
+<td><p>int</p></td>
+<td><p>塊數量</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></td>
+<td><p>int</p></td>
+<td><p>重對映模式</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id5">
+<h3>已廢棄的方法<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<p>以下方法在韌體版本 V0.7 之後已廢棄，呼叫會列印棄用提示或丟擲異常：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p>狀態</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.init()</span></code></p></td>
+<td><p>廢棄（列印提示）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.deinit()</span></code></p></td>
+<td><p>廢棄（列印提示）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager._config()</span></code></p></td>
+<td><p>廢棄（丟擲異常）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MediaManager.config_comm_pool()</span></code></p></td>
+<td><p>廢棄（丟擲異常）</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id6">
+<h2>資料結構描述<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<p>CanMV K230 平臺的媒體模組包含以下各個資料定義。</p>
+<section id="id">
+<h3>媒體模組 ID<a class="headerlink" href="#id" title="此标题的永久链接">#</a></h3>
+<p><strong>說明</strong></p>
+<p>CanMV K230 平臺當前定義的各個媒體模組 ID，使用者在建立媒體鏈路時需要設定對應的模組 ID。</p>
+<p><strong>定義</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># CanMV K230 媒体模块定义</span>
+<span class="n">AUDIO_IN_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_AI</span>          <span class="c1"># 音频输入设备模块</span>
+<span class="n">AUDIO_OUT_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_AO</span>         <span class="c1"># 音频输出设备模块</span>
+<span class="n">AUDIO_ENCODE_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_AENC</span>    <span class="c1"># 音频编码设备模块</span>
+<span class="n">AUDIO_DECODE_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_ADEC</span>    <span class="c1"># 音频解码设备模块</span>
+<span class="n">CAMERA_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_VI</span>            <span class="c1"># 摄像头设备模块</span>
+<span class="n">DISPLAY_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_VO</span>           <span class="c1"># 显示设备模块</span>
+<span class="n">DMA_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_DMA</span>              <span class="c1"># DMA 设备模块</span>
+<span class="n">DPU_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_DPU</span>              <span class="c1"># DPU 设备模块</span>
+<span class="n">VIDEO_ENCODE_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_VENC</span>    <span class="c1"># 视频编码设备模块</span>
+<span class="n">VIDEO_DECODE_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_VDEC</span>    <span class="c1"># 视频解码设备模块</span>
+<span class="n">NONAI_2D_CSC_MOD_ID</span> <span class="o">=</span> <span class="n">K_ID_NONAI_2D</span>  <span class="c1"># 硬件色彩空间转换模块</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h3>媒體裝置 ID<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<p><strong>說明</strong></p>
+<p>CanMV K230 平臺當前定義的各個媒體裝置 ID，使用者在建立媒體鏈路時需要設定對應的裝置 ID。</p>
+<p><strong>定義</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 音频设备 ID 定义</span>
+<span class="c1"># TODO</span>
+
+<span class="c1"># 摄像头设备 ID 定义</span>
+<span class="n">CAM_DEV_ID_0</span> <span class="o">=</span> <span class="n">VICAP_DEV_ID_0</span>
+<span class="n">CAM_DEV_ID_1</span> <span class="o">=</span> <span class="n">VICAP_DEV_ID_1</span>
+<span class="n">CAM_DEV_ID_2</span> <span class="o">=</span> <span class="n">VICAP_DEV_ID_2</span>
+<span class="n">CAM_DEV_ID_MAX</span> <span class="o">=</span> <span class="n">VICAP_DEV_ID_MAX</span>
+
+<span class="c1"># 显示设备 ID 定义</span>
+<span class="n">DISPLAY_DEV_ID</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="c1"># DMA 设备 ID 定义</span>
+<span class="c1"># TODO</span>
+
+<span class="c1"># DPU 设备 ID 定义</span>
+<span class="c1"># TODO</span>
+
+<span class="c1"># 视频编码设备 ID 定义</span>
+<span class="n">VENC_DEV_ID</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># 视频解码设备 ID 定义</span>
+<span class="n">VDEC_DEV_ID</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="id8">
+<h3>媒體裝置通道 ID<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<p><strong>說明</strong></p>
+<p>CanMV K230 平臺當前定義的各個媒體裝置通道 ID，使用者在建立媒體鏈路時需要設定對應的裝置通道 ID。</p>
+<p><strong>定義</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 音频通道 ID 定义</span>
+<span class="c1"># TODO</span>
+
+<span class="c1"># 摄像头通道 ID 定义</span>
+<span class="n">CAM_CHN_ID_0</span> <span class="o">=</span> <span class="n">VICAP_CHN_ID_0</span>
+<span class="n">CAM_CHN_ID_1</span> <span class="o">=</span> <span class="n">VICAP_CHN_ID_1</span>
+<span class="n">CAM_CHN_ID_2</span> <span class="o">=</span> <span class="n">VICAP_CHN_ID_2</span>
+<span class="n">CAM_CHN_ID_MAX</span> <span class="o">=</span> <span class="n">VICAP_CHN_ID_MAX</span>
+
+<span class="c1"># 视频编码通道 ID 定义</span>
+<span class="n">VENC_CHN_ID_0</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">VENC_CHN_ID_1</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">VENC_CHN_ID_2</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">VENC_CHN_ID_3</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">VENC_CHN_ID_MAX</span> <span class="o">=</span> <span class="n">VENC_MAX_CHN_NUMS</span>
+
+<span class="c1"># 视频解码通道 ID 定义</span>
+<span class="n">VDEC_CHN_ID_0</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">VDEC_CHN_ID_1</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">VDEC_CHN_ID_2</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">VDEC_CHN_ID_3</span> <span class="o">=</span> <span class="n">const</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">VDEC_CHN_ID_MAX</span> <span class="o">=</span> <span class="n">VDEC_MAX_CHN_NUMS</span>
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h3>通用常量<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h3>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>常量名稱</p></th>
+<th class="head"><p>值</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">MAX_MEDIA_BUFFER_POOLS</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">16</span></code></p></td>
+<td><p>最大媒體緩衝池數量</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MAX_MEDIA_LINK_COUNT</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">8</span></code></p></td>
+<td><p>最大媒體鏈路數量</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VENC_PACK_CNT_MAX</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">const(12)</span></code></p></td>
+<td><p>影片編碼單幀最大包數</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">VB_INVALID_POOLID</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xFFFFFFFF</span></code></p></td>
+<td><p>無效 VB 池 ID</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">VB_INVALID_HANDLE</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0xFFFFFFFF</span></code></p></td>
+<td><p>無效 VB 塊控制代碼</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ALIGN_UP</span></code></p></td>
+<td><p>(函式)</p></td>
+<td><p>地址/尺寸對齊工具函式</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id10">
+<h2>示例程式<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h2>
+<section id="vbpool-buffer">
+<h3>示例1：使用 VBPool 和 Buffer<a class="headerlink" href="#vbpool-buffer" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="c1"># 创建 VB 缓冲池</span>
+<span class="n">pool</span> <span class="o">=</span> <span class="n">MediaManager</span><span class="o">.</span><span class="n">VBPool</span><span class="o">.</span><span class="n">create</span><span class="p">(</span><span class="n">blk_size</span><span class="o">=</span><span class="mi">4096</span><span class="p">,</span> <span class="n">blk_cnt</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">VB_REMAP_MODE_NOCACHE</span><span class="p">)</span>
+
+<span class="c1"># 从指定池中获取 buffer</span>
+<span class="n">buffer</span> <span class="o">=</span> <span class="n">MediaManager</span><span class="o">.</span><span class="n">Buffer</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="n">poolid</span><span class="o">=</span><span class="n">pool</span><span class="o">.</span><span class="n">pool_id</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span>
+
+<span class="c1"># 查看 buffer 属性</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;phys_addr: 0x</span><span class="si">{</span><span class="n">buffer</span><span class="o">.</span><span class="n">phys_addr</span><span class="si">:</span><span class="s2">x</span><span class="si">}</span><span class="s2">, size: </span><span class="si">{</span><span class="n">buffer</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="c1"># 释放 buffer</span>
+<span class="n">buffer</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+
+<span class="c1"># 销毁缓冲池</span>
+<span class="n">pool</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id11">
+<h3>示例2：使用 Buffer.alloc 直接分配<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="c1"># 直接通过 MMZ 分配缓冲区</span>
+<span class="n">buffer</span> <span class="o">=</span> <span class="n">MediaManager</span><span class="o">.</span><span class="n">Buffer</span><span class="o">.</span><span class="n">alloc</span><span class="p">(</span><span class="mi">4096</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">buffer</span><span class="p">)</span>
+
+<span class="c1"># 刷新缓存</span>
+<span class="n">buffer</span><span class="o">.</span><span class="n">flush_cache</span><span class="p">()</span>
+
+<span class="c1"># 释放</span>
+<span class="n">buffer</span><span class="o">.</span><span class="n">free</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

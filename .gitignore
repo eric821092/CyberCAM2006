@@ -1,0 +1,16 @@
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# Local environments and sensitive configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Git is not suitable for the 4+ GiB operating-system image.
+# Keep a checksum and release source outside this repository instead.
+*.img

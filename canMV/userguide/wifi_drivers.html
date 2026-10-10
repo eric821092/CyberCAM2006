@@ -1,0 +1,351 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/userguide/wifi_drivers.html">https://www.kendryte.com/k230_canmv/zh/main/userguide/wifi_drivers.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="wi-fi">
+<h1>Wi-Fi 驅動與裝置選擇<a class="headerlink" href="#wi-fi" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>CanMV 的 <code class="docutils literal notranslate"><span class="pre">network.WLAN</span></code> 建立在 RT-Smart WLAN 和 NetMgmt 之上。當前 SDK 包含
+Realtek RTL8189FTV/RTL8733BS、Broadcom brcmfmac、RW007、AIC8800 系列以及
+ESP-Hosted 驅動。Python API 不直接呼叫廠商驅動，而是按 USB、SDIO 或 SPI
+傳輸型別選擇已註冊的物理射頻。</p>
+<p>是否能直接使用某個方案取決於目標板韌體的 defconfig、介面接線、模組型號和
+協處理器韌體。標準韌體未啟用的驅動需要自定義構建。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>當前釋出的 K230D 標準韌體不支援網路功能。本頁的 K230D 相關使用場景屬於自定義
+板級和驅動適配範圍，不能直接套用標準韌體。</p>
+</div>
+</section>
+<section id="id2">
+<h2>支援方案<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>方案</p></th>
+<th class="head text-left"><p>傳輸</p></th>
+<th class="head text-left"><p>CanMV 能力</p></th>
+<th class="head text-left"><p>註冊型號</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>RTL8189FTV</p></td>
+<td class="text-left"><p>SDIO</p></td>
+<td class="text-left"><p>2.4 GHz Wi-Fi 4，STA、SoftAP</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">rtl8189ftv</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>RTL8733BS</p></td>
+<td class="text-left"><p>SDIO</p></td>
+<td class="text-left"><p>支援 5 GHz 的 Wi-Fi 4，STA、SoftAP</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">rtl8733bs</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>Broadcom BCM43430A1</p></td>
+<td class="text-left"><p>SDIO</p></td>
+<td class="text-left"><p>2.4 GHz Wi-Fi 4，STA、SoftAP、單通道併發</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">BCM43430A1</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>RW007</p></td>
+<td class="text-left"><p>SPI Mode 0</p></td>
+<td class="text-left"><p>STA、SoftAP</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">rw007</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>AIC8800/AIC8801、D80/D40/D80X2/DC/DW/DL</p></td>
+<td class="text-left"><p>USB；AIC8801、D80、DC/DW/DL 支援 SDIO</p></td>
+<td class="text-left"><p>STA、SoftAP；USB 組合裝置可選 BLE HCI</p></td>
+<td class="text-left"><p>AIC 具體型號</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>ESP-Hosted-FG</p></td>
+<td class="text-left"><p>SPI Full-Duplex、SDIO</p></td>
+<td class="text-left"><p>ESP 韌體管理連線和 WPA</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">esp-hosted-fg</span></code></p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>ESP-Hosted-NG</p></td>
+<td class="text-left"><p>SPI Full-Duplex、SDIO</p></td>
+<td class="text-left"><p>主機認證路徑，可提供 WLAN offload 控制裝置</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">esp-hosted-ng</span></code></p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>ESP-Hosted-MCU</p></td>
+<td class="text-left"><p>SPI Full-Duplex、Dual/Quad SPI Half-Duplex</p></td>
+<td class="text-left"><p>RPC Wi-Fi，可選 BLE HCI</p></td>
+<td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">esp-hosted-mcu</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>ESP-Hosted-FG、NG 和 MCU 的 wire protocol 不相容。主機驅動必須與 ESP 端燒錄
+的 firmware personality 一致。ESP-Hosted-MCU 當前沒有 RT-Smart SDIO backend。</p>
+<p>當前 brcmfmac 埠只移植 Wi-Fi FullMAC 功能，不提供 Bluetooth HCI transport，
+不能作為 CanMV NimBLE controller。保留的舊版 CYW43xx 埠同樣關閉 Bluetooth。
+BLE 的配置和使用見 <a class="reference internal" href="bluetooth.html"><span class="std std-doc">NimBLE 低功耗藍芽</span></a>。</p>
+</section>
+<section id="id3">
+<h2>預設板級配置<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<p>當前原始碼中：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">k230_canmv_defconfig</span></code> 已啟用 brcmfmac 和 Realtek SDIO；</p></li>
+<li><p>多數帶板載 SDIO Wi-Fi 的 CanMV defconfig 已啟用 Realtek，預設選擇
+RTL8189FTV；使用 RTL8733BS 時需要更改 Realtek module 選項；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k230_canmv_rtt_evb_defconfig</span></code> 已啟用 RW007；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k230_canmv_01studio_defconfig</span></code> 已啟用 AIC8800 USB 和 SDIO；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k230_canmv_01studio_emmc_defconfig</span></code> 已啟用 AIC8800 USB；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k230_canmv_lckfb_defconfig</span></code> 已啟用 AIC8800 USB；</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">k230_canmv_v3p0_defconfig</span></code> 已啟用 AIC8800 SDIO，並選擇 SDIO host 0；</p></li>
+<li><p>ESP-Hosted 需要按實際接線在自定義韌體中啟用。</p></li>
+</ul>
+<p>板級預設值只說明構建配置，不能替代硬體核對。同一 SDIO 插槽可以同時編譯多個
+廠商驅動，執行時按 SDIO manufacturer/product ID 匹配；但 Realtek 驅動內部一次
+只能選擇 RTL8189FTV 或 RTL8733BS 中的一種。</p>
+<p>AIC 韌體由 manifest 中的獨立子倉庫提供。執行 <code class="docutils literal notranslate"><span class="pre">repo</span> <span class="pre">sync</span></code> 後，應存在：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>src/rtsmart/rtsmart/kernel/bsp/maix3/drivers/extdrv/aic8800/firmware/
+</pre></div>
+</div>
+<p>構建系統會把所需檔案安裝到映象的 <code class="docutils literal notranslate"><span class="pre">/bin/firmware</span></code>。這些二進位制具有獨立的
+vendor 許可條款。當前韌體同步自 AIC
+<code class="docutils literal notranslate"><span class="pre">aic8800d_linux_sdk_V5.0_2026_0123_5f7be68d</span></code>，對應 vendor 倉庫提交
+<code class="docutils literal notranslate"><span class="pre">df4c783b663eba1956579c681acd5e45f25c671d</span></code>；準確來源以 firmware 子倉庫的
+<code class="docutils literal notranslate"><span class="pre">README.md</span></code> 為準。</p>
+</section>
+<section id="id4">
+<h2>自定義韌體配置<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<p>先按 <a class="reference internal" href="how_to_build.html"><span class="std std-doc">自定義韌體</span></a> 選擇板級配置，再執行 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">rtsmart-menuconfig</span></code>
+或對應的容器命令。</p>
+<section id="sdio">
+<h3>SDIO 公共板級配置<a class="headerlink" href="#sdio" title="此标题的永久链接">#</a></h3>
+<p>Realtek、brcmfmac、CYW43xx、AIC8800 SDIO 和 ESP-Hosted SDIO 共用以下板級設定：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>BSP_WIFI_SDIO_HOST_0=y              # 或 BSP_WIFI_SDIO_HOST_1
+BSP_WIFI_SDIO_REG_ON_PIN=&lt;gpio&gt;     # -1 表示使用板级固定接线
+BSP_WIFI_SDIO_RESET_ACTIVE_LOW=y
+BSP_WIFI_SDIO_RESET_PULSE_MS=200
+BSP_WIFI_SDIO_POWER_UP_DELAY_MS=50
+</pre></div>
+</div>
+<p>選擇的 host 必須已啟用對應的 <code class="docutils literal notranslate"><span class="pre">RT_USING_SDIO0</span></code> 或 <code class="docutils literal notranslate"><span class="pre">RT_USING_SDIO1</span></code>。REG_ON、復位
+有效電平和上電延時必須按原理圖及模組手冊設定。</p>
+</section>
+<section id="realtek-rtl8189ftv-rtl8733bs">
+<h3>Realtek RTL8189FTV/RTL8733BS<a class="headerlink" href="#realtek-rtl8189ftv-rtl8733bs" title="此标题的永久链接">#</a></h3>
+<p>啟用 <code class="docutils literal notranslate"><span class="pre">RT_USING_REALTEK</span></code>，並且在 Realtek module 選項中二選一：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>REALTEK_SDIO_RTL8189FTV=y
+# REALTEK_SDIO_RTL8733BS=y
+</pre></div>
+</div>
+<p>RTL8189FTV 的 SDIO ID 為 <code class="docutils literal notranslate"><span class="pre">024c:f179</span></code>，RTL8733BS 為 <code class="docutils literal notranslate"><span class="pre">024c:b733</span></code>。驅動按 ID
+繫結裝置；選錯模組時即使 SDIO 匯流排發現了卡也不會註冊 WLAN。除錯命令和驅動
+日誌可分別透過 <code class="docutils literal notranslate"><span class="pre">REALTEK_INTERACTIVE_CMD</span></code> 和 <code class="docutils literal notranslate"><span class="pre">REALTEK_ENABLE_DEBUG</span></code> 啟用。</p>
+</section>
+<section id="broadcom-brcmfmac">
+<h3>Broadcom brcmfmac<a class="headerlink" href="#broadcom-brcmfmac" title="此标题的永久链接">#</a></h3>
+<p>啟用：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>RT_USING_BRCMFMAC=y
+BRCMFMAC_COUNTRY_CODE=&quot;CN&quot;
+BRCMFMAC_COUNTRY_REVISION=0
+BRCMFMAC_BCM43430A1_NVRAM=&quot;nvram.txt&quot;
+</pre></div>
+</div>
+<p>當前隨 SDK 提供並驗證的目標為 SDIO ID <code class="docutils literal notranslate"><span class="pre">02d0:a9a6</span></code>、晶片版本 A1，註冊型號為
+<code class="docutils literal notranslate"><span class="pre">BCM43430A1</span></code>。驅動支援 STA、SoftAP 和單通道 STA + SoftAP 併發。併發執行時，
+STA 連線期間 SoftAP 可能短暫停止，連線完成後在 STA 所在通道恢復。</p>
+<p>構建系統會把 firmware 和 NVRAM 安裝到映象的 <code class="docutils literal notranslate"><span class="pre">/bin/firmware/brcmfmac</span></code>。預設
+<code class="docutils literal notranslate"><span class="pre">nvram.txt</span></code> 是 K230 CanMV Linux SDK 使用的 K016-CW43 板級校準；只有模組和射頻
+設計與 AP6212A V1.0.2 校準匹配時，才將 <code class="docutils literal notranslate"><span class="pre">BRCMFMAC_BCM43430A1_NVRAM</span></code> 改為
+<code class="docutils literal notranslate"><span class="pre">nvram_ap6212.txt</span></code>。NVRAM 是板級射頻校準資料，不能只按 SDIO ID 或晶片型號互換。</p>
+<p>驅動對映表還列出其他 Broadcom/Cypress 晶片，但 SDK 當前沒有隨附這些目標的
+firmware、NVRAM 和可選 CLM blob。適配新模組時，必須提供 Linux brcmfmac 對應
+檔案並安裝到 <code class="docutils literal notranslate"><span class="pre">BRCMFMAC_FIRMWARE_PATH</span></code> 指定的目錄。</p>
+<p>舊版 <code class="docutils literal notranslate"><span class="pre">RT_USING_CYW43XX</span></code> 仍可用於現有自定義配置，但它與 <code class="docutils literal notranslate"><span class="pre">RT_USING_BRCMFMAC</span></code>
+互斥，因為兩者匹配相同的 Broadcom SDIO ID。新配置應使用 brcmfmac。</p>
+</section>
+<section id="rw007">
+<h3>RW007<a class="headerlink" href="#rw007" title="此标题的永久链接">#</a></h3>
+<p>啟用 <code class="docutils literal notranslate"><span class="pre">RT_USING_RW007</span></code>，並按板級接線配置：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>RW007_SPI_BUS_NAME=&quot;spi0&quot;
+RW007_SPI_MAX_HZ=25000000
+RW007_RST_PIN=20
+RW007_CS_PIN=63
+RW007_INT_BUSY_PIN=62
+</pre></div>
+</div>
+<p>驅動使用 SPI Mode 0、8-bit、單資料線，並把從裝置掛載為 <code class="docutils literal notranslate"><span class="pre">wspi</span></code>。上面的 GPIO
+只是 Kconfig 預設值，移植到其他板卡時必須核對 Reset、CS 和 INT/BUSY 引腳。</p>
+</section>
+<section id="aic8800">
+<h3>AIC8800<a class="headerlink" href="#aic8800" title="此标题的永久链接">#</a></h3>
+<p>啟用：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>RT_USING_AIC8800_WIFI=y
+AIC8800_WIFI_TRANSPORT_USB=y        # USB 网卡
+AIC8800_WIFI_TRANSPORT_SDIO=y       # SDIO 模组，可与 USB 同时启用
+</pre></div>
+</div>
+<p>2.4 GHz-only 模組應關閉 <code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_5GHZ</span></code>。AIC8800D40L 與 D80 可能使用相同
+USB ID，D40L 必須啟用 <code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_USB_LIMIT_40MHZ</span></code>。USB BLE 需要
+<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_BLE</span></code>，同時 CanMV 頂層還需啟用 <code class="docutils literal notranslate"><span class="pre">ENABLE_BLUETOOTH</span></code>。</p>
+<p>韌體可按系列裁剪：<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_FIRMWARE_AIC8800</span></code>、
+<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_FIRMWARE_D80</span></code>、<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_FIRMWARE_D80X2</span></code> 和
+<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_FIRMWARE_DC_DW</span></code>。D80X2 當前只支援 USB；DC/DW/DL 共用
+<code class="docutils literal notranslate"><span class="pre">aic8800DC</span></code> 目錄，DL 沒有單獨的裝置 ID 或韌體檔名。新同步的 USB D80X2
+韌體包含 U03 和 U05 revision 檔案，驅動根據 silicon revision 自動選擇。</p>
+<p>當前 SDIO 驅動匹配以下裝置：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>晶片系列</p></th>
+<th class="head text-left"><p>SDIO function 和 ID</p></th>
+<th class="head text-left"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p>AIC8801</p></td>
+<td class="text-left"><p>function 1：<code class="docutils literal notranslate"><span class="pre">5449:0145</span></code></p></td>
+<td class="text-left"><p>Wi-Fi 資料和控制共用 function 1</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p>AIC8800D80</p></td>
+<td class="text-left"><p>function 1：<code class="docutils literal notranslate"><span class="pre">c8a1:0082</span></code></p></td>
+<td class="text-left"><p>當前只使用 Wi-Fi function</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p>AIC8800DC/DW/DL</p></td>
+<td class="text-left"><p>function 1：<code class="docutils literal notranslate"><span class="pre">c8a1:c08d</span></code>；function 2：<code class="docutils literal notranslate"><span class="pre">c8a1:c18d</span></code></p></td>
+<td class="text-left"><p>兩個 function 必須同時列舉；function 2 用於控制/訊息傳輸，不是 Bluetooth HCI</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">k230_canmv_01studio_defconfig</span></code> 的 SDIO Wi-Fi 插槽使用 host 1，REG_ON GPIO 為 53，
+並已啟用 AIC USB 和 SDIO transport；<code class="docutils literal notranslate"><span class="pre">k230_canmv_v3p0_defconfig</span></code> 使用 SDIO
+host 0。AIC8800DC 是 2.4 GHz-only 模組，使用該卡的自定義配置應關閉
+<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_5GHZ</span></code>。</p>
+<p>同時構建 USB 和 SDIO transport 時，DC/DW/DL 的 SDIO 韌體安裝在
+<code class="docutils literal notranslate"><span class="pre">/bin/firmware/sdio/aic8800DC</span></code>；只構建 SDIO 時安裝在
+<code class="docutils literal notranslate"><span class="pre">/bin/firmware/aic8800DC</span></code>。驅動讀取晶片 ID 和 U02 revision 後自動選擇普通版或
+H 版 patch、patch table 和校準韌體，不要使用同名 USB 韌體覆蓋這些檔案。
+USB 和 SDIO 均按 vendor 流程執行匹配的 DPD 校準；校準失敗會終止初始化，不提供
+跳過校準的 Kconfig 選項。</p>
+<p>DC/DW/DL transport 更新後的預設值變化為：<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_POWER_SAVE</span></code> 從開啟改為
+關閉；<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_DATA_RX_URBS</span></code> 從 5 改為 descriptor DMA 使用 4、其他模式使用
+20；原先隱式開啟的 <code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_USB_TX_AGGREGATION</span></code> 改為關閉；
+<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_SDIO_TX_AGGREGATE_WAIT_MS</span></code> 從 1 ms 改為 0 ms。依賴舊功耗或吞吐
+配置的板級 defconfig 應顯式設定對應選項。<code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_DATA_TX_URBS</span></code> 預設仍為
+2，不應僅為追求吞吐量而盲目增大。</p>
+<p>SDIO 日誌中的 <code class="docutils literal notranslate"><span class="pre">clock=50000</span> <span class="pre">kHz</span></code> 是主機匯流排時鐘，不是 Wi-Fi 射頻頻寬。
+<code class="docutils literal notranslate"><span class="pre">ME</span> <span class="pre">capabilities</span> <span class="pre">...</span> <span class="pre">max-bw=80</span> <span class="pre">MHz</span></code> 只表示能力；關聯後的
+<code class="docutils literal notranslate"><span class="pre">association</span> <span class="pre">channel</span> <span class="pre">...</span> <span class="pre">width=80</span> <span class="pre">MHz</span></code> 才表示本次連線實際使用 80 MHz。
+吞吐測試應覆蓋 30～60 秒，並按秒或分段記錄結果，避免把關聯後的短時速率爬升
+誤判為 DPD 或匯流排故障。</p>
+</section>
+<section id="esp-hosted-fg-ng">
+<h3>ESP-Hosted-FG/NG<a class="headerlink" href="#esp-hosted-fg-ng" title="此标题的永久链接">#</a></h3>
+<p>啟用 <code class="docutils literal notranslate"><span class="pre">RT_USING_ESP_HOSTED_WIFI</span></code>，選擇 FG 或 NG，再選擇 SPI Full-Duplex 或
+SDIO。SPI mode、頻率、checksum、Handshake/Data Ready 電平及引腳必須與 ESP
+韌體一致。SDIO 還需填寫從機實際釋出的 manufacturer/product ID。當前 FG/NG
+埠不向 CanMV 註冊 BLE HCI controller。</p>
+</section>
+<section id="esp-hosted-mcu">
+<h3>ESP-Hosted-MCU<a class="headerlink" href="#esp-hosted-mcu" title="此标题的永久链接">#</a></h3>
+<p>啟用 <code class="docutils literal notranslate"><span class="pre">RT_USING_ESP_HOSTED_MCU</span></code>，選擇 SPI Full-Duplex 或 SPI Half-Duplex。
+Half-Duplex 使用 2/4 條雙向資料線，不支援 1-line 模式。啟用
+<code class="docutils literal notranslate"><span class="pre">ESP_HOSTED_BLE</span></code> 後，再啟用 CanMV <code class="docutils literal notranslate"><span class="pre">ENABLE_BLUETOOTH</span></code>，MicroPython NimBLE 才能
+使用動態註冊的 <code class="docutils literal notranslate"><span class="pre">/dev/hciN</span></code> controller。</p>
+<p>所有 ESP-Hosted 方案都應優先連線可控 Reset。Reset 未連線時，只重啟 K230 或
+ESP 一端可能使 transport session 不同步。</p>
+</section>
+</section>
+<section id="python">
+<h2>Python 裝置選擇<a class="headerlink" href="#python" title="此标题的永久链接">#</a></h2>
+<p>構造 <code class="docutils literal notranslate"><span class="pre">network.WLAN</span></code> 時第二個引數選擇傳輸：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+
+<span class="n">auto_sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_AUTO</span><span class="p">)</span>
+<span class="n">usb_sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_USB</span><span class="p">)</span>
+<span class="n">sdio_sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_SDIO</span><span class="p">)</span>
+<span class="n">spi_ap</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">AP_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_SPI</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>對應常量：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head text-left"><p>常量</p></th>
+<th class="head text-left"><p>傳輸和適用驅動</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_AUTO</span></code></p></td>
+<td class="text-left"><p>保持當前可用射頻，否則按 SDIO、SPI、USB 選擇</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_USB</span></code></p></td>
+<td class="text-left"><p>AIC8800 USB</p></td>
+</tr>
+<tr class="row-even"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_SDIO</span></code></p></td>
+<td class="text-left"><p>RTL8189FTV、RTL8733BS、Broadcom BCM43430A1、AIC8800、ESP-Hosted-FG/NG</p></td>
+</tr>
+<tr class="row-odd"><td class="text-left"><p><code class="docutils literal notranslate"><span class="pre">network.WLAN_SPI</span></code></p></td>
+<td class="text-left"><p>RW007、ESP-Hosted-FG/NG/MCU</p></td>
+</tr>
+</tbody>
+</table>
+<p>該引數選擇傳輸型別，不選擇 vendor model。通常使用 <code class="docutils literal notranslate"><span class="pre">WLAN_AUTO</span></code>；只有多塊 Wi-Fi
+同時存在且應用確實依賴某條匯流排時才固定型別。當前 Python API 不能區分同一傳輸
+上同時存在的兩個不同型號。</p>
+<p>連線並查詢動態 netdev：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+<span class="kn">import</span> <span class="nn">time</span>
+
+<span class="n">sta</span> <span class="o">=</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">STA_IF</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">WLAN_AUTO</span><span class="p">)</span>
+<span class="k">if</span> <span class="ow">not</span> <span class="n">sta</span><span class="o">.</span><span class="n">active</span><span class="p">(</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">&quot;Wi-Fi device unavailable&quot;</span><span class="p">)</span>
+
+<span class="n">sta</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="s2">&quot;TEST&quot;</span><span class="p">,</span> <span class="s2">&quot;12345678&quot;</span><span class="p">)</span>
+<span class="n">deadline</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">+</span> <span class="mi">20</span>
+<span class="k">while</span> <span class="ow">not</span> <span class="n">sta</span><span class="o">.</span><span class="n">isconnected</span><span class="p">()</span> <span class="ow">and</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">deadline</span><span class="p">:</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">200</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">get_dev_list</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">netdev_name</span><span class="p">())</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">sta</span><span class="o">.</span><span class="n">ifconfig</span><span class="p">())</span>
+</pre></div>
+</div>
+<p>網絡卡名通常是 <code class="docutils literal notranslate"><span class="pre">wlanN</span></code>/<code class="docutils literal notranslate"><span class="pre">wlanNap</span></code>，但 <code class="docutils literal notranslate"><span class="pre">N</span></code> 由探測順序決定。不要在指令碼中寫死
+<code class="docutils literal notranslate"><span class="pre">wlan0</span></code>。</p>
+</section>
+<section id="id5">
+<h2>安全模式限制<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>brcmfmac 支援開放網路及 WPA/WPA2 Personal；只有 firmware 報告 SAE 能力時才
+支援 WPA3-SAE。切換 Broadcom/Cypress 模組或 firmware 後，應重新驗證掃描、
+STA 加密連線、SoftAP 和併發模式。</p></li>
+<li><p>Realtek、舊版 CYW43xx 和 RW007 的安全模式取決於廠商驅動及模組 firmware；
+切換模組時應重新驗證掃描、STA 加密連線和 SoftAP。</p></li>
+<li><p>AIC8800 STA 的普通 WPA/WPA2 Personal 可由內建認證路徑完成；受限 WPA3-SAE
+使用 group 19，不支援 SAE H2E 和 Enterprise/802.1X。</p></li>
+<li><p>AIC8800 SoftAP 支援開放網路和 WPA2-PSK/CCMP，不支援 WPA3、Enterprise、WPS、
+DFS/CAC 或動態 VLAN。</p></li>
+<li><p>ESP-Hosted-FG 的實際安全能力由 ESP firmware 提供。</p></li>
+<li><p>ESP-Hosted-NG 可使用內建普通 WPA/WPA2 STA 和開放/WPA2 SoftAP 路徑；其他
+安全模式需要完整使用者態 supplicant。</p></li>
+<li><p>ESP-Hosted-MCU 的實際能力取決於 ESP 晶片、ESP-IDF 和從機編譯配置。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h2>驗證與排錯<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">network.get_dev_list()</span></code> 沒有 WLAN：檢查韌體是否啟用對應驅動、介面供電、
+SDIO host/REG_ON、RW007 SPI 引腳、AIC firmware 檔案或 ESP transport ready 日誌。</p></li>
+<li><p>Realtek 未註冊：核對 SDIO ID，並確認選擇的是 RTL8189FTV 還是 RTL8733BS。</p></li>
+<li><p>brcmfmac 報告 firmware 或 NVRAM 不存在：確認映象中存在
+<code class="docutils literal notranslate"><span class="pre">/bin/firmware/brcmfmac</span></code>，並核對 <code class="docutils literal notranslate"><span class="pre">BRCMFMAC_BCM43430A1_NVRAM</span></code> 與實際板卡。</p></li>
+<li><p>RW007 未註冊：核對 SPI bus、Mode 0、最大頻率、CS、Reset 和 INT/BUSY。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">active(True)</span></code> 返回 <code class="docutils literal notranslate"><span class="pre">False</span></code>：指定傳輸當前沒有可用裝置，先改為
+<code class="docutils literal notranslate"><span class="pre">network.WLAN_AUTO</span></code>。</p></li>
+<li><p>AIC8800DC/DW/DL 顯示 <code class="docutils literal notranslate"><span class="pre">no</span> <span class="pre">driver</span> <span class="pre">for</span> <span class="pre">SDIO</span> <span class="pre">function</span></code>：確認映象已包含新版 AIC SDIO
+驅動，並確認 <code class="docutils literal notranslate"><span class="pre">c8a1:c08d</span></code> 和 <code class="docutils literal notranslate"><span class="pre">c8a1:c18d</span></code> 兩個 function 均已列舉。</p></li>
+<li><p>AIC8800DC/DW/DL 韌體初始化失敗：檢查 <code class="docutils literal notranslate"><span class="pre">/bin/firmware/sdio/aic8800DC</span></code>（USB
+和 SDIO 同時啟用）或 <code class="docutils literal notranslate"><span class="pre">/bin/firmware/aic8800DC</span></code>（僅 SDIO）是否完整；若日誌
+明確顯示 DPD 校準失敗，還應檢查供電、復位時序和實際 silicon revision。</p></li>
+<li><p>AIC D40 連線速率異常：檢查 <code class="docutils literal notranslate"><span class="pre">AIC8800_WIFI_USB_LIMIT_40MHZ</span></code>。</p></li>
+<li><p>ESP 無法初始化：優先核對 firmware personality、SPI mode、checksum、引腳和
+HS/DR 有效電平。</p></li>
+<li><p>已關聯但不能訪問網路：先檢查 <code class="docutils literal notranslate"><span class="pre">ifconfig()</span></code> 是否取得非零 IP 和閘道器，再測試
+區域網閘道器，最後排查 DNS 和公網。</p></li>
+</ol>
+<p>Python 介面和完整示例分別見 <a class="reference internal" href="../api/extmod/k230_canmv_network_api_manual.html"><span class="std std-doc">network 模組 API</span></a>
+和 <a class="reference internal" href="../example/network/wlan.html"><span class="std std-doc">無線網例程</span></a>。</p>
+</section>
+</section>
+
+
+                </main></body></html>

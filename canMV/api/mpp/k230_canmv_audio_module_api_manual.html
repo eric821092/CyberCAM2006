@@ -1,0 +1,760 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_audio_module_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_audio_module_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="api">
+<h1><code class="docutils literal notranslate"><span class="pre">音频</span></code>模組 API 手冊<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>本手冊旨在詳細介紹 CanMV 音訊模組，指導開發人員如何透過呼叫 Python API 介面實現音訊的採集與播放功能。</p>
+</section>
+<section id="id2">
+<h2>API 介紹<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="wave">
+<h3>wave<a class="headerlink" href="#wave" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">wave</span></code> 模組提供了一種簡便的方法來讀取和處理 WAV 檔案。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">wave.open</span></code> 函式可以開啟 WAV 檔案並返回相應的類物件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wave.Wave_read</span></code> 類提供獲取 WAV 檔案的後設資料（如取樣率、取樣點、聲道數和取樣精度）以及從檔案讀取 WAV 音訊資料的方法。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wave.Wave_write</span></code> 類提供設定 WAV 檔案的後設資料（如取樣率、取樣點、聲道數和取樣精度）以及儲存 PCM 音訊資料到 WAV 檔案的方法。</p></li>
+</ul>
+<p>該模組與 <code class="docutils literal notranslate"><span class="pre">pyaudio</span></code> 模組結合使用，可以輕鬆實現 WAV 檔案音訊的播放與採集及儲存 WAV 音訊檔案。</p>
+<section id="open">
+<h4>open<a class="headerlink" href="#open" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>開啟 WAVE 檔案，以讀取或寫入音訊資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">open</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>f</p></td>
+<td><p>檔名稱</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>mode</p></td>
+<td><p>開啟模式 (‘r’, ‘rb’, ‘w’, ‘wb’)</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Wave_read 或 Wave_write 類物件</p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>其他</p></td>
+<td><p>失敗，丟擲異常</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="wave-wave-read">
+<h4>wave.Wave_read<a class="headerlink" href="#wave-wave-read" title="此标题的永久链接">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">Wave_read</span></code> 類提供獲取 WAV 檔案的後設資料（如取樣率、取樣點、聲道數和取樣精度）以及從檔案讀取 WAV 音訊資料的方法。</p>
+<section id="get-channels">
+<h5>get_channels<a class="headerlink" href="#get-channels" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>獲取聲道數。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">get_channels</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>&gt;0</p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>0</p></td>
+<td><p>失敗</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="get-sampwidth">
+<h5>get_sampwidth<a class="headerlink" href="#get-sampwidth" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>獲取取樣位元組長度。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">get_sampwidth</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>&gt;0 （有效範圍 [1, 2, 3, 4] 分別對應取樣精度 [8, 16, 24, 32]）</p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>0</p></td>
+<td><p>失敗</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="get-framerate">
+<h5>get_framerate<a class="headerlink" href="#get-framerate" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>獲取取樣頻率。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">get_framerate</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>&gt;0 （有效範圍 (8000~192000)）</p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>0</p></td>
+<td><p>失敗</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="read-frames">
+<h5>read_frames<a class="headerlink" href="#read-frames" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>讀取幀資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">read_frames</span><span class="p">(</span><span class="n">nframes</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nframes</p></td>
+<td><p>讀取的幀長度（聲道數 × 每個取樣點的取樣精度 / 8 ）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bytes 位元組序列</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="wave-wave-write">
+<h4>wave.Wave_write<a class="headerlink" href="#wave-wave-write" title="此标题的永久链接">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">Wave_write</span></code> 類提供設定 WAV 檔案的後設資料（如取樣率、取樣點、聲道數和取樣精度）以及儲存 PCM 音訊資料到 WAV 檔案的方法。</p>
+<section id="set-channels">
+<h5>set_channels<a class="headerlink" href="#set-channels" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>設定聲道數。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">set_channels</span><span class="p">(</span><span class="n">nchannels</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>nchannels</p></td>
+<td><p>聲道數</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="set-sampwidth">
+<h5>set_sampwidth<a class="headerlink" href="#set-sampwidth" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>設定取樣位元組長度。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">set_sampwidth</span><span class="p">(</span><span class="n">sampwidth</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>sampwidth</p></td>
+<td><p>取樣位元組長度，有效範圍 [1, 2, 3, 4] 分別對應取樣精度 [8, 16, 24, 32]</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="set-framerate">
+<h5>set_framerate<a class="headerlink" href="#set-framerate" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>設定取樣頻率。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">set_framerate</span><span class="p">(</span><span class="n">framerate</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>framerate</p></td>
+<td><p>取樣頻率 [8000~192000]</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="write-frames">
+<h5>write_frames<a class="headerlink" href="#write-frames" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>寫入音訊資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">write_frames</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data</p></td>
+<td><p>音訊資料（ bytes 位元組序列）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+</section>
+</section>
+<section id="pyaudio">
+<h3>pyaudio<a class="headerlink" href="#pyaudio" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">pyaudio</span></code> 模組用於音訊處理，負責採集和播放二進位制 PCM 音訊資料。如需播放 WAV 格式檔案或將採集到的資料儲存為 WAV 檔案，需與 <code class="docutils literal notranslate"><span class="pre">wave</span></code> 庫結合使用，詳見 <a class="reference internal" href="#examples"><span class="xref myst">示例程式</span></a> 部分。</p>
+<section id="pyaudio-pyaudio">
+<h4>pyaudio.PyAudio<a class="headerlink" href="#pyaudio-pyaudio" title="此标题的永久链接">#</a></h4>
+<p>負責管理多路音訊輸入和輸出通路，每路通路均以流（ Stream）類物件體現。</p>
+<section id="id3">
+<h5>open<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>開啟一路流（ Stream）。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">open</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>可變引數，參考 [<code class="docutils literal notranslate"><span class="pre">Stream.__init__</span></code>]。</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>py:class:<code class="docutils literal notranslate"><span class="pre">Stream</span></code></p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>其他</p></td>
+<td><p>失敗，丟擲異常</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="close">
+<h5>close<a class="headerlink" href="#close" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>關閉一路流（ Stream）。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">close</span><span class="p">(</span><span class="n">stream</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+<p><strong>注意</strong></p>
+<p>該函式會呼叫 Stream 物件中的 <code class="docutils literal notranslate"><span class="pre">close</span></code> 方法，並將 Stream 物件從 PyAudio 物件中刪除。因此，該函式可以不呼叫，直接呼叫 Stream.close 方法即可。</p>
+</section>
+<section id="terminate">
+<h5>terminate<a class="headerlink" href="#terminate" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>釋放音訊資源。在 PyAudio 不再使用時，一定要呼叫該函式以釋放音訊資源。如在預設建構函式中申請了 vb block，則應在該函式中釋放 vb block。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">terminate</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+<p><strong>注意</strong></p>
+<p>該函式會呼叫 Stream 物件中的 <code class="docutils literal notranslate"><span class="pre">close</span></code> 方法，並將 Stream 物件從 PyAudio 物件中刪除。因此，該函式可以不呼叫，直接呼叫 Stream.close 方法即可。</p>
+</section>
+</section>
+<section id="pyaudio-stream">
+<h4>pyaudio.Stream<a class="headerlink" href="#pyaudio-stream" title="此标题的永久链接">#</a></h4>
+<p><code class="docutils literal notranslate"><span class="pre">Stream</span></code> 類物件用於管理一路音訊輸入或輸出通路。</p>
+<section id="init">
+<h5><code class="docutils literal notranslate"><span class="pre">__init__</span></code><a class="headerlink" href="#init" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>建構函式。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="fm">__init__</span><span class="p">(</span>
+            <span class="n">PA_manager</span><span class="p">,</span>
+            <span class="n">rate</span><span class="p">,</span>
+            <span class="n">channels</span><span class="p">,</span>
+            <span class="nb">format</span><span class="p">,</span>
+            <span class="nb">input</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">output</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">input_device_index</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">output_device_index</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+            <span class="n">enable_codec</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">frames_per_buffer</span><span class="o">=</span><span class="mi">1024</span><span class="p">,</span>
+            <span class="n">start</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">stream_callback</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PA_manager</p></td>
+<td><p>PyAudio 類物件</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>rate</p></td>
+<td><p>取樣率</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>channels</p></td>
+<td><p>聲道數</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>format</p></td>
+<td><p>取樣點位元組數</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>input</p></td>
+<td><p>是否為音訊輸入，預設值為 False</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>output</p></td>
+<td><p>是否為音訊輸出，預設值為 False</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>input_device_index</p></td>
+<td><p>輸入通路索引 [0,1]，預設值為 None（使用預設通路 0）。0：I2S 通路（由 enable_codec 決定具體鏈路：啟用時為內建音訊 codec 的模擬通路，禁用時為 I2S 數字通路）；1：PDM 數字通路</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>output_device_index</p></td>
+<td><p>輸出通路索引 [0,1]，預設值為 None（使用預設通路 0）。0：I2S 通路（由 enable_codec 決定具體鏈路：啟用時為內建音訊 codec 的模擬通路，禁用時為 I2S 數字通路）；1：固定為 I2S 數字通路</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>enable_codec</p></td>
+<td><p>是否啟用內建音訊codec，預設值為 True</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>frames_per_buffer</p></td>
+<td><p>每個緩衝區的幀數</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>start</p></td>
+<td><p>是否立即啟動，預設值為 True</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>stream_callback</p></td>
+<td><p>輸入 / 輸出回撥函式</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="start-stream">
+<h5>start_stream<a class="headerlink" href="#start-stream" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>啟動流。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">start_stream</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="stop-stream">
+<h5>stop_stream<a class="headerlink" href="#stop-stream" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>停止流。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">stop_stream</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="read">
+<h5>read<a class="headerlink" href="#read" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>讀取音訊資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">read</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>frames</p></td>
+<td><p>幀數</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>bytes</p></td>
+<td><p>讀取的音訊資料</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="write">
+<h5>write<a class="headerlink" href="#write" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>寫入音訊資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data</p></td>
+<td><p>音訊資料（ bytes 位元組序列）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="volume">
+<h5>volume<a class="headerlink" href="#volume" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>獲取或設定音量。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">channel</span> <span class="o">=</span> <span class="n">LEFT_RIGHT</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>vol</p></td>
+<td><p>設定音量值</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>channel</p></td>
+<td><p>聲道選擇：LEFT(左聲道)，RIGHT(右聲道)，LEFT_RIGHT(左右聲道)</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>設定音量時，返回值：無
+獲取音量時，返回值：‌tuple</p>
+</section>
+<section id="enable-audio3a">
+<h5>enable_audio3a<a class="headerlink" href="#enable-audio3a" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>使能音訊3a。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">enable_audio3a</span><span class="p">(</span><span class="n">audio3a_value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>audio3a_value</p></td>
+<td><p>音訊3a使能項：AUDIO_3A_ENABLE_ANS（音訊降噪），UDIO_3A_ENABLE_AGC（自動增益），AUDIO_3A_ENABLE_AEC（回聲抑制）</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="audio3a-send-far-echo-frame">
+<h5>audio3a_send_far_echo_frame<a class="headerlink" href="#audio3a-send-far-echo-frame" title="此标题的永久链接">#</a></h5>
+<p><strong>描述</strong></p>
+<p>傳送遠端參考語音（即近端揚聲器播放的語音），僅在音訊3a中回聲抑制（AEC）場景使用。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">audio3a_send_far_echo_frame</span><span class="p">(</span><span class="n">frame_data</span><span class="p">,</span><span class="n">data_len</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>frame_data</p></td>
+<td><p>遠端參考語音資料（ bytes 位元組序列）</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>data_len</p></td>
+<td><p>資料長度</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+<p><a id="examples"></a></p>
+</section>
+</section>
+</section>
+</section>
+<section id="id4">
+<h2>示例程式<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<section id="wav">
+<h3>採集音訊並儲存為 WAV 檔案示例<a class="headerlink" href="#wav" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>   <span class="c1">#导入media模块，用于初始化vb buffer</span>
+<span class="kn">from</span> <span class="nn">media.pyaudio</span> <span class="kn">import</span> <span class="o">*</span> <span class="c1">#导入pyaudio模块，用于采集和播放音频</span>
+<span class="kn">import</span> <span class="nn">media.wave</span> <span class="k">as</span> <span class="nn">wave</span>   <span class="c1">#导入wav模块，用于保存和加载wav音频文件</span>
+
+<span class="k">def</span> <span class="nf">exit_check</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">record_audio</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">duration</span><span class="p">):</span>
+    <span class="n">CHUNK</span> <span class="o">=</span> <span class="mi">44100</span><span class="o">//</span><span class="mi">25</span>  <span class="c1">#设置音频chunk值</span>
+    <span class="n">FORMAT</span> <span class="o">=</span> <span class="n">paInt16</span>       <span class="c1">#设置采样精度,支持16bit(paInt16)/24bit(paInt24)/32bit(paInt32)</span>
+    <span class="n">CHANNELS</span> <span class="o">=</span> <span class="mi">2</span>           <span class="c1">#设置声道数,支持单声道(1)/立体声(2)</span>
+    <span class="n">RATE</span> <span class="o">=</span> <span class="mi">44100</span>           <span class="c1">#设置采样率</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+        <span class="c1">#创建音频输入流</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">FORMAT</span><span class="p">,</span>
+                        <span class="n">channels</span><span class="o">=</span><span class="n">CHANNELS</span><span class="p">,</span>
+                        <span class="n">rate</span><span class="o">=</span><span class="n">RATE</span><span class="p">,</span>
+                        <span class="nb">input</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                        <span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">LEFT</span><span class="p">)</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">,</span> <span class="n">channel</span><span class="o">=</span><span class="n">RIGHT</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;volume :&quot;</span><span class="p">,</span><span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">())</span>
+
+        <span class="c1">#启用音频3A功能：自动噪声抑制(ANS)</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">enable_audio3a</span><span class="p">(</span><span class="n">AUDIO_3A_ENABLE_ANS</span><span class="p">)</span>
+
+        <span class="n">frames</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1">#采集音频数据并存入列表</span>
+        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">int</span><span class="p">(</span><span class="n">RATE</span> <span class="o">/</span> <span class="n">CHUNK</span> <span class="o">*</span> <span class="n">duration</span><span class="p">)):</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">stream</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+            <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+        <span class="c1">#将列表中的数据保存到wav文件中</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;wb&#39;</span><span class="p">)</span> <span class="c1">#创建wav 文件</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_channels</span><span class="p">(</span><span class="n">CHANNELS</span><span class="p">)</span> <span class="c1">#设置wav 声道数</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_sampwidth</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">get_sample_size</span><span class="p">(</span><span class="n">FORMAT</span><span class="p">))</span>  <span class="c1">#设置wav 采样精度</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">set_framerate</span><span class="p">(</span><span class="n">RATE</span><span class="p">)</span>  <span class="c1">#设置wav 采样率</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">write_frames</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;&#39;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">frames</span><span class="p">))</span> <span class="c1">#存储wav音频数据</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span> <span class="c1">#关闭wav文件</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止采集音频数据</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输入流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span><span class="c1">#释放音频对象</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;音频示例开始&quot;</span><span class="p">)</span>
+    <span class="n">record_audio</span><span class="p">(</span><span class="s1">&#39;/sdcard/examples/test.wav&#39;</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># 录制WAV文件</span>
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>播放 WAV 檔案示例<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>   <span class="c1">#导入media模块，用于初始化vb buffer</span>
+<span class="kn">from</span> <span class="nn">media.pyaudio</span> <span class="kn">import</span> <span class="o">*</span> <span class="c1">#导入pyaudio模块，用于采集和播放音频</span>
+<span class="kn">import</span> <span class="nn">media.wave</span> <span class="k">as</span> <span class="nn">wave</span>   <span class="c1">#导入wav模块，用于保存和加载wav音频文件</span>
+
+<span class="k">def</span> <span class="nf">exit_check</span><span class="p">():</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+<span class="k">def</span> <span class="nf">play_audio</span><span class="p">(</span><span class="n">filename</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">wf</span> <span class="o">=</span> <span class="n">wave</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="s1">&#39;rb&#39;</span><span class="p">)</span><span class="c1">#打开wav文件</span>
+        <span class="n">CHUNK</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">()</span><span class="o">/</span><span class="mi">25</span><span class="p">)</span><span class="c1">#设置音频chunk值</span>
+
+        <span class="n">p</span> <span class="o">=</span> <span class="n">PyAudio</span><span class="p">()</span>
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>    <span class="c1">#vb buffer初始化</span>
+
+        <span class="c1">#创建音频输出流，设置的音频参数均为wave中获取到的参数</span>
+        <span class="n">stream</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="nb">format</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">get_format_from_width</span><span class="p">(</span><span class="n">wf</span><span class="o">.</span><span class="n">get_sampwidth</span><span class="p">()),</span>
+                    <span class="n">channels</span><span class="o">=</span><span class="n">wf</span><span class="o">.</span><span class="n">get_channels</span><span class="p">(),</span>
+                    <span class="n">rate</span><span class="o">=</span><span class="n">wf</span><span class="o">.</span><span class="n">get_framerate</span><span class="p">(),</span>
+                    <span class="n">output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="n">frames_per_buffer</span><span class="o">=</span><span class="n">CHUNK</span><span class="p">)</span>
+
+        <span class="c1">#设置音频输出流的音量</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">volume</span><span class="p">(</span><span class="n">vol</span><span class="o">=</span><span class="mi">85</span><span class="p">)</span>
+
+        <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span><span class="c1">#从wav文件中读取数一帧数据</span>
+
+        <span class="k">while</span> <span class="n">data</span><span class="p">:</span>
+            <span class="n">stream</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  <span class="c1">#将帧数据写入到音频输出流中</span>
+            <span class="n">data</span> <span class="o">=</span> <span class="n">wf</span><span class="o">.</span><span class="n">read_frames</span><span class="p">(</span><span class="n">CHUNK</span><span class="p">)</span> <span class="c1">#从wav文件中读取数一帧数据</span>
+            <span class="k">if</span> <span class="n">exit_check</span><span class="p">():</span>
+                <span class="k">break</span>
+    <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">stop_stream</span><span class="p">()</span> <span class="c1">#停止音频输出流</span>
+        <span class="n">stream</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭音频输出流</span>
+        <span class="n">p</span><span class="o">.</span><span class="n">terminate</span><span class="p">()</span><span class="c1">#释放音频对象</span>
+        <span class="n">wf</span><span class="o">.</span><span class="n">close</span><span class="p">()</span><span class="c1">#关闭wav文件</span>
+
+        <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span> <span class="c1">#释放vb buffer</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;音频示例开始&quot;</span><span class="p">)</span>
+    <span class="n">play_audio</span><span class="p">(</span><span class="s1">&#39;/sdcard/examples/test.wav&#39;</span><span class="p">)</span>  <span class="c1"># 播放WAV文件</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id6">
+<h2>總結<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<p>透過本手冊，開發者可以輕鬆地利用 CanMV 音訊模組實現音訊的播放與採集功能。該模組結合了 <code class="docutils literal notranslate"><span class="pre">wave</span></code> 和 <code class="docutils literal notranslate"><span class="pre">pyaudio</span></code> 庫的優勢，提供了便捷的介面和清晰的 API 文件，便於快速開發和應用音訊相關專案。</p>
+</section>
+</section>
+
+
+                </main></body></html>

@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/pin.html">https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/pin.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="gpio">
+<h1>GPIO 使用教程<a class="headerlink" href="#gpio" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>什麼是 GPIO？<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p><strong>GPIO（通用輸入輸出）引腳</strong>是微控制器最基礎的外設之一。它們可以被配置為：</p>
+<ul class="simple">
+<li><p><strong>輸入模式</strong>：用於讀取外部訊號（如按鍵）</p></li>
+<li><p><strong>輸出模式</strong>：用於控制外部裝置（如 LED）</p></li>
+<li><p><strong>帶上下拉電阻與驅動能力</strong>：適應不同電氣連線場景</p></li>
+</ul>
+</section>
+<section id="k230-gpio">
+<h2>K230 GPIO 特性概覽<a class="headerlink" href="#k230-gpio" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>特性</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>引腳數量</p></td>
+<td><p>共 64 個 GPIO 引腳</p></td>
+</tr>
+<tr class="row-odd"><td><p>模式支援</p></td>
+<td><p>輸入、輸出</p></td>
+</tr>
+<tr class="row-even"><td><p>驅動能力</p></td>
+<td><p>0～7 可調（數值越大，驅動能力越強）</p></td>
+</tr>
+<tr class="row-odd"><td><p>上下拉配置</p></td>
+<td><p>支援上拉（PULL_UP）、下拉（PULL_DOWN）、無上下拉（PULL_NONE）</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id2">
+<h2>應用示例：控制輸出引腳高低電平<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>本示例演示瞭如何將 Pin2 配置為輸出模式，並控制其輸出電平。</p>
+<section id="id3">
+<h3>示例程式碼<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">Pin</span>
+
+<span class="c1"># ========== 初始化 GPIO ==========</span>
+<span class="c1"># 将 Pin2 设置为输出，关闭上下拉，设置驱动能力为 7（最大）</span>
+<span class="n">pin</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_NONE</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+
+<span class="c1"># ========== 控制电平输出 ==========</span>
+<span class="c1"># 设置为高电平</span>
+<span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 设置为低电平</span>
+<span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id4">
+<h2>介面說明<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Pin(pin_num,</span> <span class="pre">mode,</span> <span class="pre">pull,</span> <span class="pre">drive)</span></code></p></td>
+<td><p>初始化 GPIO 引腳</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">pin.value(val)</span></code></p></td>
+<td><p>設定輸出電平（0 低，1 高），或獲取當前引腳電平狀態</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pin.init(...)</span></code></p></td>
+<td><p>重新初始化或修改引腳設定</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id5">
+<h2>引數說明<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>示例值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pin_num</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">2</span></code></p></td>
+<td><p>引腳編號（如 Pin2）</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mode</span></code></p></td>
+<td><p>列舉</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Pin.OUT</span></code></p></td>
+<td><p>模式：<code class="docutils literal notranslate"><span class="pre">Pin.IN</span></code>（輸入），<code class="docutils literal notranslate"><span class="pre">Pin.OUT</span></code>（輸出）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">pull</span></code></p></td>
+<td><p>列舉</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Pin.PULL_NONE</span></code></p></td>
+<td><p>上下拉配置：無上拉/下拉、上拉、下拉</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">drive</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0</span></code> ~ <code class="docutils literal notranslate"><span class="pre">7</span></code></p></td>
+<td><p>驅動能力等級，值越大，驅動能力越強</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id6">
+<h2>應用場景舉例<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>場景</p></th>
+<th class="head"><p>示例描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>控制 LED 燈</p></td>
+<td><p>GPIO 輸出高電平點亮 LED</p></td>
+</tr>
+<tr class="row-odd"><td><p>讀取按鈕狀態</p></td>
+<td><p>配置為輸入模式讀取按鍵訊號</p></td>
+</tr>
+<tr class="row-even"><td><p>控制繼電器或蜂鳴器</p></td>
+<td><p>透過 GPIO 輸出電平控制外設</p></td>
+</tr>
+<tr class="row-odd"><td><p>通用邏輯控制</p></td>
+<td><p>作為高低電平的邏輯輸出控制訊號</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id7">
+<h2>特別注意事項<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>GPIO 實際輸出電流能力受驅動等級、供電電壓和負載限制，應避免直接驅動大功率裝置。</p></li>
+<li><p>所有引腳在使用前都需透過 <strong>IOMUX/FPIOA 工具</strong>進行多功能複用配置，確保對應功能對映。</p></li>
+</ul>
+</section>
+<section id="id8">
+<h2>延伸閱讀<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>📘 <a class="reference internal" href="../../api/machine/k230_canmv_pin_api_manual.html"><span class="std std-doc">K230 Pin 模組 API 手冊</span></a></p></li>
+<li><p>📘 <a class="reference internal" href="../../api/machine/k230_canmv_fpioa_api_manual.html"><span class="std std-doc">K230 FPIOA 模組 API 手冊</span></a></p></li>
+<li><p>📥 <a class="reference external" href="https://kendryte-download.canaan-creative.com/developer/k230/HDK/K230%E7%A1%AC%E4%BB%B6%E6%96%87%E6%A1%A3/K230_PINOUT_V1.2_20240822.xlsx">K230 引腳功能對照表（Excel）</a></p></li>
+<li><p>🛠️ <a class="reference external" href="https://www.kendryte.com/zh/tools/dts_config_generation_tool">K230 IOMUX 配置工具</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </main></body></html>

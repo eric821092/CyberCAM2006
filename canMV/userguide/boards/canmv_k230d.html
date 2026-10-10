@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/userguide/boards/canmv_k230d.html">https://www.kendryte.com/k230_canmv/zh/main/userguide/boards/canmv_k230d.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="canmv-k230d-zero">
+<h1>CanMV-K230D-Zero 開發板<a class="headerlink" href="#canmv-k230d-zero" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>CanMV-K230D Zero 開發板由嘉楠科技和香蕉派開源社群聯合設計開發，旨在探索 RISC-V Vector 1.0 技術的前沿應用。該開發板整合了高效能的 K230D 晶片，採用雙核玄鐵 C908 RISC-V CPU，並配備嘉楠自主研發的第三代 KPU（神經網路處理單元）。板載 128MB LPDDR4 記憶體，可提供出色的本地推理運算能力。CanMV-K230D Zero 以其緊湊的設計和豐富的開發資源，廣泛適用於 DIY 專案、物聯網裝置和嵌入式系統開發，是學習程式設計、開發邊緣 AI 音影片產品和進行效能評估的理想選擇。</p>
+<p><img alt="开发板接口图" src="../../assets/a0d1a77002f8af3a.jpg"></p>
+</section>
+<section id="id2">
+<h2>技術規格<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>CPU</strong></p></td>
+<td><p>玄鐵 C908 雙核 RISC-V CPU <br> CPU1: 1.6GHz，支援 RVV1.0 <br> CPU2: 800MHz</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>KPU</strong></p></td>
+<td><p>第三代神經網路處理單元，支援 INT8/INT16 等多種資料型別 <br> 典型效能：ResNet50 &gt;= 85fps&#64;INT8, MobileNet_v2 &gt;= 670fps&#64;INT8, YOLOv5s &gt;= 38fps&#64;INT8</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>DPU</strong></p></td>
+<td><p>內建 3D 結構光深度引擎，最大支援 1920×1080 解析度</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>VPU</strong></p></td>
+<td><p>內建 H.264/H.265 硬體編解碼器</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>影象輸入</strong></p></td>
+<td><p>2 路 MIPI-CSI（2-lane 和 4-lane）</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>顯示輸出</strong></p></td>
+<td><p>MIPI DSI 介面，支援最高 1080P 解析度輸出</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>執行記憶體</strong></p></td>
+<td><p>128MB LPDDR4</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>儲存擴充套件</strong></p></td>
+<td><p>板載 TF 卡插槽，最大支援 1TB 擴充套件</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>USB</strong></p></td>
+<td><p>1 個 USB 2.0 介面，支援 OTG 功能</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>網路</strong></p></td>
+<td><p>內建 2.4GHz Wi-Fi 模組</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>音訊</strong></p></td>
+<td><p>支援外接音訊輸入輸出介面</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>GPIO 擴充套件</strong></p></td>
+<td><p>40 引腳 GPIO 擴充套件，支援 I2C、UART、I2S、SPI、PWM、ADC、JTAG 等介面</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>按鍵</strong></p></td>
+<td><p>功能按鍵 1 個，復位按鍵 1 個</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>電源</strong></p></td>
+<td><p>USB Type-C 介面，輸入電壓 5V，電流 2A</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>尺寸</strong></p></td>
+<td><p>長 65mm，寬 30mm，高 7mm</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id3">
+<h2>連線示意圖<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<p>使用 BPI-CanMV-K230D Zero 開發板時，需要同時連線兩根 USB 資料線，其中一根用於供電，另一根用於串列埠通訊。</p>
+<p><img alt="连接示意图" src="../../assets/442511d89d7ef87e.jpg"></p>
+</section>
+</section>
+
+
+                </main></body></html>

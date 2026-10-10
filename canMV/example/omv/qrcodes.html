@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/omv/qrcodes.html">https://www.kendryte.com/k230_canmv/zh/main/example/omv/qrcodes.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>識別二維碼例程講解<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>概述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>CanMV 支援 OpenMV 演算法，可以識別二維碼。相關介面為 <code class="docutils literal notranslate"><span class="pre">find_qrcodes</span></code>。</p>
+</section>
+<section id="id3">
+<h2>示例<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<p>本示例設定攝像頭輸出為 640x480 的灰度影象，並使用 <code class="docutils literal notranslate"><span class="pre">image.find_qrcodes</span></code> 來識別二維碼。</p>
+<div class="admonition tip">
+<p class="admonition-title">小技巧</p>
+<p>如果識別成功率低，可嘗試調整攝像頭的映象和翻轉設定。</p>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># QR 码示例</span>
+<span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">os</span>
+<span class="kn">import</span> <span class="nn">gc</span>
+<span class="kn">import</span> <span class="nn">sys</span>
+
+<span class="kn">from</span> <span class="nn">media.sensor</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.display</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">DETECT_WIDTH</span> <span class="o">=</span> <span class="mi">640</span>
+<span class="n">DETECT_HEIGHT</span> <span class="o">=</span> <span class="mi">480</span>
+
+<span class="n">sensor</span> <span class="o">=</span> <span class="kc">None</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="c1"># 使用默认配置构造 Sensor 对象</span>
+    <span class="n">sensor</span> <span class="o">=</span> <span class="n">Sensor</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">)</span>
+    <span class="c1"># 重置 sensor</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="c1"># 设置水平镜像</span>
+    <span class="c1"># sensor.set_hmirror(False)</span>
+    <span class="c1"># 设置垂直翻转</span>
+    <span class="c1"># sensor.set_vflip(False)</span>
+    <span class="c1"># 设置输出大小</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_framesize</span><span class="p">(</span><span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">)</span>
+    <span class="c1"># 设置输出格式</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_pixformat</span><span class="p">(</span><span class="n">Sensor</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">)</span>
+
+    <span class="c1"># 初始化显示，如果选择的屏幕无法点亮，请参考 API 文档中的 K230_CanMV_Display 模块 API 手册进行配置</span>
+    <span class="c1"># 使用 HDMI 输出，设置为 VGA</span>
+    <span class="c1"># Display.init(Display.LT9611, width=640, height=480, to_ide=True)</span>
+
+    <span class="c1"># 使用 HDMI 输出，设置为 1080P</span>
+    <span class="c1"># Display.init(Display.LT9611, width=1920, height=1080, to_ide=True)</span>
+
+    <span class="c1"># 使用 LCD 输出</span>
+    <span class="c1"># Display.init(Display.ST7701, to_ide=True)</span>
+
+    <span class="c1"># 使用 IDE 输出</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="n">DETECT_WIDTH</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">DETECT_HEIGHT</span><span class="p">,</span> <span class="n">fps</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+
+    <span class="c1"># 初始化媒体管理器</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+    <span class="c1"># 启动 sensor</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+    <span class="n">fps</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">fps</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+
+        <span class="c1"># 检查是否应该退出</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+
+        <span class="k">for</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">img</span><span class="o">.</span><span class="n">find_qrcodes</span><span class="p">():</span>
+            <span class="n">rect</span> <span class="o">=</span> <span class="n">code</span><span class="o">.</span><span class="n">rect</span><span class="p">()</span>
+            <span class="n">img</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">([</span><span class="n">v</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">rect</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+            <span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="n">rect</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">rect</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">32</span><span class="p">,</span> <span class="n">code</span><span class="o">.</span><span class="n">payload</span><span class="p">())</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">code</span><span class="p">)</span>
+
+        <span class="c1"># 将结果绘制到屏幕上</span>
+        <span class="n">Display</span><span class="o">.</span><span class="n">show_image</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+        <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+
+        <span class="c1"># print(fps.fps())</span>
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;user stop&quot;</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception &#39;</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&#39;&quot;</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="c1"># 停止 sensor</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sensor</span><span class="p">,</span> <span class="n">Sensor</span><span class="p">):</span>
+        <span class="n">sensor</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="c1"># 取消初始化显示</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE_SLEEP</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+
+    <span class="c1"># 释放媒体缓冲区</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>具體介面定義請參考 <a class="reference internal" href="../../api/openmv/image.html#2281-find_qrcodes"><span class="std std-ref">find_qrcodes</span></a>。</p>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>

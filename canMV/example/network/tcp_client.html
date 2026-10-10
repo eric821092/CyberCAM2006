@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/tcp_client.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/tcp_client.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="tcp-client">
+<h1>TCP Client 例程講解<a class="headerlink" href="#tcp-client" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>例程位置<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/tcp_client.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/tcp_client.py</span></code></p></li>
+</ul>
+<p>該例程把開發板作為 TCP 客戶端，連線電腦上的 TCP 服務，並連續傳送 10 條測試
+訊息。</p>
+</section>
+<section id="id2">
+<h2>執行前準備<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>先在電腦上啟動 TCP 除錯工具並監聽一個埠。然後修改指令碼中的兩類配置：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">NETWORK_TYPE</span> <span class="o">=</span> <span class="s2">&quot;wifi_sta&quot;</span>
+<span class="n">WLAN_DEVICE</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span>
+<span class="n">WIFI_SSID</span> <span class="o">=</span> <span class="s2">&quot;TEST&quot;</span>
+<span class="n">WIFI_PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;12345678&quot;</span>
+<span class="n">NETWORK_TIMEOUT</span> <span class="o">=</span> <span class="mi">20</span>
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ai</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;192.168.1.110&quot;</span><span class="p">,</span> <span class="mi">8080</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>把 <code class="docutils literal notranslate"><span class="pre">192.168.1.110</span></code> 改為電腦的 IP，把 <code class="docutils literal notranslate"><span class="pre">8080</span></code> 改為除錯工具監聽的 TCP 埠。電腦與
+開發板必須網路互通，電腦防火牆也必須允許該埠入站。</p>
+</section>
+<section id="id3">
+<h2>程式碼流程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>連線網路<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">netif</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span>
+    <span class="n">NETWORK_TYPE</span><span class="p">,</span>
+    <span class="n">ssid</span><span class="o">=</span><span class="n">WIFI_SSID</span><span class="p">,</span>
+    <span class="n">password</span><span class="o">=</span><span class="n">WIFI_PASSWORD</span><span class="p">,</span>
+    <span class="n">wlan_device</span><span class="o">=</span><span class="n">WLAN_DEVICE</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="n">NETWORK_TIMEOUT</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>公共網路庫負責選擇網絡卡、等待 IP 和設定預設上行，應用無需寫死 netdev 名稱。</p>
+</section>
+<section id="tcp-socket">
+<h3>建立 TCP Socket 並解析地址<a class="headerlink" href="#tcp-socket" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_STREAM</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+<span class="n">addr</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;192.168.1.110&quot;</span><span class="p">,</span> <span class="mi">8080</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">AF_INET</span></code> 選擇 IPv4，<code class="docutils literal notranslate"><span class="pre">SOCK_STREAM</span></code> 選擇有連線、可靠且有序的 TCP 位元組流。
+<code class="docutils literal notranslate"><span class="pre">getaddrinfo()</span></code> 同時適用於 IPv4 字串和域名。</p>
+</section>
+<section id="id5">
+<h3>連線服務端<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>TCP 必須完成連線後才能傳送資料。連線被拒絕通常表示目標地址可達，但對應埠沒有
+服務監聽；連線超時通常與地址、路由或防火牆有關。</p>
+</section>
+<section id="id6">
+<h3>連續傳送訊息<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+    <span class="n">message</span> <span class="o">=</span> <span class="s2">&quot;K230 tcp client send test </span><span class="si">{0}</span><span class="s2"> </span><span class="se">\r\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">message</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>例程每隔 <code class="docutils literal notranslate"><span class="pre">0.2</span></code> 秒傳送一條帶序號的訊息。TCP 是位元組流，不保留單次 <code class="docutils literal notranslate"><span class="pre">write()</span></code> 的
+訊息邊界；示例用 <code class="docutils literal notranslate"><span class="pre">\r\n</span></code> 方便接收端按行顯示或拆分資料。</p>
+</section>
+<section id="id7">
+<h3>關閉連線<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<p>傳送完成後指令碼等待 1 秒，再呼叫 <code class="docutils literal notranslate"><span class="pre">s.close()</span></code> 釋放連線並列印 <code class="docutils literal notranslate"><span class="pre">end</span></code>。</p>
+</section>
+</section>
+<section id="id8">
+<h2>執行與驗證<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>先啟動電腦端 TCP 服務並確認監聽地址和埠。</p></li>
+<li><p>在 CanMV IDE 中執行開發板韌體路徑下的指令碼。</p></li>
+<li><p>電腦端應收到序號 <code class="docutils literal notranslate"><span class="pre">0</span></code> 到 <code class="docutils literal notranslate"><span class="pre">9</span></code> 的 10 條訊息。</p></li>
+<li><p>若電腦有多塊網絡卡，目標 IP 應選擇與開發板互通的那一個，而不是迴環地址。</p></li>
+</ol>
+</section>
+</section>
+
+
+                </main></body></html>

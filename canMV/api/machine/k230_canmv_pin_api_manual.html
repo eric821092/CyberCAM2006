@@ -1,0 +1,224 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_pin_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_pin_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="pin-api">
+<h1><code class="docutils literal notranslate"><span class="pre">Pin</span></code> 模組 API 手冊<a class="headerlink" href="#pin-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>K230 晶片內部包含 64 個 GPIO（通用輸入輸出）引腳，每個引腳均可配置為輸入或輸出模式，並支援上下拉電阻配置和驅動能力設定。這些引腳能夠靈活用於各種數字輸入輸出場景。</p>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">Pin</span></code> 類位於 <code class="docutils literal notranslate"><span class="pre">machine</span></code> 模組中，用於控制 K230 晶片的 GPIO 引腳。</p>
+<p><strong>示例</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">Pin</span>
+
+<span class="c1"># 将引脚 2 配置为输出模式，无上下拉，驱动能力为 7</span>
+<span class="n">pin</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_NONE</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+
+<span class="c1"># 设置引脚 2 输出高电平</span>
+<span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 设置引脚 2 输出低电平</span>
+<span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="id2">
+<h3>建構函式<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pin</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">mode</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_NONE</span><span class="p">,</span> <span class="n">value</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">7</span><span class="p">,</span> <span class="n">alt</span> <span class="o">=</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">index</span></code>: 引腳編號，範圍為 [0, 63]。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code>: 引腳的模式，支援輸入模式或輸出模式。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pull</span></code>: 上下拉配置（可選），預設為 <code class="docutils literal notranslate"><span class="pre">Pin.PULL_NONE</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drive</span></code>: 驅動能力配置（可選），預設值為 7。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code>: 設定引腳預設輸出值</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alt</span></code>: 目前未使用</p></li>
+</ul>
+</section>
+<section id="init">
+<h3><code class="docutils literal notranslate"><span class="pre">init</span></code> 方法<a class="headerlink" href="#init" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">mode</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_NONE</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>用於初始化引腳的模式、上下拉配置及驅動能力。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code>: 引腳的模式（輸入或輸出）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pull</span></code>: 上下拉配置（可選），預設值為 <code class="docutils literal notranslate"><span class="pre">Pin.PULL_NONE</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">drive</span></code>: 驅動能力（可選），預設值為 7。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="value">
+<h3><code class="docutils literal notranslate"><span class="pre">value</span></code> 方法<a class="headerlink" href="#value" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">value</span><span class="p">([</span><span class="n">value</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>獲取引腳的輸入電平值或設定引腳的輸出電平。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">value</span></code>: 輸出值（可選），如果傳遞該引數則設定引腳輸出為指定值。如果不傳參則返回引腳的當前輸入電平值。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回空或當前引腳的輸入電平值。</p>
+</section>
+<section id="mode">
+<h3><code class="docutils literal notranslate"><span class="pre">mode</span></code> 方法<a class="headerlink" href="#mode" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">mode</span><span class="p">([</span><span class="n">mode</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>獲取或設定引腳的模式。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">mode</span></code>: 引腳模式（輸入或輸出），如果不傳參則返回當前引腳的模式。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回空或當前引腳模式。</p>
+</section>
+<section id="pull">
+<h3><code class="docutils literal notranslate"><span class="pre">pull</span></code> 方法<a class="headerlink" href="#pull" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">pull</span><span class="p">([</span><span class="n">pull</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>獲取或設定引腳的上下拉配置。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">pull</span></code>: 上下拉配置（可選），如果不傳參則返回當前上下拉配置。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回空或當前引腳的上下拉配置。</p>
+</section>
+<section id="drive">
+<h3><code class="docutils literal notranslate"><span class="pre">drive</span></code> 方法<a class="headerlink" href="#drive" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">drive</span><span class="p">([</span><span class="n">drive</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>獲取或設定引腳的驅動能力。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">drive</span></code>: 驅動能力（可選），如果不傳參則返回當前驅動能力。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回空或當前引腳的驅動能力。</p>
+</section>
+<section id="on">
+<h3><code class="docutils literal notranslate"><span class="pre">on</span></code> 方法<a class="headerlink" href="#on" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">on</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>將引腳輸出設定為高電平。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="off">
+<h3><code class="docutils literal notranslate"><span class="pre">off</span></code> 方法<a class="headerlink" href="#off" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">off</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>將引腳輸出設定為低電平。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="high">
+<h3><code class="docutils literal notranslate"><span class="pre">high</span></code> 方法<a class="headerlink" href="#high" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">high</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>將引腳輸出設定為高電平。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="low">
+<h3><code class="docutils literal notranslate"><span class="pre">low</span></code> 方法<a class="headerlink" href="#low" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">low</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>將引腳輸出設定為低電平。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="irq">
+<h3><code class="docutils literal notranslate"><span class="pre">irq</span></code> 方法<a class="headerlink" href="#irq" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Pin</span><span class="o">.</span><span class="n">irq</span><span class="p">(</span><span class="n">handler</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">trigger</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">IRQ_FALLING</span> <span class="o">|</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IRQ_RISING</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">priority</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">wake</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">hard</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">debounce</span> <span class="o">=</span> <span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>使能 IO 中斷功能</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">handler</span></code>: 回撥函式，必須設定</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">trigger</span></code>: 觸發模式</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">priority</span></code>: 不支援</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wake</span></code>: 不支援</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">hard</span></code>: 不支援</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">debounce</span></code>: 高電平和低電平觸發時，最小觸發間隔，單位為 <code class="docutils literal notranslate"><span class="pre">ms</span></code>，最小值為 <code class="docutils literal notranslate"><span class="pre">5</span></code></p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>mq_irq 物件</p>
+</section>
+</section>
+<section id="id3">
+<h2>常量定義<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>模式<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p>Pin.IN: 輸入模式</p></li>
+<li><p>Pin.OUT: 輸出模式</p></li>
+</ul>
+</section>
+<section id="id5">
+<h3>上下拉模式<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p>PULL_NONE: 關掉上下拉</p></li>
+<li><p>PULL_UP: 使能上拉</p></li>
+<li><p>PULL_DOWN: 使能下拉</p></li>
+</ul>
+</section>
+<section id="id6">
+<h3>中斷觸發模式<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p>IRQ_FALLING: 下降沿觸發</p></li>
+<li><p>IRQ_RISING: 上升沿觸發</p></li>
+<li><p>IRQ_LOW_LEVEL: 低電平觸發</p></li>
+<li><p>IRQ_HIGH_LEVEL: 高電平觸發</p></li>
+<li><p>IRQ_BOTH: 邊沿觸發</p></li>
+</ul>
+</section>
+<section id="id7">
+<h3>驅動能力<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<p>具體配置對應的電流輸出能力參見<a class="reference internal" href="k230_canmv_fpioa_api_manual.html#io-configuration"><span class="std std-ref">fpioa</span></a></p>
+<ul class="simple">
+<li><p>DRIVE_0</p></li>
+<li><p>DRIVE_1</p></li>
+<li><p>DRIVE_2</p></li>
+<li><p>DRIVE_3</p></li>
+<li><p>DRIVE_4</p></li>
+<li><p>DRIVE_5</p></li>
+<li><p>DRIVE_6</p></li>
+<li><p>DRIVE_7</p></li>
+<li><p>DRIVE_8</p></li>
+<li><p>DRIVE_9</p></li>
+<li><p>DRIVE_10</p></li>
+<li><p>DRIVE_11</p></li>
+<li><p>DRIVE_12</p></li>
+<li><p>DRIVE_13</p></li>
+<li><p>DRIVE_14</p></li>
+<li><p>DRIVE_15</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

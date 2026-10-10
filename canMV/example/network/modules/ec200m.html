@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/modules/ec200m.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/modules/ec200m.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="ec200m-cn">
+<h1>EC200M-CN模組使用<a class="headerlink" href="#ec200m-cn" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>編譯<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<section id="id2">
+<h3>選擇合適的單板<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>k230_canmv_01studio_defconfig
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h3>將所需配置開啟<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>make<span class="w"> </span>rtsmart-menuconfig<span class="w">                                         </span><span class="c1">#执行该命令后，将下述的配置打开</span>
+</pre></div>
+</div>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>Symbol:<span class="w"> </span>CHERRY_USB_HOST_ENABLE_CLASS_CDC_ECM<span class="w"> </span><span class="o">[=</span>n<span class="o">]</span>
+Type<span class="w">  </span>:<span class="w"> </span>boolean
+Prompt:<span class="w"> </span>Enable<span class="w"> </span>cdc<span class="w"> </span>ECM
+<span class="w">   </span>Location:
+<span class="w">     </span>-&gt;<span class="w"> </span>Components<span class="w"> </span>Configuration
+<span class="w">       </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>CherryUSB<span class="w"> </span><span class="o">(</span>ENABLE_CHERRY_USB<span class="w"> </span><span class="o">[=</span>y<span class="o">])</span>
+<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="o">)</span><span class="w">     </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>CherryUSB<span class="w"> </span>Host<span class="w"> </span><span class="o">(</span>ENABLE_CHERRY_USB_HOST<span class="w"> </span><span class="o">[=</span>y<span class="o">])</span>
+<span class="w">   </span>Defined<span class="w"> </span>at<span class="w"> </span>components/Kconfig:109
+<span class="w">   </span>Depends<span class="w"> </span>on:<span class="w"> </span>ENABLE_CHERRY_USB<span class="w"> </span><span class="o">[=</span>y<span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ENABLE_CHERRY_USB_HOST<span class="w"> </span><span class="o">[=</span>y<span class="o">]</span>
+</pre></div>
+</div>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span><span class="w"> </span>Symbol:<span class="w"> </span>CHERRY_USB_HOST_ENABLE_CLASS_SERIAL<span class="w"> </span><span class="o">[=</span>n<span class="o">]</span>
+<span class="w"> </span>Type<span class="w">  </span>:<span class="w"> </span>boolean
+<span class="w"> </span>Prompt:<span class="w"> </span>Enable<span class="w"> </span>SERIAL
+<span class="w">   </span>Location:
+<span class="w">     </span>-&gt;<span class="w"> </span>Components<span class="w"> </span>Configuration
+<span class="w">       </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>CherryUSB<span class="w"> </span><span class="o">(</span>ENABLE_CHERRY_USB<span class="w"> </span><span class="o">[=</span>y<span class="o">])</span>
+<span class="w"> </span><span class="o">(</span><span class="m">1</span><span class="o">)</span><span class="w">     </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>CherryUSB<span class="w"> </span>Host<span class="w"> </span><span class="o">(</span>ENABLE_CHERRY_USB_HOST<span class="w"> </span><span class="o">[=</span>y<span class="o">])</span>
+<span class="w">   </span>Defined<span class="w"> </span>at<span class="w"> </span>components/Kconfig:93
+<span class="w">   </span>Depends<span class="w"> </span>on:<span class="w"> </span>ENABLE_CHERRY_USB<span class="w"> </span><span class="o">[=</span>y<span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ENABLE_CHERRY_USB_HOST<span class="w"> </span><span class="o">[=</span>y<span class="o">]</span>
+
+<span class="w"> </span>Symbol:<span class="w"> </span>CHERRY_USB_HOST_ENABLE_CLASS_SERIAL_EC200M<span class="w"> </span><span class="o">[=</span>n<span class="o">]</span>
+<span class="w"> </span>Type<span class="w">  </span>:<span class="w"> </span>boolean
+<span class="w"> </span>Prompt:<span class="w"> </span>Enable<span class="w"> </span>serial<span class="w"> </span>EC200M
+<span class="w">   </span>Location:
+<span class="w">     </span>-&gt;<span class="w"> </span>Components<span class="w"> </span>Configuration
+<span class="w">       </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>CherryUSB<span class="w"> </span><span class="o">(</span>ENABLE_CHERRY_USB<span class="w"> </span><span class="o">[=</span>y<span class="o">])</span>
+<span class="w">         </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>CherryUSB<span class="w"> </span>Host<span class="w"> </span><span class="o">(</span>ENABLE_CHERRY_USB_HOST<span class="w"> </span><span class="o">[=</span>y<span class="o">])</span>
+<span class="w"> </span><span class="o">(</span><span class="m">2</span><span class="o">)</span><span class="w">       </span>-&gt;<span class="w"> </span>Enable<span class="w"> </span>SERIAL<span class="w"> </span><span class="o">(</span>CHERRY_USB_HOST_ENABLE_CLASS_SERIAL<span class="w"> </span><span class="o">[=</span>n<span class="o">])</span>
+<span class="w">   </span>Defined<span class="w"> </span>at<span class="w"> </span>components/Kconfig:99
+<span class="w">   </span>Depends<span class="w"> </span>on:<span class="w"> </span>ENABLE_CHERRY_USB<span class="w"> </span><span class="o">[=</span>y<span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ENABLE_CHERRY_USB_HOST<span class="w"> </span><span class="o">[=</span>y<span class="o">]</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>CHERRY_USB_HOST_ENABLE_CLASS_SERIAL<span class="w"> </span><span class="o">[=</span>n<span class="o">]</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>編譯程式碼後下載韌體至單板<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>make
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id5">
+<h2>EC200M-CN使用流程<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<section id="id6">
+<h3>準備EC200M-CN模組<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<section id="id7">
+<h4>給模組安裝好天線<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h4>
+<p><img alt="Enable DSI Debuger" src="../../../assets/06bd24704ae5b930.jpg"></p>
+</section>
+<section id="sim">
+<h4>將sim卡插入模組<a class="headerlink" href="#sim" title="此标题的永久链接">#</a></h4>
+<p><img alt="Enable DSI Debuger" src="../../../assets/a7e96e6a5ac832d7.jpg"></p>
+</section>
+</section>
+<section id="usb">
+<h3>將模組插入USB口<a class="headerlink" href="#usb" title="此标题的永久链接">#</a></h3>
+</section>
+<section id="id8">
+<h3>撥號上網<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>msh<span class="w"> </span>/&gt;rd<span class="w"> </span>/dev/ttyUSB1<span class="w">                                       </span><span class="c1">#会开启一条读线程，读取AT指令返回的结果，默认读满150字节就自动退出</span>
+RDY
+
+
++CFUN:<span class="w"> </span><span class="m">1</span>
+
++CPIN:<span class="w"> </span>READY
+
+
++QUSIM:<span class="w"> </span><span class="m">1</span>
+
++QIND:<span class="w"> </span>SMS<span class="w"> </span>DONE
+
++QIND:<span class="w"> </span>PB<span class="w"> </span>DONE
+
+msh<span class="w"> </span>/&gt;wr<span class="w"> </span>/dev/ttyUSB1<span class="w"> </span>AT+qnetdevctl<span class="o">=</span><span class="m">1</span>,1,1<span class="w">                   </span><span class="c1">#下发拨号AT指令</span>
+msh<span class="w"> </span>/&gt;AT+qnetdevctl<span class="o">=</span><span class="m">1</span>,1,1
+
+OK
+
+
++QNETDEVSTATUS:<span class="w"> </span><span class="m">1</span>
+
+
+msh<span class="w"> </span>/&gt;ping<span class="w"> </span>qq.com<span class="w">                                           </span><span class="c1">#可ping通qq.com或者www.baidu.com</span>
+<span class="m">60</span><span class="w"> </span>bytes<span class="w"> </span>from<span class="w"> </span><span class="m">112</span>.60.14.252<span class="w"> </span><span class="nv">icmp_seq</span><span class="o">=</span><span class="m">0</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span><span class="m">52</span><span class="w"> </span><span class="nv">time</span><span class="o">=</span><span class="m">77</span><span class="w"> </span>ms
+<span class="m">60</span><span class="w"> </span>bytes<span class="w"> </span>from<span class="w"> </span><span class="m">112</span>.60.14.252<span class="w"> </span><span class="nv">icmp_seq</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span><span class="m">52</span><span class="w"> </span><span class="nv">time</span><span class="o">=</span><span class="m">45</span><span class="w"> </span>ms
+<span class="m">60</span><span class="w"> </span>bytes<span class="w"> </span>from<span class="w"> </span><span class="m">112</span>.60.14.252<span class="w"> </span><span class="nv">icmp_seq</span><span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span><span class="m">52</span><span class="w"> </span><span class="nv">time</span><span class="o">=</span><span class="m">42</span><span class="w"> </span>ms
+<span class="m">60</span><span class="w"> </span>bytes<span class="w"> </span>from<span class="w"> </span><span class="m">112</span>.60.14.252<span class="w"> </span><span class="nv">icmp_seq</span><span class="o">=</span><span class="m">3</span><span class="w"> </span><span class="nv">ttl</span><span class="o">=</span><span class="m">52</span><span class="w"> </span><span class="nv">time</span><span class="o">=</span><span class="m">41</span><span class="w"> </span>ms
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id9">
+<h2>EC200M-CN除錯<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h2>
+<section id="id10">
+<h3>讀寫命令<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h3>
+<p>EC200M-CN模組列舉之後，有三個ttyUSB介面，分別為 /dev/ttyUSB0，/dev/ttyUSB1，/dev/ttyUSB2，我們下發AT指令是透過/dev/ttyUSB1</p>
+<p>wr /dev/ttyUSB1 [data] 這個命令就是用來下發AT指令，會直接開啟裝置，下發命令，然後關閉裝置</p>
+<p>rd /dev/ttyUSB1 這個命令會起一條讀取執行緒阻塞讀取AT指令的返回結果，預設它讀取完150個位元組後就自動退出了，可以透過 list_thread命令檢視該執行緒是否還在，如果已經退出，可以重新啟動。</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>msh<span class="w"> </span>/&gt;list_thread
+thread<span class="w">               </span>pri<span class="w">  </span>status<span class="w">      </span>sp<span class="w">     </span>stack<span class="w"> </span>size<span class="w"> </span>max<span class="w"> </span>used<span class="w"> </span>left<span class="w"> </span>tick<span class="w">  </span>error
+--------------------<span class="w"> </span>---<span class="w">  </span>-------<span class="w"> </span>----------<span class="w"> </span>----------<span class="w">  </span>------<span class="w">  </span>----------<span class="w"> </span>---
+rd<span class="w">                    </span><span class="m">15</span><span class="w">  </span><span class="nb">suspend</span><span class="w"> </span>0x00000648<span class="w"> </span>0x00000800<span class="w">    </span><span class="m">78</span>%<span class="w">   </span>0x0000000a<span class="w"> </span>OK
+</pre></div>
+</div>
+</section>
+<section id="ifconfig">
+<h3>ifconfig命令<a class="headerlink" href="#ifconfig" title="此标题的永久链接">#</a></h3>
+<p>插入模組之後，我們可以透過ifconfig來檢視當前網絡卡是不是已經有節點出現了</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>msh<span class="w"> </span>/&gt;ifconfig
+network<span class="w"> </span>interface<span class="w"> </span>device:<span class="w"> </span>eth0<span class="w"> </span><span class="o">(</span>Default<span class="o">)</span>
+MTU:<span class="w"> </span><span class="m">1500</span>
+MAC:<span class="w"> </span>ae<span class="w"> </span>0c<span class="w"> </span><span class="m">29</span><span class="w"> </span>a3<span class="w"> </span>9b<span class="w"> </span>6d
+FLAGS:<span class="w"> </span>UP<span class="w"> </span>LINK_UP<span class="w"> </span>INTERNET_DOWN<span class="w"> </span>DHCP_ENABLE<span class="w"> </span>ETHARP<span class="w"> </span>BROADCAST<span class="w"> </span>IGMP
+ip<span class="w"> </span>address:<span class="w"> </span><span class="m">192</span>.168.43.100
+gw<span class="w"> </span>address:<span class="w"> </span><span class="m">192</span>.168.43.1
+net<span class="w"> </span>mask<span class="w">  </span>:<span class="w"> </span><span class="m">255</span>.255.255.0
+dns<span class="w"> </span>server<span class="w"> </span><span class="c1">#0: 192.168.43.1</span>
+dns<span class="w"> </span>server<span class="w"> </span><span class="c1">#1: 0.0.0.0</span>
+</pre></div>
+</div>
+</section>
+<section id="at">
+<h3>AT指令<a class="headerlink" href="#at" title="此标题的永久链接">#</a></h3>
+<section id="id11">
+<h4>查詢網絡卡模式<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h4>
+<p>EC200M-CN硬體模組支援兩種網絡卡模式，分別是ECM和RNDIS，預設是ECM模式，固而我們不需要修改，查詢是否正確即可</p>
+<p>返回”usbnet”,1表示當前在ECM網絡卡模式，返回”usbnet”,3表示當前在RNDIS網絡卡模式</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>msh<span class="w"> </span>/&gt;wr<span class="w"> </span>/dev/ttyUSB1<span class="w"> </span>AT+QCFG<span class="o">=</span><span class="s2">&quot;usbnet&quot;</span>
+msh<span class="w"> </span>/&gt;AT+QCFG<span class="o">=</span><span class="s2">&quot;usbnet&quot;</span>
++QCFG:<span class="w"> </span><span class="s2">&quot;usbnet&quot;</span>,1
+
+OK
+</pre></div>
+</div>
+</section>
+<section id="id12">
+<h4>設定網絡卡模式<a class="headerlink" href="#id12" title="此标题的永久链接">#</a></h4>
+<p>因為我們使用ECM網絡卡模式，預設不需要修改，但如果該模組被其他使用者修改過，我們可以修改回ECM模式，但修改之後需要重啟模組</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>msh<span class="w"> </span>/&gt;wr<span class="w"> </span>/dev/ttyUSB1<span class="w"> </span>AT+QCFG<span class="o">=</span><span class="s2">&quot;usbnet&quot;</span>,1<span class="w">                    </span><span class="c1">#设置为ECM网卡模式</span>
+msh<span class="w"> </span>/&gt;AT+QCFG<span class="o">=</span><span class="s2">&quot;usbnet&quot;</span>,1
+OK
+
+
+msh<span class="w"> </span>/&gt;wr<span class="w"> </span>/dev/ttyUSB1<span class="w"> </span>AT+CFUN<span class="o">=</span><span class="m">1</span>,1<span class="w">                           </span><span class="c1">#下发指令重启该模块,也可以直接给板子上下电</span>
+msh<span class="w"> </span>/&gt;AT+CFUN<span class="o">=</span><span class="m">1</span>,1
+
+OK
+</pre></div>
+</div>
+</section>
+<section id="id13">
+<h4>查詢SIM卡狀態<a class="headerlink" href="#id13" title="此标题的永久链接">#</a></h4>
+<p>將插入SIM卡的模組連線到系統之後，我們可以透過以下指令來檢視SIM卡狀態，如果狀態不對的話，嘗試拔插SIM卡或者換一個SIM卡</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>msh<span class="w"> </span>/&gt;wr<span class="w"> </span>/dev/ttyUSB1<span class="w"> </span>AT+CPIN?
+msh<span class="w"> </span>/&gt;AT+CPIN?
++CPIN:<span class="w"> </span>READY
+
+OK
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

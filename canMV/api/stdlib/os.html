@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/os.html">https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/os.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="uos">
+<h1><code class="docutils literal notranslate"><span class="pre">uos</span></code> – 基本作業系統服務<a class="headerlink" href="#uos" title="此标题的永久链接">#</a></h1>
+<p>該模組提供了部分 CPython 作業系統模組的功能子集。有關詳細資訊，請參閱原始 CPython 文件：<a class="reference external" href="https://docs.python.org/3.5/library/os.html#module-os">os</a>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">uos</span></code> 模組包含用於檔案系統的訪問與掛載、終端重定向與複製，以及諸如 <code class="docutils literal notranslate"><span class="pre">uname</span></code> 和 <code class="docutils literal notranslate"><span class="pre">urandom</span></code> 等系統資訊和隨機數生成函式。</p>
+<section id="id1">
+<h2>函式<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<section id="id2">
+<h3>基礎功能<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<section id="uname">
+<h4><code class="docutils literal notranslate"><span class="pre">uname</span></code><a class="headerlink" href="#uname" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">uname</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回一個包含有關底層機器及其作業系統資訊的元組。該元組包含以下五個欄位，每個欄位均為字串：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sysname</span></code>  – 底層作業系統名稱。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nodename</span></code>  – 節點名稱（可能與 <code class="docutils literal notranslate"><span class="pre">sysname</span></code> 相同）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">release</span></code>  – 作業系統的版本號。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">version</span></code>  – MicroPython 版本及構建日期。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">machine</span></code>  – 硬體識別符號（如主機板型號、CPU 型別等）。</p></li>
+</ul>
+</section>
+<section id="urandom">
+<h4><code class="docutils literal notranslate"><span class="pre">urandom</span></code><a class="headerlink" href="#urandom" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">urandom</span><span class="p">(</span><span class="n">n</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>生成並返回包含 <code class="docutils literal notranslate"><span class="pre">n</span></code> 個隨機位元組的位元組物件。隨機位元組儘可能由硬體隨機數生成器提供。</p>
+</section>
+<section id="cpu-usage">
+<h4><code class="docutils literal notranslate"><span class="pre">cpu_usage</span></code><a class="headerlink" href="#cpu-usage" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">cpu_usage</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回當前系統 CPU 的使用率，範圍為 <code class="docutils literal notranslate"><span class="pre">0</span></code> 到 <code class="docutils literal notranslate"><span class="pre">100</span></code>。</p>
+</section>
+</section>
+<section id="id3">
+<h3>檔案系統操作<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<section id="chdir">
+<h4><code class="docutils literal notranslate"><span class="pre">chdir</span></code><a class="headerlink" href="#chdir" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>更改當前工作目錄。</p>
+</section>
+<section id="getcwd">
+<h4><code class="docutils literal notranslate"><span class="pre">getcwd</span></code><a class="headerlink" href="#getcwd" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">getcwd</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>獲取當前工作目錄的路徑。</p>
+</section>
+<section id="ilistdir">
+<h4><code class="docutils literal notranslate"><span class="pre">ilistdir</span></code><a class="headerlink" href="#ilistdir" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">ilistdir</span><span class="p">([</span><span class="nb">dir</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>返回指定目錄（或當前目錄）的條目資訊。該函式生成一個元組迭代器，其中每個元組的形式為 <code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">type,</span> <span class="pre">inode</span> <span class="pre">[,</span> <span class="pre">size])</span></code>。</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">name</span></code>：條目名稱，字串型別。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code>：條目型別，目錄為 <code class="docutils literal notranslate"><span class="pre">0x4000</span></code>，普通檔案為 <code class="docutils literal notranslate"><span class="pre">0x8000</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">inode</span></code>：檔案系統的 inode 值，對於不支援 inode 的檔案系統則為 <code class="docutils literal notranslate"><span class="pre">0</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>（可選）：檔案大小，若無法獲取則為 <code class="docutils literal notranslate"><span class="pre">-1</span></code>。</p></li>
+</ul>
+</section>
+<section id="listdir">
+<h4><code class="docutils literal notranslate"><span class="pre">listdir</span></code><a class="headerlink" href="#listdir" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">listdir</span><span class="p">([</span><span class="nb">dir</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>列出指定目錄中的所有條目。如果未指定目錄，則列出當前目錄。</p>
+</section>
+<section id="mkdir">
+<h4><code class="docutils literal notranslate"><span class="pre">mkdir</span></code><a class="headerlink" href="#mkdir" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>在指定路徑建立一個新目錄。</p>
+</section>
+<section id="mkfs">
+<h4><code class="docutils literal notranslate"><span class="pre">mkfs</span></code><a class="headerlink" href="#mkfs" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">mkfs</span><span class="p">(</span><span class="n">mount_path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>格式化指定掛載點的檔案系統。當前僅支援已經掛載的 <code class="docutils literal notranslate"><span class="pre">/data</span></code>。</p>
+<p>該操作會刪除檔案系統中的所有目錄和檔案。格式化前請關閉 <code class="docutils literal notranslate"><span class="pre">/data</span></code> 上開啟的檔案；格式化完成後建議重啟裝置。該操作只重建檔案系統後設資料，不保證覆蓋分割槽中的全部資料，不能用於安全擦除。</p>
+<p>成功時返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。如果掛載點未掛載、引數不是 <code class="docutils literal notranslate"><span class="pre">/data</span></code> 或底層格式化失敗，函式會丟擲 <code class="docutils literal notranslate"><span class="pre">OSError</span></code>（例如 <code class="docutils literal notranslate"><span class="pre">EIO</span></code>）。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">try</span><span class="p">:</span>
+    <span class="n">uos</span><span class="o">.</span><span class="n">mkfs</span><span class="p">(</span><span class="s2">&quot;/data&quot;</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;格式化失败:&quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="remove">
+<h4><code class="docutils literal notranslate"><span class="pre">remove</span></code><a class="headerlink" href="#remove" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">remove</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>刪除指定路徑的檔案。</p>
+</section>
+<section id="rmdir">
+<h4><code class="docutils literal notranslate"><span class="pre">rmdir</span></code><a class="headerlink" href="#rmdir" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">rmdir</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>刪除指定路徑的目錄。</p>
+</section>
+<section id="rename">
+<h4><code class="docutils literal notranslate"><span class="pre">rename</span></code><a class="headerlink" href="#rename" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="n">old_path</span><span class="p">,</span> <span class="n">new_path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>重新命名指定路徑的檔案或目錄。</p>
+</section>
+<section id="stat">
+<h4><code class="docutils literal notranslate"><span class="pre">stat</span></code><a class="headerlink" href="#stat" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">stat</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>返回指定路徑的檔案或目錄的狀態資訊。</p>
+</section>
+<section id="statvfs">
+<h4><code class="docutils literal notranslate"><span class="pre">statvfs</span></code><a class="headerlink" href="#statvfs" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">statvfs</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>獲取指定路徑檔案系統的狀態，返回一個元組，包含以下欄位：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">f_bsize</span></code> – 檔案系統塊大小。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_frsize</span></code> – 片段大小。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_blocks</span></code> – 檔案系統總大小，以 <code class="docutils literal notranslate"><span class="pre">f_frsize</span></code> 為單位。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_bfree</span></code> – 空閒塊數。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_bavail</span></code> – 非特權使用者可用的空閒塊數。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_files</span></code> – inode 總數。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_ffree</span></code> – 可用 inode 數量。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_favail</span></code> – 非特權使用者可用的 inode 數量。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_flag</span></code> – 掛載標誌。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">f_namemax</span></code> – 最大檔名長度。</p></li>
+</ul>
+<blockquote>
+<div><p>目前僅 <code class="docutils literal notranslate"><span class="pre">f_bsize</span></code>， <code class="docutils literal notranslate"><span class="pre">f_blocks</span></code> 和 <code class="docutils literal notranslate"><span class="pre">f_bfree</span></code> 有效</p>
+</div></blockquote>
+</section>
+<section id="sync">
+<h4><code class="docutils literal notranslate"><span class="pre">sync</span></code><a class="headerlink" href="#sync" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">sync</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>同步所有檔案系統，將掛起的寫操作寫入儲存裝置。</p>
+</section>
+<section id="dupterm">
+<h4><code class="docutils literal notranslate"><span class="pre">dupterm</span></code><a class="headerlink" href="#dupterm" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uos</span><span class="o">.</span><span class="n">dupterm</span><span class="p">(</span><span class="n">stream_object</span><span class="p">,</span> <span class="n">index</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>在指定的 <code class="docutils literal notranslate"><span class="pre">stream</span></code> 物件上覆制或切換 MicroPython 終端（REPL）。<code class="docutils literal notranslate"><span class="pre">stream_object</span></code> 必須實現 <code class="docutils literal notranslate"><span class="pre">readinto()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write()</span></code> 方法。<code class="docutils literal notranslate"><span class="pre">stream</span></code> 應以非阻塞模式執行，<code class="docutils literal notranslate"><span class="pre">readinto()</span></code> 在沒有可讀資料時應返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+<p>呼叫後，所有終端輸出將被複制到該流物件，同時該流上提供的任何輸入也將被傳遞到終端。<code class="docutils literal notranslate"><span class="pre">index</span></code> 引數應為非負整數，指定要設定的複製槽。</p>
+<p>如果 <code class="docutils literal notranslate"><span class="pre">stream_object</span></code> 為 <code class="docutils literal notranslate"><span class="pre">None</span></code>，則取消指定槽的終端複製。</p>
+<p>返回先前在指定槽中的流物件。</p>
+</section>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

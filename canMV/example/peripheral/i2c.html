@@ -1,0 +1,248 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/i2c.html">https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/i2c.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="i2c">
+<h1>I2C 使用教程(主機模式)<a class="headerlink" href="#i2c" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>I2C（Inter-Integrated Circuit）是一種二線式通訊協議，透過 SDA 和 SCL 兩條線路進行資料傳輸。</p>
+<p>K230 晶片內部整合5個硬體 I2C 控制器，支援下列通訊模式：</p>
+<ul class="simple">
+<li><p>標準模式（Standard，100kbps）</p></li>
+<li><p>快速模式（Fast，400kbps）</p></li>
+<li><p>高速模式（High Speed，3.4Mbps）</p></li>
+</ul>
+<p>透過 FPIOA 模組，可將 I2C 介面選擇分配到指定 IO 線路，應用型別包括 EEPROM 、IMU 感測器、OLED 顯示器等外設。</p>
+<blockquote>
+<div><p>注意：</p>
+<ol class="arabic simple">
+<li><p>在進行如下I2C操作之前，需要確保已將相應的引腳切換為 I2C 功能。請參考 <a class="reference internal" href="fpioa.html"><span class="std std-doc">FPIOA使用指南</span></a>瞭解如何切換晶片引腳功能。</p></li>
+<li><p>I2C 匯流排需要在 SDA/SCL 上接上拉阻值，通常為 4.7kΩ。</p></li>
+<li><p>與官方 API 相比，K230 所有 I2C API 函式不支援 <code class="docutils literal notranslate"><span class="pre">stop=False</span></code> 引數, 即每個上層 API 呼叫後均會傳送一個 I2C STOP 訊號，相當於 <code class="docutils literal notranslate"><span class="pre">stop=True</span></code>。</p></li>
+<li><p>不提供 start(), stop(), readinto(), write() 4個底層 I2C API 的直接呼叫。</p></li>
+</ol>
+</div></blockquote>
+</section>
+<section id="id2">
+<h2>I2C 使用示例<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="i2c-api">
+<h3>常規 I2C 操作 API<a class="headerlink" href="#i2c-api" title="此标题的永久链接">#</a></h3>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p>作用</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">init()</span></code></p></td>
+<td><p>重新初始化 I2C 控制器</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">scan()</span></code></p></td>
+<td><p>掃描匯流排上響應裝置</p></td>
+</tr>
+</tbody>
+</table>
+<section id="id3">
+<h4>初始化 I2C 裝置<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">I2C</span>
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">scl</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">sda</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="mi">40000</span><span class="p">)</span>  <span class="c1"># 默认为 100kHz</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h4>掃描 I2C 匯流排裝置列表<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h4>
+<p>透過呼叫 scan() 方法，我們可以掃描出當前 I2C 匯流排上掛載的所有裝置的地址。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="n">i2c</span><span class="o">.</span><span class="n">scan</span><span class="p">())</span>  <span class="c1"># 返回第一个响应的设备地址，如 [59]</span>
+</pre></div>
+</div>
+<p>輸出如下：可以看出，在 I2C2 匯流排上我們掃描出來一個裝置，它的地址是 80，實際是一顆 24C32 EEPROM。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="mi">80</span><span class="p">]</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id5">
+<h3>標準 I2C 匯流排操作<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<p>I2C 匯流排操作直接和 I2C 從裝置互動，不涉及從裝置的“內部暫存器”或“記憶體地址”。</p>
+<p>I2C 匯流排操作方法列表如下：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p>讀/寫</p></th>
+<th class="head"><p>特點</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">readfrom</span></code></p></td>
+<td><p>讀</p></td>
+<td><p>返回一個新的 <code class="docutils literal notranslate"><span class="pre">bytes</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">readfrom_into</span></code></p></td>
+<td><p>讀</p></td>
+<td><p>把資料寫入現有 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 中</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeto</span></code></p></td>
+<td><p>寫</p></td>
+<td><p>一次寫入一個 <code class="docutils literal notranslate"><span class="pre">bytes</span></code>/<code class="docutils literal notranslate"><span class="pre">bytearray</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">writevto</span></code></p></td>
+<td><p>寫</p></td>
+<td><p>一次寫入多個 buffer</p></td>
+</tr>
+</tbody>
+</table>
+<section id="readfrom-addr-nbytes-stop-true">
+<h4><code class="docutils literal notranslate"><span class="pre">readfrom(addr,</span> <span class="pre">nbytes,</span> <span class="pre">stop=True)</span></code><a class="headerlink" href="#readfrom-addr-nbytes-stop-true" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 直接從裝置讀取 <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> 位元組資料。
+<strong>返回值：</strong> bytes 物件。</p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">i2c</span><span class="o">.</span><span class="n">readfrom</span><span class="p">(</span><span class="mh">0x50</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># 从设备地址 0x50 读 4 个字节</span>
+</pre></div>
+</div>
+</section>
+<section id="readfrom-into-addr-buf-stop-true">
+<h4><code class="docutils literal notranslate"><span class="pre">readfrom_into(addr,</span> <span class="pre">buf,</span> <span class="pre">stop=True)</span></code><a class="headerlink" href="#readfrom-into-addr-buf-stop-true" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 和 <code class="docutils literal notranslate"><span class="pre">readfrom</span></code> 類似，但把資料<strong>寫入已有的 <code class="docutils literal notranslate"><span class="pre">bytearray</span></code> 緩衝區</strong>中。
+<strong>返回值：</strong> 無（直接填充 <code class="docutils literal notranslate"><span class="pre">buf</span></code>）</p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">buf</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">i2c</span><span class="o">.</span><span class="n">readfrom_into</span><span class="p">(</span><span class="mh">0x50</span><span class="p">,</span> <span class="n">buf</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="writeto-addr-buf-stop-true">
+<h4><code class="docutils literal notranslate"><span class="pre">writeto(addr,</span> <span class="pre">buf,</span> <span class="pre">stop=True)</span></code><a class="headerlink" href="#writeto-addr-buf-stop-true" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 向裝置寫入一個 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 資料。
+<strong>返回值：</strong> 接收到 ACK 的位元組數。</p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i2c</span><span class="o">.</span><span class="n">writeto</span><span class="p">(</span><span class="mh">0x50</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x01\x02</span><span class="s1">&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="writevto-addr-vector-stop-true">
+<h4><code class="docutils literal notranslate"><span class="pre">writevto(addr,</span> <span class="pre">vector,</span> <span class="pre">stop=True)</span></code><a class="headerlink" href="#writevto-addr-vector-stop-true" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 和 <code class="docutils literal notranslate"><span class="pre">writeto</span></code> 類似，但 <code class="docutils literal notranslate"><span class="pre">vector</span></code> 是多個 buffer 組成的列表或元組，會<strong>一次性連續傳送多個資料段</strong>。
+<strong>返回值：</strong> 接收到 ACK 的位元組數。</p>
+<p><strong>適合：</strong> 需要先發命令再發資料的場景。</p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i2c</span><span class="o">.</span><span class="n">writevto</span><span class="p">(</span><span class="mh">0x50</span><span class="p">,</span> <span class="p">(</span><span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x00</span><span class="s1">&#39;</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x01\x02</span><span class="s1">&#39;</span><span class="p">))</span>  <span class="c1"># 先发0x00，再发0x01 0x02</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id6">
+<h3>儲存類 I2C 操作<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<p>很多 I2C 裝置（如 EEPROM、RTC）內部有“暫存器地址”或“記憶體地址”。要先寫地址再讀寫資料。</p>
+<p>這些方法是 封裝了 “寫記憶體地址 + 讀寫資料” 的便捷函式。</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>方法</p></th>
+<th class="head"><p>讀/寫</p></th>
+<th class="head"><p>特點</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">readfrom_mem</span></code></p></td>
+<td><p>讀</p></td>
+<td><p>讀取 memaddr 起始地址的 n 個位元組</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">readfrom_mem_into</span></code></p></td>
+<td><p>讀</p></td>
+<td><p>同上，但寫入現有 buf</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">writeto_mem</span></code></p></td>
+<td><p>寫</p></td>
+<td><p>寫入 memaddr 地址</p></td>
+</tr>
+</tbody>
+</table>
+<section id="readfrom-mem-addr-memaddr-nbytes-addrsize-8">
+<h4><code class="docutils literal notranslate"><span class="pre">readfrom_mem(addr,</span> <span class="pre">memaddr,</span> <span class="pre">nbytes,</span> <span class="pre">*,</span> <span class="pre">addrsize=8)</span></code><a class="headerlink" href="#readfrom-mem-addr-memaddr-nbytes-addrsize-8" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 從 <code class="docutils literal notranslate"><span class="pre">memaddr</span></code> 處讀取 <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> 位元組。
+<strong>內部相當於：</strong> <code class="docutils literal notranslate"><span class="pre">write(memaddr)</span></code> → <code class="docutils literal notranslate"><span class="pre">read(nbytes)</span></code>
+<strong>返回值：</strong> <code class="docutils literal notranslate"><span class="pre">bytes</span></code></p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="n">i2c</span><span class="o">.</span><span class="n">readfrom_mem</span><span class="p">(</span><span class="mh">0x50</span><span class="p">,</span> <span class="mh">0x0000</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="n">addrsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="readfrom-mem-into-addr-memaddr-buf-addrsize-8">
+<h4><code class="docutils literal notranslate"><span class="pre">readfrom_mem_into(addr,</span> <span class="pre">memaddr,</span> <span class="pre">buf,</span> <span class="pre">*,</span> <span class="pre">addrsize=8)</span></code><a class="headerlink" href="#readfrom-mem-into-addr-memaddr-buf-addrsize-8" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 同上，但把資料寫入 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 中。
+<strong>返回值：</strong> 無</p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">buf</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+<span class="n">i2c</span><span class="o">.</span><span class="n">readfrom_mem_into</span><span class="p">(</span><span class="mh">0x50</span><span class="p">,</span> <span class="mh">0x0000</span><span class="p">,</span> <span class="n">buf</span><span class="p">,</span> <span class="n">addrsize</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="writeto-mem-addr-memaddr-buf-addrsize-8">
+<h4><code class="docutils literal notranslate"><span class="pre">writeto_mem(addr,</span> <span class="pre">memaddr,</span> <span class="pre">buf,</span> <span class="pre">*,</span> <span class="pre">addrsize=8)</span></code><a class="headerlink" href="#writeto-mem-addr-memaddr-buf-addrsize-8" title="此标题的永久链接">#</a></h4>
+<p><strong>功能：</strong> 向裝置的 <code class="docutils literal notranslate"><span class="pre">memaddr</span></code> 地址寫入資料。
+<strong>內部相當於：</strong> <code class="docutils literal notranslate"><span class="pre">write(memaddr</span> <span class="pre">+</span> <span class="pre">buf)</span></code>
+<strong>返回值：</strong> 無</p>
+<p><strong>例：</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i2c</span><span class="o">.</span><span class="n">writeto_mem</span><span class="p">(</span><span class="mh">0x3b</span><span class="p">,</span> <span class="mh">0xff</span><span class="p">,</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x80</span><span class="s1">&#39;</span><span class="p">,</span> <span class="n">mem_size</span><span class="o">=</span><span class="mi">8</span><span class="p">)</span>  <span class="c1"># 页地址 0xFF = 0x80</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+<section id="faq">
+<h2>常見問題 FAQ<a class="headerlink" href="#faq" title="此标题的永久链接">#</a></h2>
+<section id="q1-i2c-scan">
+<h3>Q1: <code class="docutils literal notranslate"><span class="pre">i2c.scan()</span></code> 沒有返回裝置？<a class="headerlink" href="#q1-i2c-scan" title="此标题的永久链接">#</a></h3>
+<p>請確保：</p>
+<ul class="simple">
+<li><p>SDA/SCL 線路連線正確</p></li>
+<li><p>FPIOA 是否正確配置成 IIC 功能，並已啟用上拉</p></li>
+<li><p>是否加了外部上拉阻值 (4.7kΩ)</p></li>
+<li><p>從裝置是否正常供電</p></li>
+</ul>
+</section>
+<section id="q2-i2c-7-8">
+<h3>Q2: I2C 地址是 7 位還是 8 位？<a class="headerlink" href="#q2-i2c-7-8" title="此标题的永久链接">#</a></h3>
+<p>K230 採用 <strong>7 位地址模式</strong>，而某些裝置手冊或示例中使用的是 <strong>8 位地址（含讀寫位）</strong>，例如 <code class="docutils literal notranslate"><span class="pre">0x78</span></code>。這容易造成混淆。如果你看到裝置手冊中是 8 位（包括 R/W 位），請取高 7 位作為地址：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>模式</p></th>
+<th class="head"><p>示例地址</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>7 位地址</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x3C</span></code></p></td>
+<td><p>實際裝置地址，K230使用</p></td>
+</tr>
+<tr class="row-odd"><td><p>8 位地址</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">0x78</span></code></p></td>
+<td><p>通常用於傳輸（即 <code class="docutils literal notranslate"><span class="pre">0x3C</span> <span class="pre">&lt;&lt;</span> <span class="pre">1</span></code>）</p></td>
+</tr>
+</tbody>
+</table>
+<p>如果你發現地址對不上，請嘗試將 8 位地址右移一位。</p>
+</section>
+<section id="q3-i2c-scan">
+<h3>Q3：執行 <code class="docutils literal notranslate"><span class="pre">i2c.scan()</span></code> 時卡住不響應？<a class="headerlink" href="#q3-i2c-scan" title="此标题的永久链接">#</a></h3>
+<p>通常是因為 SCL 或 SDA 缺失上拉電阻，導致通訊失敗。請確認：</p>
+<ul class="simple">
+<li><p>電路中是否新增了 4.7k ~ 10k 的上拉電阻</p></li>
+<li><p>所連線的 I2C 裝置是否供電正常</p></li>
+</ul>
+</section>
+</section>
+<section id="id7">
+<h2>延伸閱讀<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="fpioa.html"><span class="std std-doc">FPIOA 模組教程</span></a></p></li>
+<li><p><a class="reference internal" href="../../api/machine/k230_canmv_i2c_api_manual.html"><span class="std std-doc">K230 I2C API 手冊</span></a></p></li>
+<li><p><a class="reference external" href="https://kendryte-download.canaan-creative.com/developer/k230/HDK/K230%E7%A1%AC%E4%BB%B6%E6%96%87%E6%A1%A3/K230_PINOUT_V1.2_20240822.xlsx">K230 引腳定義列表</a></p></li>
+<li><p><a class="reference external" href="https://docs.micropython.org/en/latest/library/machine.I2C.html">Micropython I2C API</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </main></body></html>

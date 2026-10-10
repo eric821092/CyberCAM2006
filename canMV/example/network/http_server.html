@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/http_server.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/http_server.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="http-server">
+<h1>HTTP Server 例程講解<a class="headerlink" href="#http-server" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>例程位置<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/http_server.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/http_server.py</span></code></p></li>
+</ul>
+<p>該例程在開發板上啟動一個簡單的 HTTP/1.1 服務。瀏覽器連線 <code class="docutils literal notranslate"><span class="pre">8081</span></code> 埠後，服務
+讀取請求頭並返回裝置狀態網頁，展示系統版本、執行時間、可用記憶體、網絡卡和客戶端
+資訊，然後關閉連線並退出。</p>
+</section>
+<section id="id2">
+<h2>執行前準備<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>在指令碼頂部設定網路型別和 Wi-Fi 引數：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">NETWORK_TYPE</span> <span class="o">=</span> <span class="s2">&quot;wifi_sta&quot;</span>  <span class="c1"># &quot;default&quot;、&quot;lan&quot;、&quot;wifi_sta&quot; 或 &quot;wifi_ap&quot;</span>
+<span class="n">WLAN_DEVICE</span> <span class="o">=</span> <span class="s2">&quot;auto&quot;</span>       <span class="c1"># &quot;auto&quot;、&quot;usb&quot;、&quot;sdio&quot; 或 &quot;spi&quot;</span>
+<span class="n">WIFI_SSID</span> <span class="o">=</span> <span class="s2">&quot;TEST&quot;</span>
+<span class="n">WIFI_PASSWORD</span> <span class="o">=</span> <span class="s2">&quot;12345678&quot;</span>
+<span class="n">NETWORK_TIMEOUT</span> <span class="o">=</span> <span class="mi">20</span>
+</pre></div>
+</div>
+<p>瀏覽器和開發板必須處於可互通的網路。<code class="docutils literal notranslate"><span class="pre">wifi_ap</span></code> 模式下，先讓電腦連線開發板建立的
+熱點；<code class="docutils literal notranslate"><span class="pre">wifi_sta</span></code> 或 <code class="docutils literal notranslate"><span class="pre">lan</span></code> 模式下，兩端應位於同一區域網或具有可達路由。</p>
+</section>
+<section id="id3">
+<h2>程式碼流程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>聯網並取得服務地址<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">netif</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span>
+    <span class="n">NETWORK_TYPE</span><span class="p">,</span>
+    <span class="n">ssid</span><span class="o">=</span><span class="n">WIFI_SSID</span><span class="p">,</span>
+    <span class="n">password</span><span class="o">=</span><span class="n">WIFI_PASSWORD</span><span class="p">,</span>
+    <span class="n">wlan_device</span><span class="o">=</span><span class="n">WLAN_DEVICE</span><span class="p">,</span>
+    <span class="n">timeout</span><span class="o">=</span><span class="n">NETWORK_TIMEOUT</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>返回的 <code class="docutils literal notranslate"><span class="pre">ip</span></code> 用於列印瀏覽器訪問地址。</p>
+</section>
+<section id="socket">
+<h3>建立監聽 Socket<a class="headerlink" href="#socket" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">()</span>
+<span class="n">addr</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;0.0.0.0&quot;</span><span class="p">,</span> <span class="mi">8081</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="n">s</span><span class="o">.</span><span class="n">setsockopt</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">SOL_SOCKET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SO_REUSEADDR</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">bind</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span>
+<span class="n">s</span><span class="o">.</span><span class="n">listen</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">0.0.0.0</span></code> 表示監聽當前所有 IPv4 介面，不依賴動態生成的網絡卡名稱。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SO_REUSEADDR</span></code> 允許指令碼重啟後儘快重新繫結埠。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">listen(5)</span></code> 開始監聽 TCP 連線，引數 <code class="docutils literal notranslate"><span class="pre">5</span></code> 是等待處理連線的佇列上限。</p></li>
+</ul>
+</section>
+<section id="id5">
+<h3>接收瀏覽器連線<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">client</span><span class="p">,</span> <span class="n">client_address</span> <span class="o">=</span> <span class="n">server</span><span class="o">.</span><span class="n">accept</span><span class="p">()</span>
+        <span class="k">break</span>
+    <span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">error</span><span class="o">.</span><span class="n">errno</span> <span class="o">!=</span> <span class="mi">11</span><span class="p">:</span>
+            <span class="k">raise</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>RT-Smart Socket 的 <code class="docutils literal notranslate"><span class="pre">accept()</span></code> 在當前沒有連線時會返回 <code class="docutils literal notranslate"><span class="pre">EAGAIN</span></code>。例程對此進行
+短暫等待並重試，同時呼叫 <code class="docutils literal notranslate"><span class="pre">os.exitpoint()</span></code> 保持指令碼可退出。接受連線後，串列埠會
+列印瀏覽器地址，再由 <code class="docutils literal notranslate"><span class="pre">read_request()</span></code> 把客戶端 Socket 設為非阻塞模式。</p>
+</section>
+<section id="id6">
+<h3>讀取完整請求頭<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">request</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">()</span>
+<span class="n">client</span><span class="o">.</span><span class="n">setblocking</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">request</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">MAX_REQUEST_BYTES</span><span class="p">:</span>
+    <span class="n">chunk</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">recv</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="n">MAX_REQUEST_BYTES</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="n">request</span><span class="p">)))</span>
+    <span class="k">if</span> <span class="n">chunk</span><span class="p">:</span>
+        <span class="n">request</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">request</span><span class="o">.</span><span class="n">find</span><span class="p">(</span><span class="sa">b</span><span class="s2">&quot;</span><span class="se">\r\n\r\n</span><span class="s2">&quot;</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">break</span>
+</pre></div>
+</div>
+<p>HTTP 請求頭以空行結束，即位元組序列 <code class="docutils literal notranslate"><span class="pre">\r\n\r\n</span></code>。一次 <code class="docutils literal notranslate"><span class="pre">recv()</span></code> 不保證取得完整
+請求，因此例程把每個分片追加到 <code class="docutils literal notranslate"><span class="pre">bytearray</span></code>，直到請求頭完整。請求最大為 4096
+位元組，等待時間為 2 秒，避免異常客戶端無限佔用服務。</p>
+</section>
+<section id="id7">
+<h3>生成裝置狀態頁<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">info</span> <span class="o">=</span> <span class="n">network_info</span><span class="p">(</span><span class="n">netif</span><span class="p">)</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">info</span><span class="p">[</span><span class="s2">&quot;ifconfig&quot;</span><span class="p">]</span>
+<span class="n">system</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">uname</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">network_info()</span></code> 彙總當前介面名稱、預設介面、連線狀態、IP 配置和 MAC 地址；
+<code class="docutils literal notranslate"><span class="pre">os.uname()</span></code> 提供開發板名稱、CanMV 韌體版本和 MicroPython 構建資訊。頁面還顯示
+<code class="docutils literal notranslate"><span class="pre">gc.mem_free()</span></code> 返回的可用堆記憶體、執行時間、全部已註冊網絡卡和瀏覽器地址。</p>
+<p>所有動態值先經過 <code class="docutils literal notranslate"><span class="pre">html_escape()</span></code>，再寫入響應正文，避免裝置名或請求端資訊破壞
+HTML 結構。</p>
+</section>
+<section id="id8">
+<h3>返回響應並退出<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">body</span> <span class="o">=</span> <span class="n">build_status_page</span><span class="p">(</span><span class="n">netif</span><span class="p">,</span> <span class="n">client_address</span><span class="p">,</span> <span class="n">counter</span><span class="p">)</span>
+<span class="n">header</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">&quot;HTTP/1.1 200 OK</span><span class="se">\r\n</span><span class="s2">&quot;</span>
+    <span class="s2">&quot;Content-Type: text/html; charset=utf-8</span><span class="se">\r\n</span><span class="s2">&quot;</span>
+    <span class="s2">&quot;Content-Length: </span><span class="si">%d</span><span class="se">\r\n</span><span class="s2">&quot;</span>
+    <span class="s2">&quot;Connection: close</span><span class="se">\r\n</span><span class="s2">&quot;</span>
+    <span class="s2">&quot;</span><span class="se">\r\n</span><span class="s2">&quot;</span>
+<span class="p">)</span> <span class="o">%</span> <span class="nb">len</span><span class="p">(</span><span class="n">body</span><span class="p">)</span>
+
+<span class="n">client</span><span class="o">.</span><span class="n">setblocking</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">client</span><span class="o">.</span><span class="n">sendall</span><span class="p">(</span><span class="n">header</span><span class="o">.</span><span class="n">encode</span><span class="p">()</span> <span class="o">+</span> <span class="n">body</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>響應使用 HTTP 要求的 CRLF 行結束符，並透過 <code class="docutils literal notranslate"><span class="pre">Content-Length</span></code> 明確正文長度。
+<code class="docutils literal notranslate"><span class="pre">sendall()</span></code> 會在關閉連線前完整傳送響應。客戶端和監聽 Socket 都在 <code class="docutils literal notranslate"><span class="pre">finally</span></code> 中
+關閉。這個教學例程只處理一個成功請求；再次訪問前需要重新執行指令碼。</p>
+</section>
+</section>
+<section id="id9">
+<h2>執行與驗證<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>執行指令碼並檢視串列埠列印的 <code class="docutils literal notranslate"><span class="pre">http://&lt;IP&gt;:8081/</span></code>。</p></li>
+<li><p>在可訪問開發板的瀏覽器中開啟該地址。</p></li>
+<li><p>頁面應顯示 System、Request 和 Network 三組裝置資訊，串列埠會列印原始請求。</p></li>
+</ol>
+<p>訪問超時時，依次檢查兩端是否互通、IP 是否仍有效，以及 TCP <code class="docutils literal notranslate"><span class="pre">8081</span></code> 埠是否被
+防火牆攔截。</p>
+</section>
+</section>
+
+
+                </main></body></html>

@@ -1,0 +1,338 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/mpp/nonai2d_csc.html">https://www.kendryte.com/k230_canmv/zh/main/api/mpp/nonai2d_csc.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="nonai2d-csc-api">
+<h1><code class="docutils literal notranslate"><span class="pre">NONAI2D</span> <span class="pre">CSC</span></code> 模組 API 手冊<a class="headerlink" href="#nonai2d-csc-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>K230晶片內建24個硬體色彩空間轉換(CSC)通道，能夠高效地進行影象色彩空間轉換處理。該模組支援多種影象格式轉換，包括RGB/YUV等常見格式，適用於影片處理、影象顯示等場景。</p>
+</section>
+<section id="api">
+<h2>API 參考<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<section id="id2">
+<h3>建構函式<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<p><strong>功能</strong>
+初始化CSC轉換通道。通道號由系統自動分配，無需使用者指定。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">nonai2d</span> <span class="kn">import</span> <span class="n">CSC</span>
+<span class="n">csc</span> <span class="o">=</span> <span class="n">CSC</span><span class="p">(</span><span class="n">fmt</span><span class="p">,</span> <span class="n">max_width</span><span class="o">=</span><span class="mi">1920</span><span class="p">,</span> <span class="n">max_height</span><span class="o">=</span><span class="mi">1080</span><span class="p">,</span> <span class="n">buf_num</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數說明</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>說明</p></th>
+<th class="head"><p>預設值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>fmt</p></td>
+<td><p>int</p></td>
+<td><p>目標影象格式(見常量定義)</p></td>
+<td><p>無</p></td>
+</tr>
+<tr class="row-odd"><td><p>max_width</p></td>
+<td><p>int</p></td>
+<td><p>支援處理的最大影象寬度(畫素)</p></td>
+<td><p>1920</p></td>
+</tr>
+<tr class="row-even"><td><p>max_height</p></td>
+<td><p>int</p></td>
+<td><p>支援處理的最大影象高度(畫素)</p></td>
+<td><p>1080</p></td>
+</tr>
+<tr class="row-odd"><td><p>buf_num</p></td>
+<td><p>int</p></td>
+<td><p>分配的VB緩衝區數量，影響處理效能</p></td>
+<td><p>2</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong>
+成功返回CSC物件，失敗丟擲異常</p>
+<blockquote>
+<div><p><strong>重要說明</strong></p>
+<ol class="arabic simple">
+<li><p>通道號由系統自動分配（0-23範圍內），使用者無需也無法指定</p></li>
+<li><p>建議根據實際影象尺寸設定max_width/max_height以節省記憶體</p></li>
+<li><p>當 <code class="docutils literal notranslate"><span class="pre">fmt=PIXEL_FORMAT_GRAYSCALE</span></code> 時，內部會先轉換為 YUV420SP 再提取灰度通道</p></li>
+</ol>
+</div></blockquote>
+<p><strong>屬性</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>屬性名</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">chn</span></code></p></td>
+<td><p>int</p></td>
+<td><p>系統分配的 CSC 通道號</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">dst_fmt</span></code></p></td>
+<td><p>int</p></td>
+<td><p>目標影象格式</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="convert">
+<h3>convert方法<a class="headerlink" href="#convert" title="此标题的永久链接">#</a></h3>
+<p><strong>功能</strong>
+執行影象色彩空間轉換</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">csc</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">frame</span><span class="p">,</span> <span class="n">timeout_ms</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span> <span class="n">cvt</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數說明</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>說明</p></th>
+<th class="head"><p>預設值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>frame</p></td>
+<td><p>py_video_frame_info</p></td>
+<td><p>輸入影象幀(Sensor.snapshot獲取)</p></td>
+<td><p>無</p></td>
+</tr>
+<tr class="row-odd"><td><p>timeout_ms</p></td>
+<td><p>int</p></td>
+<td><p>轉換超時時間(毫秒)</p></td>
+<td><p>1000</p></td>
+</tr>
+<tr class="row-even"><td><p>cvt</p></td>
+<td><p>bool</p></td>
+<td><p>True返回Image物件，False返回py_video_frame_info</p></td>
+<td><p>True</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong>
+根據cvt引數返回轉換後的Image物件或py_video_frame_info</p>
+</section>
+<section id="get-frame">
+<h3>get_frame方法<a class="headerlink" href="#get-frame" title="此标题的永久链接">#</a></h3>
+<p><strong>功能</strong>
+從CSC通道獲取轉換後的幀（低階別介面，不自動轉換為Image）。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">frame</span> <span class="o">=</span> <span class="n">csc</span><span class="o">.</span><span class="n">get_frame</span><span class="p">(</span><span class="n">timeout_ms</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數說明</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>說明</p></th>
+<th class="head"><p>預設值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>timeout_ms</p></td>
+<td><p>int</p></td>
+<td><p>超時時間(毫秒)</p></td>
+<td><p>1000</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong>
+成功返回 <code class="docutils literal notranslate"><span class="pre">py_video_frame_info</span></code> 物件，超時返回 <code class="docutils literal notranslate"><span class="pre">None</span></code></p>
+<blockquote>
+<div><p><strong>注意</strong>：使用 <code class="docutils literal notranslate"><span class="pre">get_frame</span></code> 獲取的幀需要手動呼叫 <code class="docutils literal notranslate"><span class="pre">release_frame</span></code> 釋放。</p>
+</div></blockquote>
+</section>
+<section id="release-frame">
+<h3>release_frame方法<a class="headerlink" href="#release-frame" title="此标题的永久链接">#</a></h3>
+<p><strong>功能</strong>
+釋放透過 <code class="docutils literal notranslate"><span class="pre">get_frame</span></code> 獲取的幀。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">csc</span><span class="o">.</span><span class="n">release_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數說明</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數</p></th>
+<th class="head"><p>型別</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>frame</p></td>
+<td><p>py_video_frame_info</p></td>
+<td><p>需要釋放的幀物件</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="destroy">
+<h3>destroy方法<a class="headerlink" href="#destroy" title="此标题的永久链接">#</a></h3>
+<p><strong>功能</strong>
+釋放CSC通道資源</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">csc</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>說明</strong>
+呼叫後將釋放該CSC通道佔用的所有資源，不可再使用該物件</p>
+</section>
+</section>
+<section id="id3">
+<h2>常量定義<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>影象格式常量<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>常量名稱</p></th>
+<th class="head"><p>說明</p></th>
+<th class="head"><p>典型應用場景</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PIXEL_FORMAT_GRAYSCALE</p></td>
+<td><p>灰度影象格式</p></td>
+<td><p>黑白影象處理</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_RGB_565</p></td>
+<td><p>RGB565格式(大端)</p></td>
+<td><p>LCD顯示</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_RGB_565_LE</p></td>
+<td><p>RGB565格式(小端)</p></td>
+<td><p>特殊顯示裝置</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_BGR_565</p></td>
+<td><p>BGR565格式(大端)</p></td>
+<td><p>OpenCV相容處理</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_BGR_565_LE</p></td>
+<td><p>BGR565格式(小端)</p></td>
+<td><p>特殊顯示裝置</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_RGB_888</p></td>
+<td><p>RGB888格式</p></td>
+<td><p>高質量影象處理</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_BGR_888</p></td>
+<td><p>BGR888格式</p></td>
+<td><p>OpenCV相容處理</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_ARGB_8888</p></td>
+<td><p>ARGB8888格式(帶透明度)</p></td>
+<td><p>圖形介面合成</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_ARGB_1555</p></td>
+<td><p>ARGB1555格式(帶透明度)</p></td>
+<td><p>低色彩深度UI</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_ARGB_4444</p></td>
+<td><p>ARGB4444格式(帶透明度)</p></td>
+<td><p>低色彩深度UI</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_BGR_888_PLANAR</p></td>
+<td><p>BGR888平面格式</p></td>
+<td><p>專業影象處理</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_RGB_888_PLANAR</p></td>
+<td><p>RGB888平面格式</p></td>
+<td><p>專業影象處理</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_YVU_PLANAR_420</p></td>
+<td><p>YVU420平面格式</p></td>
+<td><p>影片解碼輸出</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_YUV_SEMIPLANAR_420</p></td>
+<td><p>YUV420半平面格式</p></td>
+<td><p>影片編碼輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_YVU_SEMIPLANAR_420</p></td>
+<td><p>YVU420半平面格式</p></td>
+<td><p>影片處理</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_YVU_PLANAR_444</p></td>
+<td><p>YVU444平面格式</p></td>
+<td><p>高質量影片處理</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_YUV_PACKAGE_444</p></td>
+<td><p>YUV444打包格式</p></td>
+<td><p>高質量影片處理</p></td>
+</tr>
+<tr class="row-odd"><td><p>PIXEL_FORMAT_YUV_SEMIPLANAR_444</p></td>
+<td><p>YUV444半平面格式</p></td>
+<td><p>高質量影片處理</p></td>
+</tr>
+<tr class="row-even"><td><p>PIXEL_FORMAT_YVU_SEMIPLANAR_444</p></td>
+<td><p>YVU444半平面格式</p></td>
+<td><p>高質量影片處理</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id5">
+<h2>最佳實踐<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">urandom</span><span class="o">,</span> <span class="nn">sys</span>
+
+<span class="kn">from</span> <span class="nn">media.display</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.uvc</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="kn">from</span> <span class="nn">nonai2d</span> <span class="kn">import</span> <span class="n">CSC</span>
+
+<span class="n">DISPLAY_WIDTH</span> <span class="o">=</span> <span class="n">ALIGN_UP</span><span class="p">(</span><span class="mi">800</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+<span class="n">DISPLAY_HEIGHT</span> <span class="o">=</span> <span class="mi">480</span>
+
+<span class="c1"># hardware Color Space Converter (通道号自动分配)</span>
+<span class="n">csc</span> <span class="o">=</span> <span class="n">CSC</span><span class="p">(</span><span class="n">CSC</span><span class="o">.</span><span class="n">PIXEL_FORMAT_RGB_565</span><span class="p">)</span>
+
+<span class="c1"># use lcd as display output</span>
+<span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">ST7701</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="n">DISPLAY_WIDTH</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">DISPLAY_HEIGHT</span><span class="p">,</span> <span class="n">to_ide</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">plugin</span><span class="p">,</span> <span class="n">dev</span> <span class="o">=</span> <span class="n">UVC</span><span class="o">.</span><span class="n">probe</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">plugin</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;detect USB Camera </span><span class="si">{</span><span class="n">dev</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+        <span class="k">break</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+
+<span class="n">mode</span> <span class="o">=</span> <span class="n">UVC</span><span class="o">.</span><span class="n">video_mode</span><span class="p">(</span><span class="mi">640</span><span class="p">,</span> <span class="mi">480</span><span class="p">,</span> <span class="n">UVC</span><span class="o">.</span><span class="n">FORMAT_MJPEG</span><span class="p">,</span> <span class="mi">30</span><span class="p">)</span>
+
+<span class="n">succ</span><span class="p">,</span> <span class="n">mode</span> <span class="o">=</span> <span class="n">UVC</span><span class="o">.</span><span class="n">select_video_mode</span><span class="p">(</span><span class="n">mode</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;select mode success: </span><span class="si">{</span><span class="n">succ</span><span class="si">}</span><span class="s2">, mode: </span><span class="si">{</span><span class="n">mode</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+<span class="n">UVC</span><span class="o">.</span><span class="n">start</span><span class="p">(</span><span class="n">cvt</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+
+<span class="n">clock</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">clock</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+
+    <span class="n">img</span> <span class="o">=</span> <span class="n">UVC</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">img</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">img</span> <span class="o">=</span> <span class="n">csc</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+        <span class="n">Display</span><span class="o">.</span><span class="n">show_image</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="n">clock</span><span class="o">.</span><span class="n">fps</span><span class="p">())</span>
+
+<span class="c1"># deinit display</span>
+<span class="n">Display</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+<span class="n">csc</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+<span class="n">UVC</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+
+<span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>

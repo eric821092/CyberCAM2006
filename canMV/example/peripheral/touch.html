@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/touch.html">https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/touch.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="k230-touch">
+<h1>K230 觸控式螢幕（TOUCH）使用教程<a class="headerlink" href="#k230-touch" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>K230 支援 <strong>電容屏</strong> 和 <strong>電阻屏</strong> 的觸控輸入，提供了基於 RT-Smart 封裝的 <code class="docutils literal notranslate"><span class="pre">TOUCH</span></code> 類介面。開發者可使用它讀取觸點座標、事件型別等資訊，廣泛應用於 HMI、互動終端等場景。</p>
+</section>
+<section id="id2">
+<h2>快速上手示例<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>以下示例展示瞭如何讀取觸控式螢幕上的觸點資料：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">TOUCH</span>
+
+<span class="c1"># 实例化触摸设备 0（系统默认触摸）</span>
+<span class="n">tp</span> <span class="o">=</span> <span class="n">TOUCH</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># 读取当前触摸点数据（返回元组，每个元素为 TOUCH_INFO 对象）</span>
+<span class="n">p</span> <span class="o">=</span> <span class="n">tp</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+
+<span class="c1"># 如有触摸点，可访问第一个触点的坐标与事件类型</span>
+<span class="c1"># print(p[0].x)       # X 坐标</span>
+<span class="c1"># print(p[0].y)       # Y 坐标</span>
+<span class="c1"># print(p[0].event)   # 事件类型（如 EVENT_DOWN、EVENT_MOVE、EVENT_UP）</span>
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h2>介面說明<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>介面名</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TOUCH(dev,</span> <span class="pre">*,</span> <span class="pre">rotate=-1,</span> <span class="pre">range_x=-1,</span> <span class="pre">range_y=-1,</span> <span class="pre">i2c=None,</span> <span class="pre">rst=None,</span> <span class="pre">int=None)</span></code></p></td>
+<td><p>建立觸控式螢幕例項，<code class="docutils literal notranslate"><span class="pre">dev=0</span></code> 表示系統預設，<code class="docutils literal notranslate"><span class="pre">dev!=0</span></code> 為自定義裝置，詳見下文引數</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">read([count])</span></code></p></td>
+<td><p>返回當前觸控點資訊，返回元組，每個元素為 TOUCH_INFO 物件，<code class="docutils literal notranslate"><span class="pre">count</span></code> 為最多讀取的觸點數（預設1）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">deinit()</span></code></p></td>
+<td><p>釋放觸控資源</p></td>
+</tr>
+</tbody>
+</table>
+<section id="id4">
+<h3>建構函式引數說明<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">dev</span></code>: 觸控裝置號，0為系統預設，非0為自定義裝置。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rotate</span></code>: 座標旋轉，見<a class="reference internal" href="#constants"><span class="xref myst">常量</span></a>，預設-1（使用裝置預設）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">range_x</span></code>, <code class="docutils literal notranslate"><span class="pre">range_y</span></code>: 僅自定義裝置有效，指定觸控式螢幕解析度。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">i2c</span></code>: 僅自定義裝置有效，I2C匯流排物件，必填。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rst</span></code>, <code class="docutils literal notranslate"><span class="pre">int</span></code>: 僅自定義裝置有效，復位/中斷引腳物件，選填。</p></li>
+<li><p>其餘引數已廢棄。</p></li>
+</ul>
+</section>
+<section id="touch-info">
+<h3>TOUCH_INFO 物件屬性<a class="headerlink" href="#touch-info" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">event</span></code>: 事件碼，見<a class="reference internal" href="#constants"><span class="xref myst">常量</span></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">track_id</span></code>: 觸點ID</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">width</span></code>: 觸點寬度</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: X座標</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: Y座標</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timestamp</span></code>: 時間戳</p></li>
+</ul>
+</section>
+</section>
+<section id="id5">
+<h2>示例詳解<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h2>
+<section id="id6">
+<h3>例項化裝置<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 系统默认触摸</span>
+<span class="n">tp</span> <span class="o">=</span> <span class="n">TOUCH</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+
+<span class="c1"># 自定义触摸设备（需指定i2c，分辨率等）</span>
+<span class="c1"># tp = TOUCH(1, i2c=my_i2c, range_x=800, range_y=480)</span>
+</pre></div>
+</div>
+</section>
+<section id="id7">
+<h3>讀取觸控資料<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">p</span> <span class="o">=</span> <span class="n">tp</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>返回的 <code class="docutils literal notranslate"><span class="pre">p</span></code> 是一個元組，每個元素為 TOUCH_INFO 物件。每個物件包含：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">x</span></code>: X 座標</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">y</span></code>: Y 座標</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">event</span></code>: 觸控事件（如 EVENT_DOWN、EVENT_MOVE、EVENT_UP）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">track_id</span></code>, <code class="docutils literal notranslate"><span class="pre">width</span></code>, <code class="docutils literal notranslate"><span class="pre">timestamp</span></code> 等</p></li>
+</ul>
+</section>
+<section id="id8">
+<h3>示例輸出參考<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(&lt;TOUCH_INFO x=120 y=65 event=0 ...&gt;,)
+</pre></div>
+</div>
+<p>如果有多個觸點，例如支援多指操作：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>(&lt;TOUCH_INFO x=120 y=65 event=0 ...&gt;, &lt;TOUCH_INFO x=250 y=130 event=0 ...&gt;)
+</pre></div>
+</div>
+<p><a id="constants"></a></p>
+</section>
+</section>
+<section id="id9">
+<h2>常量<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h2>
+<section id="id10">
+<h3>觸控事件<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.EVENT_NONE</span></code>：無事件</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.EVENT_UP</span></code>：抬起</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.EVENT_DOWN</span></code>：按下</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.EVENT_MOVE</span></code>：移動</p></li>
+</ul>
+</section>
+<section id="id11">
+<h3>座標旋轉<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.ROTATE_0</span></code>：不旋轉</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.ROTATE_90</span></code>：旋轉90度</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.ROTATE_180</span></code>：旋轉180度</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.ROTATE_270</span></code>：旋轉270度</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.ROTATE_SWAP_XY</span></code>：XY互換</p></li>
+</ul>
+</section>
+<section id="id12">
+<h3>觸控型別（相容保留，實際值均為0）<a class="headerlink" href="#id12" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.TYPE_CST226SE</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.TYPE_CST328</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TOUCH.TYPE_GT911</span></code></p></li>
+</ul>
+</section>
+</section>
+<section id="id13">
+<h2>應用場景<a class="headerlink" href="#id13" title="此标题的永久链接">#</a></h2>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>場景</p></th>
+<th class="head"><p>示例</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>圖形介面互動</p></td>
+<td><p>基於觸控點驅動按鈕點選、滑動切換</p></td>
+</tr>
+<tr class="row-odd"><td><p>自定義手勢識別</p></td>
+<td><p>多點滑動、旋轉等操作識別</p></td>
+</tr>
+<tr class="row-even"><td><p>簡單繪圖板或簽名板</p></td>
+<td><p>基於觸點軌跡做線條繪製</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id14">
+<h2>常見問題<a class="headerlink" href="#id14" title="此标题的永久链接">#</a></h2>
+<p><strong>Q：沒有讀取到觸控點，返回是空元組？</strong>
+A：此時說明螢幕未被觸控。<code class="docutils literal notranslate"><span class="pre">tp.read()</span></code> 只在螢幕被按下時返回觸點。</p>
+<p><strong>Q：如何處理多點觸控？</strong>
+A：讀取到的是一個包含多個 <code class="docutils literal notranslate"><span class="pre">TOUCH_INFO</span></code> 的元組，使用 <code class="docutils literal notranslate"><span class="pre">for</span></code> 迴圈逐個讀取即可。</p>
+<p><strong>Q：是否支援旋轉座標系？</strong>
+A：支援，透過 <code class="docutils literal notranslate"><span class="pre">rotate</span></code> 引數（如 <code class="docutils literal notranslate"><span class="pre">TOUCH.ROTATE_90</span></code>）可開啟座標旋轉。</p>
+</section>
+<section id="id15">
+<h2>延伸閱讀<a class="headerlink" href="#id15" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>📄 <a class="reference internal" href="../../api/machine/k230_canmv_touch_api_manual.html"><span class="std std-doc">TOUCH 模組 API 文件</span></a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </main></body></html>

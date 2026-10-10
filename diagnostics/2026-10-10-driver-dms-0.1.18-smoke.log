@@ -1,0 +1,45 @@
+IMU 2
+display_get_plane get yuv plane fourcc is 875710290  DRM_FORMAT_NV12 is 842094158 
+[Display] init: BGR888 (fast) 480x640 portrait=True
+DMS screenshot: /tmp/driver-dms-screen.png
+[display] Added plane prop 8:type
+[display] Added plane prop 17:FB_ID
+[display] Added plane prop 18:IN_FENCE_FD
+[display] Added plane prop 20:CRTC_ID
+[display] Added plane prop 13:CRTC_X
+[display] Added plane prop 14:CRTC_Y
+[display] Added plane prop 15:CRTC_W
+[display] Added plane prop 16:CRTC_H
+[display] Added plane prop 9:SRC_X
+[display] Added plane prop 10:SRC_Y
+[display] Added plane prop 11:SRC_W
+[display] Added plane prop 12:SRC_H
+[display] Added plane prop 30:IN_FORMATS
+[display] Added plane prop 36:rotation
+[v4l-cam] /dev/video7 opened, BGR24 640x480 stride=1920 (setup deferred)
+[v4l-cam] crop applied: 1440x1080 @(240,0) -> frame 640x480 stride=1920
+Traceback (most recent call last):
+  File "/data/app/driver-dms/main.py", line 438, in <module>
+    main()
+    ~~~~^^
+  File "/data/app/driver-dms/main.py", line 320, in main
+    faces = detector.run(frame, orientation, now)
+  File "/data/app/driver-dms/detection.py", line 98, in run
+    faces = self._run(frame, threshold)
+  File "/data/app/driver-dms/detection.py", line 72, in _run
+    return [face for face in self.detector.run(
+                             ~~~~~~~~~~~~~~~~~^
+        frame, reliability_threshold=threshold, nms_threshold=0.7)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/walnutpi/walnutpi.kpu/walnutpi_kpu/FACE_DETECT/__init__.py", line 123, in run
+    return super().run(img, reliability_threshold, nms_threshold)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/walnutpi/walnutpi.kpu/walnutpi_kpu/__init__.py", line 167, in run
+    self.results = self.post_process(reliability_threshold, nms_threshold)
+                   ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/walnutpi/walnutpi.kpu/walnutpi_kpu/FACE_DETECT/__init__.py", line 136, in post_process
+    outputs = [self.kpu.get_output_tensor(i).to_numpy() for i in range(9)]
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+KeyboardInterrupt
+
+timeout_exit=124

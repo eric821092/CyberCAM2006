@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_build.html">https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_build.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>進階 - 自定義韌體<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<div class="admonition note">
+<p class="admonition-title">備註</p>
+<p>本章節介紹如何在 K230 CanMV 上進行開發。如果您沒有自定義需求，可跳過此章節。</p>
+</div>
+<section id="id2">
+<h2>概述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>K230 CanMV 是基於 K230 SDK 開發的 Micropython + OpenMV 應用平臺，使用者可透過 Python 語言呼叫硬體資源。本文件提供兩種構建方式：</p>
+<ul class="simple">
+<li><p><strong>使用 Docker 編譯</strong>（推薦）：無需安裝任何編譯依賴，一條命令即可完成編譯</p></li>
+<li><p><strong>直接本機編譯</strong>：在 Ubuntu 20.04 上手動搭建環境</p></li>
+</ul>
+</section>
+<section id="docker">
+<h2>使用 Docker 編譯（推薦）<a class="headerlink" href="#docker" title="此标题的永久链接">#</a></h2>
+<p>使用預配置的 <a class="reference external" href="https://github.com/huangzhenming/k230-builder">k230-builder</a> 映象，內建全部工具鏈、repo、genimage 及所有編譯依賴。前提條件僅需安裝 Docker。</p>
+<section id="id3">
+<h3>前提條件<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>安裝 Docker</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># Ubuntu/Debian</span>
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>docker.io
+sudo<span class="w"> </span>usermod<span class="w"> </span>-aG<span class="w"> </span>docker<span class="w"> </span><span class="nv">$USER</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>newgrp<span class="w"> </span>docker
+</pre></div>
+</div>
+<p>其他系統參考 <a class="reference external" href="https://docs.docker.com/engine/install/">Docker 官方文件</a>。</p>
+</li>
+<li><p><strong>配置 Gitee SSH 金鑰</strong>（程式碼下載需要）
+在 <a class="reference external" href="https://gitee.com">Gitee</a> 註冊賬號並<a class="reference external" href="https://gitee.com/profile/sshkeys">新增 SSH 公鑰</a>。</p></li>
+<li><p><strong>配置 Git 使用者資訊</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.email<span class="w"> </span><span class="s2">&quot;you@example.com&quot;</span>
+git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>user.name<span class="w"> </span><span class="s2">&quot;Your Name&quot;</span>
+</pre></div>
+</div>
+</li>
+</ul>
+</section>
+<section id="k230">
+<h3>安裝 k230 命令<a class="headerlink" href="#k230" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://www.kendryte.com/misc/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>bash
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+</pre></div>
+</div>
+<p>安裝後執行 <code class="docutils literal notranslate"><span class="pre">k230</span> <span class="pre">pull</span></code> 拉取 Docker 映象（首次耗時取決於網路，約 1GB+）。</p>
+</section>
+<section id="id4">
+<h3>快速開始<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1) 创建工作目录</span>
+mkdir<span class="w"> </span>-p<span class="w"> </span>~/canmv_k230<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/canmv_k230
+
+<span class="c1"># 2) 拉取 docker 镜像</span>
+k230<span class="w"> </span>pull
+
+<span class="c1"># 3) 下载工具链（仅需首次执行一次）</span>
+k230<span class="w"> </span>download-toolchains<span class="w"> </span>TC1<span class="w"> </span>TC3
+
+<span class="c1"># 4) 下载代码（容器内置 repo，自动挂载宿主 SSH 密钥）</span>
+<span class="c1"># 从 Gitee 下载（推荐国内用户，需 SSH 密钥）</span>
+k230<span class="w"> </span>repo<span class="w"> </span>init<span class="w"> </span>-u<span class="w"> </span>git@gitee.com:canmv-k230/manifest.git<span class="w"> </span>--repo-url<span class="o">=</span>git@gitee.com:canmv-k230/git-repo.git
+
+<span class="c1"># 从 GitHub 下载（国际用户）</span>
+<span class="c1"># k230 repo init -u https://github.com/canmv-k230/manifest --repo-url=https://github.com/canmv-k230/git-repo.git --repo-branch stable</span>
+
+k230<span class="w"> </span>repo<span class="w"> </span>sync<span class="w"> </span>-j<span class="k">$(</span>nproc<span class="k">)</span>
+
+<span class="c1"># 5) 选择板级配置并编译</span>
+k230<span class="w"> </span>make<span class="w"> </span>list-def<span class="w">                      </span><span class="c1"># 查看所有板级配置</span>
+k230<span class="w"> </span>make<span class="w"> </span>k230_canmv_01studio_defconfig<span class="w"> </span><span class="c1"># 选择目标板子</span>
+k230<span class="w"> </span>make
+
+<span class="c1"># 6) 查看输出镜像</span>
+ls<span class="w"> </span>-lh<span class="w"> </span>output/k230_canmv_01studio_defconfig/images/
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>常用命令<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>k230<span class="w"> </span>list-toolchains<span class="w">                  </span><span class="c1"># 查看可用工具链列表</span>
+k230<span class="w"> </span>make<span class="w">                             </span><span class="c1"># 编译（增量构建）</span>
+k230<span class="w"> </span>make<span class="w"> </span>list-def<span class="w">                    </span><span class="c1"># 查看所有板级配置</span>
+k230<span class="w"> </span>make<span class="w"> </span>menuconfig<span class="w">                  </span><span class="c1"># 交互式配置</span>
+k230<span class="w"> </span>bash<span class="w">                             </span><span class="c1"># 进入容器终端</span>
+k230<span class="w"> </span>repo<span class="w"> </span>sync<span class="w"> </span>-j<span class="k">$(</span>nproc<span class="k">)</span><span class="w">             </span><span class="c1"># 更新代码</span>
+k230<span class="w"> </span>pull<span class="w">                             </span><span class="c1"># 更新 k230-builder 镜像</span>
+</pre></div>
+</div>
+</section>
+<section id="git-ssh">
+<h3>Git 與 SSH<a class="headerlink" href="#git-ssh" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">k230</span></code> 自動掛載宿主 <code class="docutils literal notranslate"><span class="pre">~/.ssh</span></code> 和 <code class="docutils literal notranslate"><span class="pre">~/.gitconfig</span></code> 到容器，<code class="docutils literal notranslate"><span class="pre">repo</span> <span class="pre">init</span></code> / <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">clone</span></code> 直接可用，無需額外配置。</p>
+</section>
+<section id="id6">
+<h3>宿主機網路受限<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<p>如果 ghcr.io 不可達（國內常見），<code class="docutils literal notranslate"><span class="pre">k230</span></code> 自動切換 <code class="docutils literal notranslate"><span class="pre">registry.kendryte.com</span></code> 映象源。手動指定版本：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">K230_BUILDER_TAG</span><span class="o">=</span>dev<span class="w"> </span>k230<span class="w"> </span>make
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils">
+<section id="id7">
+<h2>直接本機編譯<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<blockquote>
+<div><p>推薦使用 Docker 編譯。僅在無法使用 Docker 時，參考以下手動搭建流程。</p>
+</div></blockquote>
+<section id="id8">
+<h3>系統要求<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h3>
+<ul class="simple">
+<li><p><strong>作業系統</strong>：Ubuntu 20.04 LTS (x86_64)</p></li>
+<li><p><strong>記憶體</strong>：≥ 2GB</p></li>
+<li><p><strong>磁碟</strong>：≥ 10GB</p></li>
+</ul>
+</section>
+<section id="apt">
+<h3>配置 APT 源（可選，推薦國內使用者）<a class="headerlink" href="#apt" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>cp<span class="w"> </span>/etc/apt/sources.list<span class="w"> </span>/etc/apt/sources_bak.list
+sudo<span class="w"> </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">&quot;s/archive.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g&quot;</span><span class="w"> </span>/etc/apt/sources.list
+sudo<span class="w"> </span>sed<span class="w"> </span>-i<span class="w"> </span><span class="s2">&quot;s/security.ubuntu.com/mirrors.tuna.tsinghua.edu.cn/g&quot;</span><span class="w"> </span>/etc/apt/sources.list
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+</pre></div>
+</div>
+</section>
+<section id="id9">
+<h3>安裝系統依賴<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo<span class="w"> </span>dpkg<span class="w"> </span>--add-architecture<span class="w"> </span>i386
+sudo<span class="w"> </span>apt<span class="w"> </span>update
+sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> </span>--no-install-recommends<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>sudo<span class="w"> </span>vim<span class="w"> </span>wget<span class="w"> </span>curl<span class="w"> </span>git<span class="w"> </span>git-lfs<span class="w"> </span>openssh-client<span class="w"> </span>net-tools<span class="w"> </span>sed<span class="w"> </span>tzdata<span class="w"> </span>expect<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>mtd-utils<span class="w"> </span>inetutils-ping<span class="w"> </span>locales<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>make<span class="w"> </span>cmake<span class="w"> </span>binutils<span class="w"> </span>build-essential<span class="w"> </span>gcc<span class="w"> </span>g++<span class="w"> </span>bash<span class="w"> </span>patch<span class="w"> </span>perl<span class="w"> </span>tar<span class="w"> </span>cpio<span class="w"> </span>unzip<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>rsync<span class="w"> </span>file<span class="w"> </span>bc<span class="w"> </span>dosfstools<span class="w"> </span>mtools<span class="w"> </span>bison<span class="w"> </span>flex<span class="w"> </span>autoconf<span class="w"> </span>automake<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>python3<span class="w"> </span>python3-pip<span class="w"> </span>python3-dev<span class="w"> </span>python-is-python3<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>lib32z1<span class="w"> </span>scons<span class="w"> </span>libncurses5-dev<span class="w"> </span>fakeroot<span class="w"> </span>pigz<span class="w"> </span>tree<span class="w"> </span>doxygen<span class="w"> </span>gawk<span class="w"> </span>pkg-config<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>libyaml-dev<span class="w"> </span>libconfuse-dev<span class="w"> </span>libssl-dev<span class="w"> </span>libc6-dev-i386<span class="w"> </span>libncurses5:i386
+sudo<span class="w"> </span>apt<span class="w"> </span>clean
+</pre></div>
+</div>
+</section>
+<section id="python">
+<h3>配置 Python 環境<a class="headerlink" href="#python" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip3<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>global.index-url<span class="w"> </span>https://pypi.tuna.tsinghua.edu.cn/simple
+pip3<span class="w"> </span>install<span class="w"> </span>-U<span class="w"> </span>pyyaml<span class="w"> </span>pycryptodome<span class="w"> </span>gmssl<span class="w"> </span>jsonschema<span class="w"> </span>jinja2
+</pre></div>
+</div>
+</section>
+<section id="repo">
+<h3>安裝 repo 工具<a class="headerlink" href="#repo" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/.bin
+curl<span class="w"> </span>https://storage.googleapis.com/git-repo-downloads/repo<span class="w"> </span>&gt;<span class="w"> </span>~/.bin/repo
+chmod<span class="w"> </span>a+rx<span class="w"> </span>~/.bin/repo
+<span class="nb">echo</span><span class="w"> </span><span class="s1">&#39;export PATH=&quot;$HOME/.bin:$PATH&quot;&#39;</span><span class="w"> </span>&gt;&gt;<span class="w"> </span>~/.bashrc
+<span class="nb">source</span><span class="w"> </span>~/.bashrc
+</pre></div>
+</div>
+</section>
+<section id="id10">
+<h3>下載程式碼與編譯<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>-p<span class="w"> </span>~/canmv_k230<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>~/canmv_k230
+
+<span class="c1"># 从 Gitee 下载（推荐国内用户，需 SSH 密钥）</span>
+repo<span class="w"> </span>init<span class="w"> </span>-u<span class="w"> </span>git@gitee.com:canmv-k230/manifest.git<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--repo-url<span class="o">=</span>git@gitee.com:canmv-k230/git-repo.git
+
+<span class="c1"># 从 GitHub 下载（国际用户）</span>
+<span class="c1"># repo init -u https://github.com/canmv-k230/manifest \</span>
+<span class="c1">#   --repo-url=https://github.com/canmv-k230/git-repo.git --repo-branch stable</span>
+
+repo<span class="w"> </span>sync<span class="w"> </span>-j<span class="w"> </span><span class="k">$(</span>nproc<span class="k">)</span>
+
+<span class="c1"># 下载工具链（首次一次）</span>
+make<span class="w"> </span>dl_toolchain
+
+<span class="c1"># 选择板级配置并编译</span>
+make<span class="w"> </span>k230_canmv_01studio_defconfig
+<span class="nb">time</span><span class="w"> </span>make
+</pre></div>
+</div>
+</section>
+</section>
+<hr class="docutils">
+<section id="id11">
+<h2>編譯輸出<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h2>
+<p>編譯完成後，映象檔案將生成在 <code class="docutils literal notranslate"><span class="pre">output/&lt;defconfig&gt;/images/</span></code> 目錄下。</p>
+<p>常見檔案：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">*.img</span></code>：SD 卡燒錄或命令列燒錄</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">*.kdimg</span></code>：K230BurningTool USB 燒錄或 OTA 升級</p></li>
+</ul>
+</section>
+<hr class="docutils">
+<section id="id12">
+<h2>常見問題<a class="headerlink" href="#id12" title="此标题的永久链接">#</a></h2>
+<section id="id13">
+<h3><code class="docutils literal notranslate"><span class="pre">k230</span></code> 命令未找到<a class="headerlink" href="#id13" title="此标题的永久链接">#</a></h3>
+<p>執行 <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">~/.bashrc</span></code> 或重新登入終端。確認 <code class="docutils literal notranslate"><span class="pre">~/.local/bin</span></code> 在 <code class="docutils literal notranslate"><span class="pre">$PATH</span></code> 中。</p>
+</section>
+<section id="repo-sync">
+<h3><code class="docutils literal notranslate"><span class="pre">repo</span> <span class="pre">sync</span></code> 失敗<a class="headerlink" href="#repo-sync" title="此标题的永久链接">#</a></h3>
+<ol class="arabic simple">
+<li><p>檢查網路連線，國內使用者使用 Gitee 倉庫</p></li>
+<li><p>重試：<code class="docutils literal notranslate"><span class="pre">k230</span> <span class="pre">repo</span> <span class="pre">sync</span> <span class="pre">-j4</span> <span class="pre">--fail-fast</span></code></p></li>
+<li><p>確認 Gitee SSH 金鑰已配置，<code class="docutils literal notranslate"><span class="pre">~/.ssh</span></code> 下存在對應私鑰</p></li>
+</ol>
+</section>
+<section id="id14">
+<h3>工具鏈下載失敗<a class="headerlink" href="#id14" title="此标题的永久链接">#</a></h3>
+<p>工具鏈儲存在 Docker Volume <code class="docutils literal notranslate"><span class="pre">k230_toolchains</span></code> 中，首次下載量較大，網路不穩定時可分批下載：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>k230<span class="w"> </span>download-toolchains<span class="w"> </span>TC1<span class="w">     </span><span class="c1"># 先下 TC1</span>
+k230<span class="w"> </span>download-toolchains<span class="w"> </span>TC3<span class="w">     </span><span class="c1"># 再下 TC3</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

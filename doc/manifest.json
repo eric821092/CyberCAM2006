@@ -1,0 +1,366 @@
+{
+  "source_root": "https://wiki.01studio.cc/docs/canmv_k230",
+  "generated_at_utc": "2026-10-09T09:54:43Z",
+  "pages_expected": 89,
+  "pages_written": 89,
+  "assets_referenced": 516,
+  "assets_downloaded_this_run": 0,
+  "pages": [
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230",
+      "file": "index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/adc",
+      "file": "basic_examples/adc/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/audio_play",
+      "file": "basic_examples/audio_play/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/chip_temp",
+      "file": "basic_examples/chip_temp/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/chipid",
+      "file": "basic_examples/chipid/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/file",
+      "file": "basic_examples/file/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/gpio_intro",
+      "file": "basic_examples/gpio_intro/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/key",
+      "file": "basic_examples/key/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/led",
+      "file": "basic_examples/led/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/pwm_beep",
+      "file": "basic_examples/pwm_beep/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/record",
+      "file": "basic_examples/record/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/rtc",
+      "file": "basic_examples/rtc/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/thread",
+      "file": "basic_examples/thread/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/timer",
+      "file": "basic_examples/timer/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/touchscreen",
+      "file": "basic_examples/touchscreen/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/uart",
+      "file": "basic_examples/uart/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/basic_examples/watchdog",
+      "file": "basic_examples/watchdog/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/car/intro",
+      "file": "car/intro/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/car/line_follow",
+      "file": "car/line_follow/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/car/motor",
+      "file": "car/motor/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/car/move",
+      "file": "car/move/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/diy",
+      "file": "diy/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/download",
+      "file": "download/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/getting_start/canmv_ide",
+      "file": "getting_start/canmv_ide/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/getting_start/file_system",
+      "file": "getting_start/file_system/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/getting_start/image",
+      "file": "getting_start/image/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/getting_start/power_supply",
+      "file": "getting_start/power_supply/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/getting_start/run_offline",
+      "file": "getting_start/run_offline/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/getting_start/vscode_ide",
+      "file": "getting_start/vscode_ide/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/gimbal/color_tracking",
+      "file": "gimbal/color_tracking/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/gimbal/face_tracking",
+      "file": "gimbal/face_tracking/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/gimbal/intro",
+      "file": "gimbal/intro/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/gimbal/pid",
+      "file": "gimbal/pid/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/gimbal/servo",
+      "file": "gimbal/servo/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/intro/bracket",
+      "file": "intro/bracket/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/intro/canmv_k230",
+      "file": "intro/canmv_k230/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/intro/module",
+      "file": "intro/module/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/ai_frame",
+      "file": "machine_vision/ai_vision/ai_frame/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/body/falldown_detection",
+      "file": "machine_vision/ai_vision/body/falldown_detection/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/body/person_detection",
+      "file": "machine_vision/ai_vision/body/person_detection/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/body/person_keypoint",
+      "file": "machine_vision/ai_vision/body/person_keypoint/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/face/face_detection",
+      "file": "machine_vision/ai_vision/face/face_detection/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/face/face_landmark",
+      "file": "machine_vision/ai_vision/face/face_landmark/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/face/face_mesh",
+      "file": "machine_vision/ai_vision/face/face_mesh/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/face/face_pose",
+      "file": "machine_vision/ai_vision/face/face_pose/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/face/face_recognition",
+      "file": "machine_vision/ai_vision/face/face_recognition/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/hand/hand_detection",
+      "file": "machine_vision/ai_vision/hand/hand_detection/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/hand/hand_keypoint_class",
+      "file": "machine_vision/ai_vision/hand/hand_keypoint_class/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/hand/hand_keypoint_det",
+      "file": "machine_vision/ai_vision/hand/hand_keypoint_det/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/license/license_det",
+      "file": "machine_vision/ai_vision/license/license_det/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/license/license_det_rec",
+      "file": "machine_vision/ai_vision/license/license_det_rec/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/object_detection",
+      "file": "machine_vision/ai_vision/object_detection/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/ocr_rec",
+      "file": "machine_vision/ai_vision/ocr_rec/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/self_learning",
+      "file": "machine_vision/ai_vision/self_learning/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/ai_vision/tracker",
+      "file": "machine_vision/ai_vision/tracker/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/camera",
+      "file": "machine_vision/camera/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/code/apriltag",
+      "file": "machine_vision/code/apriltag/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/code/barcode",
+      "file": "machine_vision/code/barcode/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/code/qr_code",
+      "file": "machine_vision/code/qr_code/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/color_recognition/count",
+      "file": "machine_vision/color_recognition/count/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/color_recognition/line_follow",
+      "file": "machine_vision/color_recognition/line_follow/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/color_recognition/mutli_color",
+      "file": "machine_vision/color_recognition/mutli_color/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/color_recognition/single_color",
+      "file": "machine_vision/color_recognition/single_color/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/find_blobs_rgb",
+      "file": "machine_vision/cv_lite/find_blobs_rgb/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/find_circles_rgb",
+      "file": "machine_vision/cv_lite/find_circles_rgb/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/find_edges_rgb",
+      "file": "machine_vision/cv_lite/find_edges_rgb/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/find_rects_corners_rgb",
+      "file": "machine_vision/cv_lite/find_rects_corners_rgb/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/find_rects_rgb",
+      "file": "machine_vision/cv_lite/find_rects_rgb/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/intro",
+      "file": "machine_vision/cv_lite/intro/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/pnp_blob",
+      "file": "machine_vision/cv_lite/pnp_blob/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/cv_lite/pnp_rect_corner",
+      "file": "machine_vision/cv_lite/pnp_rect_corner/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/display",
+      "file": "machine_vision/display/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/draw",
+      "file": "machine_vision/draw/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/image_detection/find_circles",
+      "file": "machine_vision/image_detection/find_circles/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/image_detection/find_edges",
+      "file": "machine_vision/image_detection/find_edges/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/image_detection/find_rects",
+      "file": "machine_vision/image_detection/find_rects/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/image_detection/find_segments",
+      "file": "machine_vision/image_detection/find_segments/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/image_detection/linear_regression_fast",
+      "file": "machine_vision/image_detection/linear_regression_fast/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/machine_vision/train",
+      "file": "machine_vision/train/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/network/ethernet",
+      "file": "network/ethernet/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/network/mqtt",
+      "file": "network/mqtt/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/network/socket",
+      "file": "network/socket/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/network/wifi_connect",
+      "file": "network/wifi_connect/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/python_learn",
+      "file": "python_learn/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/sensor_module/neopixel",
+      "file": "sensor_module/neopixel/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/sensor_module/pyMotors",
+      "file": "sensor_module/pyMotors/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/sensor_module/relay",
+      "file": "sensor_module/relay/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/sensor_module/servo",
+      "file": "sensor_module/servo/index.html"
+    },
+    {
+      "source": "https://wiki.01studio.cc/docs/canmv_k230/update",
+      "file": "update/index.html"
+    }
+  ]
+}

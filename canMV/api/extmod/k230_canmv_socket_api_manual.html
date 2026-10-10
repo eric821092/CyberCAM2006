@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_socket_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_socket_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="socket-api">
+<h1><code class="docutils literal notranslate"><span class="pre">socket</span></code> 模組 API 手冊<a class="headerlink" href="#socket-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>該模組封裝了 <code class="docutils literal notranslate"><span class="pre">socket</span></code> 庫，使用者可以透過呼叫 <code class="docutils literal notranslate"><span class="pre">socket</span></code> 庫進行網路應用程式開發。</p>
+</section>
+<section id="id2">
+<h2>示例<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># 配置 tcp/udp socket 调试工具</span>
+<span class="kn">import</span> <span class="nn">socket</span>
+<span class="kn">import</span> <span class="nn">time</span>
+
+<span class="n">PORT</span> <span class="o">=</span> <span class="mi">60000</span>
+
+<span class="k">def</span> <span class="nf">client</span><span class="p">():</span>
+    <span class="c1"># 获取 IP 地址及端口号</span>
+    <span class="n">ai</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">getaddrinfo</span><span class="p">(</span><span class="s2">&quot;10.100.228.5&quot;</span><span class="p">,</span> <span class="n">PORT</span><span class="p">)</span>
+    <span class="c1"># ai = socket.getaddrinfo(&quot;10.10.1.94&quot;, PORT)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;地址信息:&quot;</span><span class="p">,</span> <span class="n">ai</span><span class="p">)</span>
+    <span class="n">addr</span> <span class="o">=</span> <span class="n">ai</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;连接地址:&quot;</span><span class="p">,</span> <span class="n">addr</span><span class="p">)</span>
+    <span class="c1"># 创建 socket 对象</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">socket</span><span class="o">.</span><span class="n">socket</span><span class="p">(</span><span class="n">socket</span><span class="o">.</span><span class="n">AF_INET</span><span class="p">,</span> <span class="n">socket</span><span class="o">.</span><span class="n">SOCK_STREAM</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="c1"># 连接到指定地址</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">connect</span><span class="p">(</span><span class="n">addr</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">10</span><span class="p">):</span>
+        <span class="n">msg</span> <span class="o">=</span> <span class="s2">&quot;K230 TCP 客户端发送测试 </span><span class="si">{0}</span><span class="s2"> </span><span class="se">\r\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="c1"># 发送字符串数据</span>
+        <span class="nb">print</span><span class="p">(</span><span class="n">s</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">msg</span><span class="p">))</span>
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.2</span><span class="p">)</span>
+
+    <span class="c1"># 延时 1 秒后关闭 socket</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">s</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;结束&quot;</span><span class="p">)</span>
+
+<span class="c1"># 运行客户端程序</span>
+<span class="n">client</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="api">
+<h2>API 定義<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<p>詳見 <a class="reference external" href="https://docs.micropython.org/en/latest/library/socket.html">Micropython socket module</a></p>
+<section id="id3">
+<h3>建構函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>class</strong> socket.socket(<em>af=AF_INET</em>, <em>type=SOCK_STREAM</em>, <em>proto=IPPROTO_TCP</em>)</p>
+<p>建立一個新的套接字物件，使用指定的地址族（<code class="docutils literal notranslate"><span class="pre">af</span></code>）、套接字型別（<code class="docutils literal notranslate"><span class="pre">type</span></code>）和協議（<code class="docutils literal notranslate"><span class="pre">proto</span></code>）。通常，<strong>無需</strong>顯式指定 <code class="docutils literal notranslate"><span class="pre">proto</span></code> 引數，MicroPython 會根據 <code class="docutils literal notranslate"><span class="pre">type</span></code> 自動選擇相應的協議型別。示例：</p>
+<ul class="simple">
+<li><p>建立一個 TCP 流套接字：<code class="docutils literal notranslate"><span class="pre">socket(AF_INET,</span> <span class="pre">SOCK_STREAM)</span></code></p></li>
+<li><p>建立一個 UDP 資料包套接字：<code class="docutils literal notranslate"><span class="pre">socket(AF_INET,</span> <span class="pre">SOCK_DGRAM)</span></code></p></li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="id4">
+<h3>方法<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<ul>
+<li><p><strong>socket.close()</strong></p>
+<p>關閉套接字並釋放其相關資源。關閉後，所有對該套接字物件的操作將會失敗。協議支援時，遠端端會收到 EOF 指示。儘管套接字在被垃圾回收時會自動關閉，但建議在使用完後顯式呼叫 <code class="docutils literal notranslate"><span class="pre">close()</span></code> 方法。</p>
+</li>
+<li><p><strong>socket.bind(address)</strong></p>
+<p>將套接字繫結到指定的 IP 地址和埠。呼叫前確保套接字未被繫結。</p>
+</li>
+<li><p><strong>socket.listen([backlog])</strong></p>
+<p>使伺服器套接字開始監聽連線請求。<code class="docutils literal notranslate"><span class="pre">backlog</span></code> 指定等待連線的最大數目，最小為 0（小於 0 的值將視為 0），如果未指定，則使用系統預設值。</p>
+</li>
+<li><p><strong>socket.accept()</strong></p>
+<p>接受客戶端連線。此方法返回 <code class="docutils literal notranslate"><span class="pre">(conn,</span> <span class="pre">address)</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">conn</span></code> 是一個新套接字物件，可用於在該連線上傳送和接收資料，<code class="docutils literal notranslate"><span class="pre">address</span></code> 是客戶端的地址。</p>
+</li>
+<li><p><strong>socket.connect(address)</strong></p>
+<p>連線到指定的服務端套接字地址。</p>
+</li>
+<li><p><strong>socket.send(bytes)</strong></p>
+<p>向套接字傳送資料，套接字必須已連線。返回傳送的位元組數，這可能小於資料的總長度（即“短寫”情況）。</p>
+</li>
+<li><p><strong>socket.sendall(bytes)</strong></p>
+<p>向套接字傳送完整資料，套接字必須已連線。與 <code class="docutils literal notranslate"><span class="pre">send()</span></code> 不同，此方法會嘗試連續傳送所有資料，直至傳輸完成。該方法在非阻塞套接字上行為未定義，因此建議在 MicroPython 中使用 <code class="docutils literal notranslate"><span class="pre">write()</span></code> 方法。</p>
+</li>
+<li><p><strong>socket.recv(bufsize)</strong></p>
+<p>從套接字接收資料，返回接收到的資料位元組物件。<code class="docutils literal notranslate"><span class="pre">bufsize</span></code> 指定單次接收的最大位元組數。</p>
+</li>
+<li><p><strong>socket.sendto(bytes, address)</strong></p>
+<p>向未連線的套接字傳送資料，目標地址由 <code class="docutils literal notranslate"><span class="pre">address</span></code> 指定。</p>
+</li>
+<li><p><strong>socket.recvfrom(bufsize)</strong></p>
+<p>從未連線的套接字接收資料，返回 <code class="docutils literal notranslate"><span class="pre">(bytes,</span> <span class="pre">address)</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">bytes</span></code> 是接收到的資料，<code class="docutils literal notranslate"><span class="pre">address</span></code> 是傳送資料的源地址。</p>
+</li>
+<li><p><strong>socket.setsockopt(level, optname, value)</strong></p>
+<p>設定套接字選項。<code class="docutils literal notranslate"><span class="pre">value</span></code> 可以是整數或位元組類物件。</p>
+</li>
+<li><p><strong>socket.settimeout(value)</strong></p>
+<p>設定套接字操作的超時時間（以秒為單位）。<code class="docutils literal notranslate"><span class="pre">value</span></code> 可以是一個正數、零或 <code class="docutils literal notranslate"><span class="pre">None</span></code>。若超時，操作將引發 <code class="docutils literal notranslate"><span class="pre">OSError</span></code>。在非阻塞模式下，設定 <code class="docutils literal notranslate"><span class="pre">value</span></code> 為零；在阻塞模式下，設定為 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+</li>
+<li><p><strong>socket.setblocking(flag)</strong></p>
+<p>設定套接字的阻塞模式。<code class="docutils literal notranslate"><span class="pre">flag</span></code> 為 <code class="docutils literal notranslate"><span class="pre">False</span></code> 時為非阻塞模式，為 <code class="docutils literal notranslate"><span class="pre">True</span></code> 時為阻塞模式。</p>
+</li>
+<li><p><strong>socket.makefile(mode=’rb’, buffering=0)</strong></p>
+<p>返回與套接字關聯的檔案物件。僅支援二進位制模式（如 <code class="docutils literal notranslate"><span class="pre">rb</span></code>、<code class="docutils literal notranslate"><span class="pre">wb</span></code> 和 <code class="docutils literal notranslate"><span class="pre">rwb</span></code>），<code class="docutils literal notranslate"><span class="pre">buffering</span></code> 引數在 MicroPython 中被忽略。</p>
+</li>
+<li><p><strong>socket.read([size])</strong></p>
+<p>從套接字讀取資料，返回位元組物件。若未指定 <code class="docutils literal notranslate"><span class="pre">size</span></code>，則讀取所有可用資料，直至 EOF。</p>
+</li>
+<li><p><strong>socket.readinto(buf[, nbytes])</strong></p>
+<p>將資料讀取到 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 中，若指定 <code class="docutils literal notranslate"><span class="pre">nbytes</span></code>，則讀取最多 <code class="docutils literal notranslate"><span class="pre">nbytes</span></code> 位元組，否則讀取 <code class="docutils literal notranslate"><span class="pre">len(buf)</span></code> 位元組。</p>
+</li>
+<li><p><strong>socket.readline()</strong></p>
+<p>從套接字讀取一行資料，返回位元組物件。</p>
+</li>
+<li><p><strong>socket.write(buf)</strong></p>
+<p>將 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 中的資料寫入套接字。儘量寫入所有資料，但對於非阻塞套接字，可能只寫入部分資料。</p>
+</li>
+<li><p><strong>socket.error</strong></p>
+<p>在 MicroPython 中未定義 <code class="docutils literal notranslate"><span class="pre">socket.error</span></code> 異常，直接使用 <code class="docutils literal notranslate"><span class="pre">OSError</span></code>。</p>
+</li>
+</ul>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_uart_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_uart_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="uart-api">
+<h1><code class="docutils literal notranslate"><span class="pre">UART</span></code> 模組 API 手冊<a class="headerlink" href="#uart-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>K230 內部整合了五個 UART（通用非同步收發傳輸器）硬體模組，其中 UART0 被小核 SH 佔用，UART3 被大核 SH 佔用，剩餘的 UART1、UART2 和 UART4 可供使用者使用。UART 的 I/O 配置可參考 IOMUX 模組。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>物理連線 UART 引腳前，必須確認開發板對應 I/O 域使用 <strong>1.8 V</strong> 還是 <strong>3.3 V</strong>，確保外部裝置電平匹配，禁止接入 5 V UART 訊號。不要使用文件所示的劣質 CH340G 模組。接線要求、禁用模組圖片及電壓檢查方法見 <a class="reference internal" href="../../example/peripheral/uart.html"><span class="std std-doc">串列埠電平與轉接模組安全</span></a>。</p>
+</div>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<p>UART 類位於 <code class="docutils literal notranslate"><span class="pre">machine</span></code> 模組中。</p>
+<section id="id2">
+<h3>示例程式碼<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">UART</span>
+
+<span class="c1"># 配置 UART1: 波特率 115200, 8 位数据位, 无奇偶校验, 1 个停止位</span>
+<span class="n">u1</span> <span class="o">=</span> <span class="n">UART</span><span class="p">(</span><span class="n">UART</span><span class="o">.</span><span class="n">UART1</span><span class="p">,</span> <span class="n">baudrate</span><span class="o">=</span><span class="mi">115200</span><span class="p">,</span> <span class="n">bits</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">EIGHTBITS</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">PARITY_NONE</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">STOPBITS_ONE</span><span class="p">)</span>
+
+<span class="c1"># 写入数据到 UART</span>
+<span class="n">u1</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;UART1 test&quot;</span><span class="p">)</span>
+
+<span class="c1"># 从 UART 读取数据</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">u1</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+
+<span class="c1"># 读取一行数据</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">u1</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+
+<span class="c1"># 将数据读入字节缓冲区</span>
+<span class="n">b</span> <span class="o">=</span> <span class="nb">bytearray</span><span class="p">(</span><span class="mi">8</span><span class="p">)</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">u1</span><span class="o">.</span><span class="n">readinto</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
+
+<span class="c1"># 释放 UART 资源</span>
+<span class="n">u1</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id3">
+<h3>建構函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">uart</span> <span class="o">=</span> <span class="n">UART</span><span class="p">(</span><span class="nb">id</span><span class="p">,</span> <span class="n">baudrate</span><span class="o">=</span><span class="mi">115200</span><span class="p">,</span> <span class="n">bits</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">EIGHTBITS</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">PARITY_NONE</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">STOPBITS_ONE</span><span class="p">,</span> <span class="n">timeout</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">id</span></code>: UART 模組編號，有效值為 <code class="docutils literal notranslate"><span class="pre">UART1</span></code>、<code class="docutils literal notranslate"><span class="pre">UART2</span></code>、<code class="docutils literal notranslate"><span class="pre">UART4</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">baudrate</span></code>: UART 波特率，可選引數，預設值為 115200。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bits</span></code>: 每個字元的資料位數，有效值為 <code class="docutils literal notranslate"><span class="pre">FIVEBITS</span></code>、<code class="docutils literal notranslate"><span class="pre">SIXBITS</span></code>、<code class="docutils literal notranslate"><span class="pre">SEVENBITS</span></code>、<code class="docutils literal notranslate"><span class="pre">EIGHTBITS</span></code>，可選引數，預設值為 <code class="docutils literal notranslate"><span class="pre">EIGHTBITS</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">parity</span></code>: 奇偶校驗，有效值為 <code class="docutils literal notranslate"><span class="pre">PARITY_NONE</span></code>、<code class="docutils literal notranslate"><span class="pre">PARITY_ODD</span></code>、<code class="docutils literal notranslate"><span class="pre">PARITY_EVEN</span></code>，可選引數，預設值為 <code class="docutils literal notranslate"><span class="pre">PARITY_NONE</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">stop</span></code>: 停止位數，有效值為 <code class="docutils literal notranslate"><span class="pre">STOPBITS_ONE</span></code>、<code class="docutils literal notranslate"><span class="pre">STOPBITS_TWO</span></code>，可選引數，預設值為 <code class="docutils literal notranslate"><span class="pre">STOPBITS_ONE</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">timeout</span></code>: 讀資料超時，單位為 <code class="docutils literal notranslate"><span class="pre">ms</span></code></p></li>
+</ul>
+</section>
+<section id="init">
+<h3><code class="docutils literal notranslate"><span class="pre">init</span></code> 方法<a class="headerlink" href="#init" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">UART</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">baudrate</span><span class="o">=</span><span class="mi">115200</span><span class="p">,</span> <span class="n">bits</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">EIGHTBITS</span><span class="p">,</span> <span class="n">parity</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">PARITY_NONE</span><span class="p">,</span> <span class="n">stop</span><span class="o">=</span><span class="n">UART</span><span class="o">.</span><span class="n">STOPBITS_ONE</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>配置 UART 引數。</p>
+<p><strong>引數</strong></p>
+<p>參考建構函式。</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="read">
+<h3><code class="docutils literal notranslate"><span class="pre">read</span></code> 方法<a class="headerlink" href="#read" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">UART</span><span class="o">.</span><span class="n">read</span><span class="p">([</span><span class="n">nbytes</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>讀取字元。如果指定了 <code class="docutils literal notranslate"><span class="pre">nbytes</span></code>，則最多讀取該數量的位元組；否則，將儘可能多地讀取資料。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">nbytes</span></code>: 最多讀取的位元組數，可選引數。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回一個包含讀取位元組的位元組物件。</p>
+</section>
+<section id="readline">
+<h3><code class="docutils literal notranslate"><span class="pre">readline</span></code> 方法<a class="headerlink" href="#readline" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">UART</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>讀取一行資料，並以換行符結束。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>返回一個包含讀取位元組的位元組物件。</p>
+</section>
+<section id="readinto">
+<h3><code class="docutils literal notranslate"><span class="pre">readinto</span></code> 方法<a class="headerlink" href="#readinto" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">UART</span><span class="o">.</span><span class="n">readinto</span><span class="p">(</span><span class="n">buf</span><span class="p">[,</span> <span class="n">nbytes</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>將位元組讀取到 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 中。如果指定了 <code class="docutils literal notranslate"><span class="pre">nbytes</span></code>，則最多讀取該數量的位元組；否則，最多讀取 <code class="docutils literal notranslate"><span class="pre">len(buf)</span></code> 數量的位元組。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buf</span></code>: 一個緩衝區物件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">nbytes</span></code>: 最多讀取的位元組數，可選引數。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回讀取並存入 <code class="docutils literal notranslate"><span class="pre">buf</span></code> 的位元組數。</p>
+</section>
+<section id="write">
+<h3><code class="docutils literal notranslate"><span class="pre">write</span></code> 方法<a class="headerlink" href="#write" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">UART</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>將位元組緩衝區寫入 UART。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">buf</span></code>: 一個緩衝區物件。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回寫入的位元組數。</p>
+</section>
+<section id="deinit">
+<h3><code class="docutils literal notranslate"><span class="pre">deinit</span></code> 方法<a class="headerlink" href="#deinit" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">UART</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>釋放 UART 資源。</p>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

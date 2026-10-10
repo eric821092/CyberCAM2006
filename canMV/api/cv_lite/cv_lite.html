@@ -1,0 +1,2911 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/cv_lite/cv_lite.html">https://www.kendryte.com/k230_canmv/zh/main/api/cv_lite/cv_lite.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="cv-lite-api">
+<h1><code class="docutils literal notranslate"><span class="pre">cv_lite</span></code> 模組 API 手冊<a class="headerlink" href="#cv-lite-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">cv_lite</span></code> 模組是針對某些特定任務在底層基於 <code class="docutils literal notranslate"><span class="pre">OpenCV</span></code> 實現的輕量影象處理模組，提供了一些常見任務的加速版本方法，作為 <code class="docutils literal notranslate"><span class="pre">openmv</span></code> 的 <code class="docutils literal notranslate"><span class="pre">image</span></code>模組中方法的<strong>補充</strong>。需要注意的是，<strong>它並不是<code class="docutils literal notranslate"><span class="pre">opencv</span></code>庫，僅提供部分任務的加速版本</strong>。</p>
+<p>針對<code class="docutils literal notranslate"><span class="pre">cv_lite</span></code>模組中的常見格式，這裡給出說明：</p>
+<ul class="simple">
+<li><p>輸入資料格式：<code class="docutils literal notranslate"><span class="pre">ulab.numpy.ndarray</span></code>型別，一般透過<code class="docutils literal notranslate"><span class="pre">image.to_numpy_ref()</span></code>獲取。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ulab.numpy.ndarray</span></code>型別轉換回<code class="docutils literal notranslate"><span class="pre">image</span></code>例項型別，一般使用<code class="docutils literal notranslate"><span class="pre">img</span> <span class="pre">=</span> <span class="pre">image.Image(image_width,</span> <span class="pre">image_height,</span> <span class="pre">image.GRAYSCALE,alloc=image.ALLOC_REF,</span> <span class="pre">data=np_data)</span></code>實現，注意image型別和資料量是否滿足。</p></li>
+<li><p>前面兩條內容沒有重新分配記憶體，使用的是同一塊記憶體，耗時不長。</p></li>
+<li><p>rgb888格式資料和openmv的<code class="docutils literal notranslate"><span class="pre">image</span></code>模組混合使用，可以使用<code class="docutils literal notranslate"><span class="pre">to_rgb565()</span></code>將其轉換使用。</p></li>
+</ul>
+<div class="admonition- admonition">
+<p class="admonition-title">注意</p>
+<p>請燒錄daliy_build韌體實現cv_lite支援：https://kendryte-download.canaan-creative.com/developer/releases/canmv_k230_micropython/daily_build/</p>
+</div>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<section id="grayscale-find-blobs">
+<h3>grayscale_find_blobs<a class="headerlink" href="#grayscale-find-blobs" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在灰度影象中查詢blob（連通區域），返回blob的位置資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為灰度圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="n">threshold</span> <span class="o">=</span> <span class="p">[</span><span class="mi">230</span><span class="p">,</span> <span class="mi">255</span><span class="p">]</span>   <span class="c1"># 二值化阈值范围（亮区域）/ Threshold range for binarization</span>
+<span class="n">min_area</span> <span class="o">=</span> <span class="mi">10</span>            <span class="c1"># 最小目标面积 / Minimum area to keep</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 腐蚀核大小（可用于降噪）/ Erosion kernel size</span>
+
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取图像数据引用</span>
+
+<span class="c1"># 执行灰度图二值连通域检测</span>
+<span class="n">blobs</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">grayscale_find_blobs</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span><span class="n">threshold</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">threshold</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">min_area</span><span class="p">,</span> <span class="n">kernel_size</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_min</p></td>
+<td><p>二值化閾值最小值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>threshold_max</p></td>
+<td><p>二值化閾值最大值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>min_area</p></td>
+<td><p>最小區域面積，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>kernel_size</p></td>
+<td><p>核大小，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>blobs</p></td>
+<td><p>blob位置資訊列表，每4個元素為一個blob的位置資訊，包括位置x、y、w、h</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/grayscale_find_blobs.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-find-blobs">
+<h3>rgb888_find_blobs<a class="headerlink" href="#rgb888-find-blobs" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中查詢blob（連通區域），返回blob的位置資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="n">threshold</span> <span class="o">=</span> <span class="p">[</span><span class="mi">120</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">50</span><span class="p">]</span>
+
+<span class="n">min_area</span> <span class="o">=</span> <span class="mi">100</span>    <span class="c1"># 最小色块面积 / Minimum blob area</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">1</span>   <span class="c1"># 腐蚀膨胀核大小（用于预处理）/ Kernel size for morphological ops</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用</span>
+
+<span class="c1"># 调用 cv_lite 扩展进行色块检测，返回 [x, y, w, h, ...] 列表</span>
+<span class="n">blobs</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_blobs</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">min_area</span><span class="p">,</span> <span class="n">kernel_size</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold</p></td>
+<td><p>二值化閾值範圍，list型別，包括R、G、B三個通道的閾值範圍</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>min_area</p></td>
+<td><p>最小區域面積，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>核大小，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>blobs</p></td>
+<td><p>blob位置資訊列表，每4個元素為一個blob的位置資訊，包括位置x、y、w、h</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_find_blobs.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="grayscale-find-circles">
+<h3>grayscale_find_circles<a class="headerlink" href="#grayscale-find-circles" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在灰度影象中查詢圓，返回圓的位置資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為灰度圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 霍夫圆检测参数 / Hough circle detection parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">dp</span> <span class="o">=</span> <span class="mi">1</span>            <span class="c1"># 累加器分辨率比 / Inverse ratio of resolution</span>
+<span class="n">minDist</span> <span class="o">=</span> <span class="mi">20</span>      <span class="c1"># 圆心最小距离 / Minimum distance between centers</span>
+<span class="n">param1</span> <span class="o">=</span> <span class="mi">80</span>       <span class="c1"># Canny 高阈值 / Upper threshold for Canny edge detector</span>
+<span class="n">param2</span> <span class="o">=</span> <span class="mi">20</span>       <span class="c1"># 累加器阈值 / Accumulator threshold for center detection</span>
+<span class="n">minRadius</span> <span class="o">=</span> <span class="mi">10</span>    <span class="c1"># 最小圆半径 / Minimum radius to detect</span>
+<span class="n">maxRadius</span> <span class="o">=</span> <span class="mi">50</span>    <span class="c1"># 最大圆半径 / Maximum radius to detect</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取图像的 ndarray 引用 / Get image data reference</span>
+
+<span class="c1"># 检测圆形 / Detect circles using Hough Transform</span>
+<span class="c1"># 返回格式：[x1, y1, r1, x2, y2, r2, ...]</span>
+<span class="n">circles</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">grayscale_find_circles</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span><span class="n">dp</span><span class="p">,</span> <span class="n">minDist</span><span class="p">,</span><span class="n">param1</span><span class="p">,</span> <span class="n">param2</span><span class="p">,</span>
+<span class="n">minRadius</span><span class="p">,</span> <span class="n">maxRadius</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>dp</p></td>
+<td><p>累加器解析度比，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>minDist</p></td>
+<td><p>圓心最小距離，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>param1</p></td>
+<td><p>Canny 高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>param2</p></td>
+<td><p>累加器閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>minRadius</p></td>
+<td><p>最小圓半徑，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>maxRadius</p></td>
+<td><p>最大圓半徑，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>circles</p></td>
+<td><p>圓資訊列表，每3個元素為一個圓的資訊，包括位置x、y、r</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/grayscale_find_circles.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-find-circles">
+<h3>rgb888_find_circles<a class="headerlink" href="#rgb888-find-circles" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中查詢圓，返回圓的位置資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 霍夫圆检测参数 / Hough Circle parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">dp</span> <span class="o">=</span> <span class="mi">1</span>           <span class="c1"># 累加器分辨率与图像分辨率的反比 / Inverse ratio of accumulator resolution</span>
+<span class="n">minDist</span> <span class="o">=</span> <span class="mi">30</span>     <span class="c1"># 检测到的圆心最小距离 / Minimum distance between detected centers</span>
+<span class="n">param1</span> <span class="o">=</span> <span class="mi">80</span>      <span class="c1"># Canny边缘检测高阈值 / Higher threshold for Canny edge detection</span>
+<span class="n">param2</span> <span class="o">=</span> <span class="mi">20</span>      <span class="c1"># 霍夫变换圆心检测阈值 / Threshold for center detection in accumulator</span>
+<span class="n">minRadius</span> <span class="o">=</span> <span class="mi">10</span>   <span class="c1"># 检测圆最小半径 / Minimum circle radius</span>
+<span class="n">maxRadius</span> <span class="o">=</span> <span class="mi">50</span>   <span class="c1"># 检测圆最大半径 / Maximum circle radius</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用</span>
+
+<span class="c1"># 调用 cv_lite 扩展的霍夫圆检测函数，返回圆参数列表 [x, y, r, ...]</span>
+<span class="n">circles</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_circles</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">dp</span><span class="p">,</span> <span class="n">minDist</span><span class="p">,</span> <span class="n">param1</span><span class="p">,</span> <span class="n">param2</span><span class="p">,</span> <span class="n">minRadius</span><span class="p">,</span> <span class="n">maxRadius</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>dp</p></td>
+<td><p>累加器解析度與影象解析度的反比，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>minDist</p></td>
+<td><p>檢測到的圓心最小距離，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>param1</p></td>
+<td><p>Canny邊緣檢測高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>param2</p></td>
+<td><p>霍夫變換圓心檢測閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>minRadius</p></td>
+<td><p>檢測圓最小半徑，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>maxRadius</p></td>
+<td><p>檢測圓最大半徑，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>circles</p></td>
+<td><p>圓資訊列表，每3個元素為一個圓的資訊，包括位置x、y、r</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_find_circles.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="grayscale-find-rectangles">
+<h3>grayscale_find_rectangles<a class="headerlink" href="#grayscale-find-rectangles" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在灰度影象中查詢矩形，返回矩形的位置資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為灰度圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 矩形检测可调参数 / Adjustable rectangle detection parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">canny_thresh1</span>      <span class="o">=</span> <span class="mi">50</span>        <span class="c1"># Canny 边缘检测低阈值 / Canny low threshold</span>
+<span class="n">canny_thresh2</span>      <span class="o">=</span> <span class="mi">150</span>       <span class="c1"># Canny 边缘检测高阈值 / Canny high threshold</span>
+<span class="n">approx_epsilon</span>     <span class="o">=</span> <span class="mf">0.04</span>      <span class="c1"># 多边形拟合精度比例（越小拟合越精确）/ Polygon approximation accuracy</span>
+<span class="n">area_min_ratio</span>     <span class="o">=</span> <span class="mf">0.001</span>     <span class="c1"># 最小面积比例（相对于图像总面积）/ Min area ratio</span>
+<span class="n">max_angle_cos</span>      <span class="o">=</span> <span class="mf">0.3</span>       <span class="c1"># 最大角度余弦（越小越接近矩形）/ Max cosine of angle between edges</span>
+<span class="n">gaussian_blur_size</span> <span class="o">=</span> <span class="mi">5</span>         <span class="c1"># 高斯模糊核尺寸（奇数）/ Gaussian blur kernel size</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>
+
+<span class="c1"># 调用底层矩形检测函数</span>
+<span class="c1"># 返回格式：[x0, y0, w0, h0, x1, y1, w1, h1, ...]</span>
+<span class="n">rects</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">grayscale_find_rectangles</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">canny_thresh1</span><span class="p">,</span> <span class="n">canny_thresh2</span><span class="p">,</span>
+    <span class="n">approx_epsilon</span><span class="p">,</span>
+    <span class="n">area_min_ratio</span><span class="p">,</span>
+    <span class="n">max_angle_cos</span><span class="p">,</span>
+    <span class="n">gaussian_blur_size</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>canny_thresh1</p></td>
+<td><p>Canny 邊緣檢測低閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>canny_thresh2</p></td>
+<td><p>Canny 邊緣檢測高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>approx_epsilon</p></td>
+<td><p>多邊形擬合精度比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>area_min_ratio</p></td>
+<td><p>最小面積比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>max_angle_cos</p></td>
+<td><p>最大角度餘弦，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>gaussian_blur_size</p></td>
+<td><p>高斯模糊核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rects</p></td>
+<td><p>矩形位置資訊列表，每4個元素為一個矩形的位置資訊，包括位置x、y、w、h</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/grayscale_find_rectangles.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="grayscale-find-rectangles-with-corners">
+<h3>grayscale_find_rectangles_with_corners<a class="headerlink" href="#grayscale-find-rectangles-with-corners" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在灰度影象中查詢矩形，返回矩形的座標位置和角點座標。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為灰度圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 矩形检测可调参数 / Adjustable rectangle detection parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">canny_thresh1</span>      <span class="o">=</span> <span class="mi">50</span>        <span class="c1"># Canny 边缘检测低阈值 / Canny low threshold</span>
+<span class="n">canny_thresh2</span>      <span class="o">=</span> <span class="mi">150</span>       <span class="c1"># Canny 边缘检测高阈值 / Canny high threshold</span>
+<span class="n">approx_epsilon</span>     <span class="o">=</span> <span class="mf">0.04</span>      <span class="c1"># 多边形拟合精度比例（越小拟合越精确）/ Polygon approximation accuracy</span>
+<span class="n">area_min_ratio</span>     <span class="o">=</span> <span class="mf">0.001</span>     <span class="c1"># 最小面积比例（相对于图像总面积）/ Min area ratio</span>
+<span class="n">max_angle_cos</span>      <span class="o">=</span> <span class="mf">0.3</span>       <span class="c1"># 最大角度余弦（越小越接近矩形）/ Max cosine of angle between edges</span>
+<span class="n">gaussian_blur_size</span> <span class="o">=</span> <span class="mi">5</span>         <span class="c1"># 高斯模糊核尺寸（奇数）/ Gaussian blur kernel size</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>
+
+<span class="c1"># 调用底层矩形检测函数</span>
+<span class="c1"># 返回格式：[[x0, y0, w0, h0, c1.x, c1.y, c2.x, c2.y, c3.x, c3.y, c4,x, c4.y], [x1, y1, w1, h1,c1.x, c1.y, c2.x, c2.y, c3.x, c3.y, c4,x, c4.y], ...]</span>
+<span class="n">rects</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">grayscale_find_rectangles_with_corners</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">canny_thresh1</span><span class="p">,</span> <span class="n">canny_thresh2</span><span class="p">,</span>
+    <span class="n">approx_epsilon</span><span class="p">,</span>
+    <span class="n">area_min_ratio</span><span class="p">,</span>
+    <span class="n">max_angle_cos</span><span class="p">,</span>
+    <span class="n">gaussian_blur_size</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>canny_thresh1</p></td>
+<td><p>Canny 邊緣檢測低閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>canny_thresh2</p></td>
+<td><p>Canny 邊緣檢測高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>approx_epsilon</p></td>
+<td><p>多邊形擬合精度比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>area_min_ratio</p></td>
+<td><p>最小面積比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>max_angle_cos</p></td>
+<td><p>最大角度餘弦，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>gaussian_blur_size</p></td>
+<td><p>高斯模糊核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rects</p></td>
+<td><p>矩形位置資訊列表，每個元素為一個列表包含一個矩形的座標位置和角點座標共12個數值</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/grayscale_find_rectangles_with_corners.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-find-rectangles">
+<h3>rgb888_find_rectangles<a class="headerlink" href="#rgb888-find-rectangles" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中查詢矩形，返回矩形的位置資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 可调参数（建议调试时调整）/ Adjustable parameters (recommended for tuning)</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">canny_thresh1</span>       <span class="o">=</span> <span class="mi">50</span>        <span class="c1"># Canny 边缘检测低阈值 / Canny edge low threshold</span>
+<span class="n">canny_thresh2</span>       <span class="o">=</span> <span class="mi">150</span>       <span class="c1"># Canny 边缘检测高阈值 / Canny edge high threshold</span>
+<span class="n">approx_epsilon</span>      <span class="o">=</span> <span class="mf">0.04</span>      <span class="c1"># 多边形拟合精度（比例） / Polygon approximation precision (ratio)</span>
+<span class="n">area_min_ratio</span>      <span class="o">=</span> <span class="mf">0.001</span>     <span class="c1"># 最小面积比例（0~1） / Minimum area ratio (0~1)</span>
+<span class="n">max_angle_cos</span>       <span class="o">=</span> <span class="mf">0.5</span>       <span class="c1"># 最大角余弦（值越小越接近矩形） / Max cosine of angle (smaller closer to rectangle)</span>
+<span class="n">gaussian_blur_size</span>  <span class="o">=</span> <span class="mi">5</span>         <span class="c1"># 高斯模糊核大小（奇数） / Gaussian blur kernel size (odd number)</span>
+
+<span class="c1"># 拍摄当前帧图像 / Capture current frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference</span>
+
+<span class="c1"># 调用底层矩形检测函数，返回矩形列表 [x0, y0, w0, h0, x1, y1, w1, h1, ...]</span>
+<span class="c1"># Call underlying rectangle detection function, returns list of rectangles [x, y, w, h, ...]</span>
+<span class="n">rects</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_rectangles</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">canny_thresh1</span><span class="p">,</span> <span class="n">canny_thresh2</span><span class="p">,</span>
+    <span class="n">approx_epsilon</span><span class="p">,</span>
+    <span class="n">area_min_ratio</span><span class="p">,</span>
+    <span class="n">max_angle_cos</span><span class="p">,</span>
+    <span class="n">gaussian_blur_size</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>canny_thresh1</p></td>
+<td><p>Canny 邊緣檢測低閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>canny_thresh2</p></td>
+<td><p>Canny 邊緣檢測高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>approx_epsilon</p></td>
+<td><p>多邊形擬合精度比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>area_min_ratio</p></td>
+<td><p>最小面積比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>max_angle_cos</p></td>
+<td><p>最大角度餘弦，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>gaussian_blur_size</p></td>
+<td><p>高斯模糊核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rects</p></td>
+<td><p>矩形位置資訊列表，每4個元素為一個矩形的位置資訊，包括位置x、y、w、h</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_find_rectangles.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-find-rectangles-with-corners">
+<h3>rgb888_find_rectangles_with_corners<a class="headerlink" href="#rgb888-find-rectangles-with-corners" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中查詢矩形，返回矩形的位置資訊和角點座標。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 可调参数（建议调试时调整）/ Adjustable parameters (recommended for tuning)</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">canny_thresh1</span>       <span class="o">=</span> <span class="mi">50</span>        <span class="c1"># Canny 边缘检测低阈值 / Canny edge low threshold</span>
+<span class="n">canny_thresh2</span>       <span class="o">=</span> <span class="mi">150</span>       <span class="c1"># Canny 边缘检测高阈值 / Canny edge high threshold</span>
+<span class="n">approx_epsilon</span>      <span class="o">=</span> <span class="mf">0.04</span>      <span class="c1"># 多边形拟合精度（比例） / Polygon approximation precision (ratio)</span>
+<span class="n">area_min_ratio</span>      <span class="o">=</span> <span class="mf">0.001</span>     <span class="c1"># 最小面积比例（0~1） / Minimum area ratio (0~1)</span>
+<span class="n">max_angle_cos</span>       <span class="o">=</span> <span class="mf">0.5</span>       <span class="c1"># 最大角余弦（值越小越接近矩形） / Max cosine of angle (smaller closer to rectangle)</span>
+<span class="n">gaussian_blur_size</span>  <span class="o">=</span> <span class="mi">5</span>         <span class="c1"># 高斯模糊核大小（奇数） / Gaussian blur kernel size (odd number)</span>
+
+<span class="c1"># 拍摄当前帧图像 / Capture current frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference</span>
+
+<span class="c1"># 调用底层矩形检测函数，</span>
+<span class="c1"># 返回矩形列表 [[x0, y0, w0, h0, c1.x, c1.y, c2.x, c2.y, c3.x, c3.y, c4,x, c4.y], [x1, y1, w1, h1,c1.x, c1.y, c2.x, c2.y, c3.x, c3.y, c4,x, c4.y], ...]</span>
+<span class="n">rects</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_rectangles_with_corners</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">canny_thresh1</span><span class="p">,</span> <span class="n">canny_thresh2</span><span class="p">,</span>
+    <span class="n">approx_epsilon</span><span class="p">,</span>
+    <span class="n">area_min_ratio</span><span class="p">,</span>
+    <span class="n">max_angle_cos</span><span class="p">,</span>
+    <span class="n">gaussian_blur_size</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>canny_thresh1</p></td>
+<td><p>Canny 邊緣檢測低閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>canny_thresh2</p></td>
+<td><p>Canny 邊緣檢測高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>approx_epsilon</p></td>
+<td><p>多邊形擬合精度比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>area_min_ratio</p></td>
+<td><p>最小面積比例，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>max_angle_cos</p></td>
+<td><p>最大角度餘弦，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>gaussian_blur_size</p></td>
+<td><p>高斯模糊核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>rects</p></td>
+<td><p>矩形位置資訊列表，每個元素為一個列表包含一個矩形的座標位置和角點座標共12個數值</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_find_rectangles_with_corners.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="grayscale-find-edges">
+<h3>grayscale_find_edges<a class="headerlink" href="#grayscale-find-edges" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在灰度影象中查詢邊緣，返回邊緣檢測的影象ulab.numpy.ndarray資料,可在返回資料基礎上建立image例項。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為灰度圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 边缘检测参数 / Canny edge detection thresholds</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">threshold1</span> <span class="o">=</span> <span class="mi">50</span>  <span class="c1"># 低阈值 / Lower threshold</span>
+<span class="n">threshold2</span> <span class="o">=</span> <span class="mi">80</span>  <span class="c1"># 高阈值 / Upper threshold</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 ndarray 引用 / Get ndarray reference</span>
+
+<span class="c1"># 调用 cv_lite 扩展执行边缘检测 / Perform edge detection</span>
+<span class="c1"># 返回灰度边缘图像 ndarray / Returns edge image ndarray</span>
+<span class="n">edge_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">grayscale_find_edges</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">threshold1</span><span class="p">,</span> <span class="n">threshold2</span><span class="p">)</span>
+
+<span class="c1"># 包装边缘图像用于显示 / Wrap ndarray as image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">edge_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold1</p></td>
+<td><p>低閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>threshold2</p></td>
+<td><p>高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>edge_np</p></td>
+<td><p>邊緣檢測後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/grayscale_find_edges.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-find-edges">
+<h3>rgb888_find_edges<a class="headerlink" href="#rgb888-find-edges" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中查詢邊緣，返回邊緣檢測的ulab.numpy.ndarray影象資料，可在此資料上建立image例項。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 边缘检测参数 / Canny edge detection thresholds</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">threshold1</span> <span class="o">=</span> <span class="mi">50</span>  <span class="c1"># 低阈值 / Lower threshold</span>
+<span class="n">threshold2</span> <span class="o">=</span> <span class="mi">80</span>  <span class="c1"># 高阈值 / Upper threshold</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用</span>
+
+<span class="c1"># 调用 cv_lite 扩展的边缘检测函数，返回灰度边缘图 ndarray</span>
+<span class="n">edge_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_edges</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">threshold1</span><span class="p">,</span> <span class="n">threshold2</span><span class="p">)</span>
+
+<span class="c1"># 构造灰度图像对象用于显示</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span> <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">edge_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold1</p></td>
+<td><p>低閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>threshold2</p></td>
+<td><p>高閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>edge_np</p></td>
+<td><p>邊緣檢測後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_find_edges.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="grayscale-threshold-binary">
+<h3>grayscale_threshold_binary<a class="headerlink" href="#grayscale-threshold-binary" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在灰度影象中進行二值化處理，返回二值化後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為灰度圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 二值化参数设置 / Binary threshold parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">thresh</span> <span class="o">=</span> <span class="mi">130</span>   <span class="c1"># 阈值 / Threshold value</span>
+<span class="n">maxval</span> <span class="o">=</span> <span class="mi">255</span>   <span class="c1"># 最大值，二值化后白色像素值 / Max value for white pixels</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 ndarray 引用 / Get ndarray reference</span>
+
+<span class="c1"># 调用 cv_lite 扩展进行二值化处理</span>
+<span class="c1"># 返回二值化后的灰度图 ndarray / Returns binary image ndarray</span>
+<span class="n">binary_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">grayscale_threshold_binary</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">thresh</span><span class="p">,</span> <span class="n">maxval</span><span class="p">)</span>
+
+<span class="c1"># 构造用于显示的灰度图像对象 / Wrap ndarray as grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">binary_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>thresh</p></td>
+<td><p>閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>maxval</p></td>
+<td><p>最大值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>binary_np</p></td>
+<td><p>二值化後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/grayscale_threshold_binary.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-threshold-binary">
+<h3>rgb888_threshold_binary<a class="headerlink" href="#rgb888-threshold-binary" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中進行二值化處理，返回二值化後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 二值化参数设置 / Binary threshold parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">thresh</span> <span class="o">=</span> <span class="mi">130</span>   <span class="c1"># 阈值 / Threshold value</span>
+<span class="n">maxval</span> <span class="o">=</span> <span class="mi">255</span>   <span class="c1"># 最大值，二值化后白色像素值 / Max value for white pixels</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 ndarray 引用 / Get ndarray reference</span>
+
+<span class="c1"># 调用二值化接口（返回 ndarray）/ Call binary threshold function (returns ndarray)</span>
+<span class="n">binary_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_threshold_binary</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">thresh</span><span class="p">,</span> <span class="n">maxval</span><span class="p">)</span>
+
+<span class="c1"># 构造灰度图像用于显示 / Construct grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">binary_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>thresh</p></td>
+<td><p>閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>maxval</p></td>
+<td><p>最大值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>binary_np</p></td>
+<td><p>二值化後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_threshold_binary.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-adjust-exposure">
+<h3>rgb888_adjust_exposure<a class="headerlink" href="#rgb888-adjust-exposure" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中調整曝光度，返回撥整後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 曝光增益因子（&lt;1 降低亮度，&gt;1 增加亮度）/ Exposure gain factor</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">exposure_gain</span> <span class="o">=</span> <span class="mf">2.5</span>          <span class="c1"># 推荐范围 0.2 ~ 3.0；1.0 表示无增益 / Recommended range: 0.2~3.0, 1.0 = no gain</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像数据引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 调用 cv_lite 模块进行曝光调节 / Apply exposure adjustment using cv_lite module</span>
+<span class="n">exposed_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_adjust_exposure</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">exposure_gain</span><span class="p">)</span>
+
+<span class="c1"># 包装图像用于显示 / Wrap processed image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">exposed_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>exposure_gain</p></td>
+<td><p>曝光增益因子，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>exposed_np</p></td>
+<td><p>調整曝光度後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_adjust_exposure.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-adjust-exposure-fast">
+<h3>rgb888_adjust_exposure_fast<a class="headerlink" href="#rgb888-adjust-exposure-fast" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中快速調整曝光度，返回撥整後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。該方法是上面使用軟體曝光的加速版本。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 曝光调节参数 / Exposure gain parameter</span>
+<span class="c1"># exposure_gain: 曝光增益因子，范围建议 0.2 ~ 3.0</span>
+<span class="c1"># 小于 1.0 为减弱曝光（变暗），大于 1.0 为增强曝光（变亮）</span>
+<span class="c1"># exposure_gain &lt; 1.0: darker, &gt; 1.0: brighter</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">exposure_gain</span> <span class="o">=</span> <span class="mf">2.5</span>  <span class="c1"># 示例：增强亮度 1.5 倍 / Example: brighten image by 1.5x</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像引用 / Get RGB888 ndarray (HWC)</span>
+
+<span class="c1"># 使用 cv_lite 模块进行曝光调整 / Apply exposure gain using cv_lite</span>
+<span class="n">exposed_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_adjust_exposure_fast</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">exposure_gain</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像用于显示 / Wrap processed image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">exposed_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>exposure_gain</p></td>
+<td><p>曝光增益因子，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>exposed_np</p></td>
+<td><p>調整曝光度後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_adjust_exposure_fast.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-white-balance-gray-world-fast">
+<h3>rgb888_white_balance_gray_world_fast<a class="headerlink" href="#rgb888-white-balance-gray-world-fast" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中使用灰度世界演算法快速進行白平衡，返回白平衡後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。該方法是上面使用軟體白平衡的加速版本。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 使用 cv_lite 进行加速灰度世界白平衡处理</span>
+<span class="c1"># Apply fast gray world white balance</span>
+<span class="n">balanced_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_white_balance_gray_world_fast</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">)</span>
+
+<span class="c1"># 包装图像用于显示 / Wrap processed image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span><span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">balanced_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>balanced_np</p></td>
+<td><p>白平衡後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_white_balance_gray_world_fast.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-white-balance-gray-world-fast-ex">
+<h3>rgb888_white_balance_gray_world_fast_ex<a class="headerlink" href="#rgb888-white-balance-gray-world-fast-ex" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中使用灰度世界演算法快速進行白平衡，返回白平衡後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。該方法是上面方法的引數可調版本。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 设置白平衡参数 / White balance parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">gain_clip</span> <span class="o">=</span> <span class="mf">2.5</span>             <span class="c1"># 增益限制系数，防止偏色 / Gain limit to prevent color blowout</span>
+<span class="n">brightness_boost</span> <span class="o">=</span> <span class="mf">1.25</span>     <span class="c1"># 亮度增强系数 / Global brightness boost</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 使用 cv_lite 进行加速灰度世界白平衡处理（可调参数）</span>
+<span class="c1"># Apply fast gray world white balance with tunable parameters</span>
+<span class="n">balanced_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_white_balance_gray_world_fast_ex</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">gain_clip</span><span class="p">,</span>
+    <span class="n">brightness_boost</span>
+<span class="p">)</span>
+
+<span class="c1"># 包装图像用于显示 / Wrap processed image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">balanced_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>gain_clip</p></td>
+<td><p>增益限制係數，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>brightness_boost</p></td>
+<td><p>亮度增強係數，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>balanced_np</p></td>
+<td><p>白平衡後的影象資料，ulab.numpy.ndarray型別，可在此資料上建立image例項用於顯示</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_white_balance_gray_world_fast_ex.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-white-balance-white-patch">
+<h3>rgb888_white_balance_white_patch<a class="headerlink" href="#rgb888-white-balance-white-patch" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中使用白色補丁演算法進行白平衡，返回白平衡後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># 拍摄一帧图像</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># RGB888 原始图像（ulab ndarray）</span>
+
+<span class="c1"># 调用 cv_lite 扩展模块进行白色补丁白平衡</span>
+<span class="n">balanced_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_white_balance_white_patch</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">)</span>
+
+<span class="c1"># 构造 RGB888 显示图像</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">balanced_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>balanced_np</p></td>
+<td><p>白平衡後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_white_balance_white_patch.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-white-balance-white-patch-ex">
+<h3>rgb888_white_balance_white_patch_ex<a class="headerlink" href="#rgb888-white-balance-white-patch-ex" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中使用白色補丁演算法進行白平衡，返回白平衡後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。該方法是上面方法的引數可調版本。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span>  <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 白平衡参数 / White balance config</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">top_percent</span> <span class="o">=</span> <span class="mf">5.0</span>          <span class="c1"># 用于白点估计的最亮像素百分比 / Top N% brightest pixels used for white patch</span>
+<span class="n">gain_clip</span> <span class="o">=</span> <span class="mf">2.5</span>            <span class="c1"># 最大增益限制 / Limit gain to avoid over-brightening</span>
+<span class="n">brightness_boost</span> <span class="o">=</span> <span class="mf">1.1</span>     <span class="c1"># 提亮因子 / Global brightness scaling</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture one frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取图像数据引用（ulab ndarray）</span>
+
+<span class="c1"># 执行白点白平衡处理 / Apply white patch white balance with parameters</span>
+<span class="n">balanced_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_white_balance_white_patch_ex</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">top_percent</span><span class="p">,</span>
+    <span class="n">gain_clip</span><span class="p">,</span>
+    <span class="n">brightness_boost</span>
+<span class="p">)</span>
+
+<span class="c1"># 包装图像用于显示 / Wrap balanced image as displayable image object</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">balanced_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>top_percent</p></td>
+<td><p>用於白點估計的最亮畫素百分比，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>gain_clip</p></td>
+<td><p>最大增益限制，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>brightness_boost</p></td>
+<td><p>提亮因子，float型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>balanced_np</p></td>
+<td><p>白平衡後的影象資料，ulab.numpy.ndarray型別，在此資料上建立image例項用於顯示</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_white_balance_white_patch_ex.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-erode">
+<h3>rgb888_erode<a class="headerlink" href="#rgb888-erode" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中進行腐蝕操作，返回腐蝕後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 腐蚀算法参数设置 / Erosion parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># 卷积核尺寸（必须为奇数，如 3, 5, 7）/ Kernel size (must be odd)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 腐蚀迭代次数 / Number of erosion passes</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>   <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold for binarization (0 = Otsu)</span>
+
+<span class="c1"># 获取一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 应用腐蚀操作（自动转换为灰度后进行） / Apply erosion (converts RGB to gray internally)</span>
+<span class="n">eroded_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_erode</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">threshold_value</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像用于显示（灰度格式） / Wrap eroded grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">eroded_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>腐蝕迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>eroded_np</p></td>
+<td><p>腐蝕後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_erode.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-dilate">
+<h3>rgb888_dilate<a class="headerlink" href="#rgb888-dilate" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中進行膨脹操作，返回膨脹後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 膨胀算法参数设置 / Dilation parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># 卷积核尺寸 / Kernel size (推荐为奇数，但部分实现支持偶数)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 膨胀迭代次数 / Number of dilation passes</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>   <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold for binarization (0 = Otsu)</span>
+
+<span class="c1"># 获取一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference</span>
+
+<span class="c1"># 应用膨胀操作（内部先转换为灰度再膨胀）/ Apply dilation (converts RGB to gray internally)</span>
+<span class="n">result_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_dilate</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">threshold_value</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像用于显示（灰度格式） / Wrap dilated grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">result_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>膨脹迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>dilated_np</p></td>
+<td><p>膨脹後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_dilate.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-open">
+<h3>rgb888_open<a class="headerlink" href="#rgb888-open" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行開運算，返回開運算後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 开操作参数设置 / Opening parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># 卷积核尺寸（应为奇数）/ Kernel size (should be odd)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 操作迭代次数 / Number of morphological passes</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>   <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold for binarization (0 = Otsu)</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 执行开操作（先腐蚀再膨胀）/ Apply opening (erode then dilate)</span>
+<span class="n">open_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_open</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">threshold_value</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造灰度图像对象用于显示 / Wrap processed grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">open_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>開運算迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>opened_np</p></td>
+<td><p>開運算後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_open.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-close">
+<h3>rgb888_close<a class="headerlink" href="#rgb888-close" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行閉運算，返回閉運算後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 闭操作参数设置 / Closing parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># 卷积核尺寸（建议为奇数）/ Kernel size (recommended odd)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 操作迭代次数 / Number of morphological passes</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>   <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold for binarization (0 = Otsu)</span>
+
+<span class="c1"># 获取图像帧 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 应用闭操作（先膨胀后腐蚀）/ Apply closing (dilate then erode)</span>
+<span class="n">closed_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_close</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">threshold_value</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像对象（灰度图）用于显示 / Wrap processed grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">closed_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>閉運算迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>closed_np</p></td>
+<td><p>閉運算後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_close.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-tophat">
+<h3>rgb888_tophat<a class="headerlink" href="#rgb888-tophat" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行頂帽運算，返回頂帽運算後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 顶帽运算参数设置 / Top-Hat parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># 卷积核尺寸（建议为奇数）/ Kernel size (recommended odd)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 运算迭代次数 / Number of morphological passes</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>   <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold for binarization (0 = Otsu)</span>
+
+<span class="c1"># 获取一帧图像并转换为 ndarray / Capture a frame and convert to ndarray</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>
+
+<span class="c1"># 执行顶帽运算 / Apply Top-Hat operation</span>
+<span class="c1"># 顶帽 = 原图 - 开运算结果 / Top-Hat = Original - Opening</span>
+<span class="n">tophat_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_tophat</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">threshold_value</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像对象并显示 / Wrap result as image and display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">tophat_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>頂帽運算迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>tophat_np</p></td>
+<td><p>頂帽運算後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_tophat.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-blackhat">
+<h3>rgb888_blackhat<a class="headerlink" href="#rgb888-blackhat" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行黑帽運算，返回黑帽運算後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 黑帽运算参数设置 / Black-Hat parameters</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>         <span class="c1"># 卷积核尺寸（建议为奇数）/ Kernel size (recommended odd)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>          <span class="c1"># 运算迭代次数 / Number of morphological passes</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>   <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold for binarization (0 = Otsu)</span>
+
+<span class="c1"># 获取一帧图像并转换为 ndarray / Capture a frame and convert to ndarray</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>
+
+<span class="c1"># 执行黑帽运算 / Apply Black-Hat operation</span>
+<span class="c1"># 黑帽 = 闭运算 - 原图 / Black-Hat = Closing - Original</span>
+<span class="n">blackhat_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_blackhat</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span><span class="p">,</span>
+    <span class="n">iterations</span><span class="p">,</span>
+    <span class="n">threshold_value</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像对象并显示 / Wrap result as image and display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">blackhat_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>黑帽運算迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>blackhat_np</p></td>
+<td><p>黑帽運算後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_blackhat.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-gradient">
+<h3>rgb888_gradient<a class="headerlink" href="#rgb888-gradient" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行形態學梯度運算，返回形態學梯度後的單通道ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># ================================</span>
+<span class="c1"># 梯度操作参数 / Morphological Gradient parameters</span>
+<span class="c1"># ================================</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>        <span class="c1"># 卷积核尺寸（建议奇数）/ Kernel size (recommended odd)</span>
+<span class="n">iterations</span> <span class="o">=</span> <span class="mi">1</span>         <span class="c1"># 形态学迭代次数 / Morphology iterations</span>
+<span class="n">threshold_value</span> <span class="o">=</span> <span class="mi">100</span>  <span class="c1"># 二值化阈值（0=使用 Otsu 自动阈值）/ Threshold value (0=use Otsu)</span>
+
+<span class="c1"># 获取图像并转为 ndarray / Capture image and convert to ndarray</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>
+
+<span class="c1"># 调用梯度操作（Gradient = 膨胀 - 腐蚀）/ Call morphological gradient (dilate - erode)</span>
+<span class="n">gradient_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_gradient</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">kernel_size</span><span class="p">,</span> <span class="n">iterations</span><span class="p">,</span> <span class="n">threshold_value</span><span class="p">)</span>
+
+<span class="c1"># 构造灰度图像用于显示 / Construct grayscale image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">GRAYSCALE</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">gradient_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>iterations</p></td>
+<td><p>形態學迭代次數，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>threshold_value</p></td>
+<td><p>二值化閾值，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>gradient_np</p></td>
+<td><p>形態學梯度後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_gradient.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-mean-blur">
+<h3>rgb888_mean_blur<a class="headerlink" href="#rgb888-mean-blur" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行均值模糊，返回模糊後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 均值模糊核大小 / Mean blur kernel size</span>
+<span class="c1"># 必须为奇数，例如 3 / 5 / 7 / Must be odd: 3, 5, 7, etc.</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像引用 / Get RGB888 ndarray (HWC)</span>
+
+<span class="c1"># 应用均值模糊滤波 / Apply mean blur using cv_lite</span>
+<span class="n">mean_blur_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_mean_blur_fast</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像用于显示 / Wrap processed image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">mean_blur_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>mean_blur_np</p></td>
+<td><p>均值模糊後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_mean_blur.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-gaussian-blur">
+<h3>rgb888_gaussian_blur<a class="headerlink" href="#rgb888-gaussian-blur" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象進行高斯模糊，返回模糊後的ulab.numpy.ndarray影象資料，可在此資料上建立image例項用於顯示。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+<span class="kn">import</span> <span class="nn">image</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 高斯滤波核大小 / Gaussian blur kernel size</span>
+<span class="c1"># 必须为奇数，例如 3 / 5 / 7 / Must be odd: 3, 5, 7, etc.</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">kernel_size</span> <span class="o">=</span> <span class="mi">3</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像引用 / Get RGB888 ndarray (HWC)</span>
+
+<span class="c1"># 应用高斯模糊滤波 / Apply gaussian blur using cv_lite</span>
+<span class="n">gaussian_blur_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_gaussian_blur_fast</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span>
+    <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">kernel_size</span>
+<span class="p">)</span>
+
+<span class="c1"># 构造图像用于显示 / Wrap processed image for display</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">gaussian_blur_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，順序為[高，寬]，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用，ulab.numpy.ndarray型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>kernel_size</p></td>
+<td><p>卷積核尺寸，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>gaussian_blur_np</p></td>
+<td><p>高斯模糊後的影象資料，ulab.numpy.ndarray型別</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_gaussian_blur.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-calc-histogram">
+<h3>rgb888_calc_histogram<a class="headerlink" href="#rgb888-calc-histogram" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>計算RGB888影象的直方圖，返回直方圖資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="c1"># 拍摄一帧图像 / Capture a frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像引用 / Get RGB888 ndarray reference (HWC)</span>
+
+<span class="c1"># 使用 cv_lite 计算 RGB 直方图（返回 shape 为 3x256 的数组）</span>
+<span class="c1"># Calculate RGB888 histogram using cv_lite (3x256 array)</span>
+<span class="n">hist</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_calc_histogram</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，包括寬高，如[1920,1080]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>hist</p></td>
+<td><p>直方圖資料</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_calc_histogram.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-find-corners">
+<h3>rgb888_find_corners<a class="headerlink" href="#rgb888-find-corners" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>在RGB888影象中查詢影象中的角點，返回角點的座標。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">240</span><span class="p">,</span><span class="mi">320</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 可调参数（建议调试时调整）/ Adjustable parameters (recommended for tuning)</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">max_corners</span>       <span class="o">=</span> <span class="mi">20</span>        <span class="c1"># 最大角点数 / Maximum number of corners</span>
+<span class="n">quality_level</span>     <span class="o">=</span> <span class="mf">0.01</span>      <span class="c1"># Shi-Tomasi质量因子 / Corner quality factor (0.01 ~ 0.1)</span>
+<span class="n">min_distance</span>      <span class="o">=</span> <span class="mf">20.0</span>      <span class="c1"># 最小角点距离 / Minimum distance between corners</span>
+
+<span class="c1"># 拍摄当前帧图像 / Capture current frame</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 ndarray 引用 / Get RGB888 ndarray reference</span>
+
+<span class="c1"># 调用角点检测函数，返回角点数组 [x0, y0, x1, y1, ...]</span>
+<span class="n">corners</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_corners</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">max_corners</span><span class="p">,</span>
+    <span class="n">quality_level</span><span class="p">,</span>
+    <span class="n">min_distance</span>
+<span class="p">)</span>
+
+<span class="c1"># 遍历角点数组，绘制角点 / Draw detected corners</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">corners</span><span class="p">),</span> <span class="mi">2</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">corners</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">corners</span><span class="p">[</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_circle</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">fill</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，包括寬高，如[240,320]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>max_corners</p></td>
+<td><p>最大角點數</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>quality_level</p></td>
+<td><p>Shi-Tomasi質量因子</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>min_distance</p></td>
+<td><p>最小距離</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>corners</p></td>
+<td><p>角點座標陣列，每兩個數表示一個角點的座標，如[x0,y0,x1,y1,…]</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_find_corners.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-undistort">
+<h3>rgb888_undistort<a class="headerlink" href="#rgb888-undistort" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>對RGB888影象使用攝像頭標定引數和畸變係數進行畸變矯正，提供了三個方法，包括預設畸變矯正、快速畸變矯正和最佳化相機矩陣畸變矯正。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span><span class="mi">640</span><span class="p">]</span> <span class="c1"># 高，宽</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 相机内参与畸变系数 / Camera intrinsics &amp; distortion</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">camera_matrix</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1601.79998</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">960.2537</span><span class="p">,</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1600.6784</span><span class="p">,</span> <span class="mf">496.5050</span><span class="p">,</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]</span>
+<span class="n">dist_coeffs</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.16096</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.73425</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01634</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.00896</span><span class="p">,</span> <span class="mf">0.41294</span><span class="p">]</span>
+<span class="n">dist_len</span><span class="o">=</span><span class="nb">len</span><span class="p">(</span><span class="n">dist_coeffs</span><span class="p">)</span>
+
+<span class="c1"># 获取图像帧</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>  <span class="c1"># 获取 RGB888 图像 ndarray 引用 (HWC)</span>
+
+<span class="c1"># 畸变校正</span>
+<span class="n">result_np</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_undistort</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span><span class="n">img_np</span><span class="p">,</span><span class="n">camera_matrix</span><span class="p">,</span><span class="n">dist_coeffs</span><span class="p">,</span><span class="n">dist_len</span><span class="p">)</span>
+<span class="c1"># 快速畸变校正</span>
+<span class="c1"># result_np = cv_lite.rgb888_undistort_fast(image_shape,img_np,camera_matrix,dist_coeffs,dist_len)</span>
+<span class="c1"># 带优化相机矩阵畸变校正</span>
+<span class="c1"># result_np = cv_lite.rgb888_undistort_new_cam_mat(image_shape,img_np,camera_matrix,dist_coeffs,dist_len)</span>
+
+<span class="c1"># 构造图像对象用于显示</span>
+<span class="n">img_out</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">image_shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">image_shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">image</span><span class="o">.</span><span class="n">RGB888</span><span class="p">,</span>
+                        <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">result_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，包括寬高，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>camera_matrix</p></td>
+<td><p>相機內參矩陣</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>dist_coeffs</p></td>
+<td><p>畸變係數</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>dist_len</p></td>
+<td><p>畸變係數長度</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>result_np</p></td>
+<td><p>畸變矯正後的影象資料，ulab.numpy.ndarray格式，可以在此資料基礎上建立image例項</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_undistort.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-pnp-distance">
+<h3>rgb888_pnp_distance<a class="headerlink" href="#rgb888-pnp-distance" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>已知ROI區域在真實世界中的尺寸和對應影象中的投影位置，結合相機內參，就能估算出相機與物體之間的相對位置，尤其是距離 Z。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span> <span class="mi">640</span><span class="p">]</span>  <span class="c1"># 图像高 x 宽 / Height x Width</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 相机内参与畸变系数 / Camera intrinsics and distortion</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">camera_matrix</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="mf">1601.79998</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">960.2537</span><span class="p">,</span>
+    <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1600.6784</span><span class="p">,</span> <span class="mf">496.5050</span><span class="p">,</span>
+    <span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span>
+<span class="p">]</span>
+<span class="n">dist_coeffs</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.16096</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.73425</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.01634</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.00896</span><span class="p">,</span> <span class="mf">0.41294</span><span class="p">]</span>
+<span class="n">dist_len</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dist_coeffs</span><span class="p">)</span>
+<span class="c1"># 实际 ROI 尺寸（单位：厘米）/ Real-world size of detected ROI (cm)</span>
+<span class="n">roi_width_real</span> <span class="o">=</span> <span class="mf">3.0</span>     <span class="c1"># 例如：色块宽 3cm / Blob width in real world</span>
+<span class="n">roi_height_real</span> <span class="o">=</span> <span class="mf">3.0</span>    <span class="c1"># 例如：色块高 3cm / Blob height in real world</span>
+<span class="n">roi</span> <span class="o">=</span> <span class="p">[</span><span class="mi">200</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">300</span><span class="p">,</span> <span class="mi">300</span><span class="p">]</span> <span class="c1"># xywh，可以换成检测到的区域</span>
+
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>          <span class="c1"># 拍摄一帧 / Capture one frame</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>      <span class="c1"># 获取图像 NumPy 引用 / Get NumPy reference to RGB data</span>
+
+<span class="c1"># 色块检测：返回多个色块 [x, y, w, h, ...] / Detect color blobs</span>
+<span class="n">blobs</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_find_blobs</span><span class="p">(</span><span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">min_area</span><span class="p">,</span> <span class="n">kernel_size</span><span class="p">)</span>
+
+<span class="c1"># 使用 PnP 估算距离 / Estimate distance via PnP</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_pnp_distance</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span> <span class="n">roi</span><span class="p">,</span>
+    <span class="n">camera_matrix</span><span class="p">,</span> <span class="n">dist_coeffs</span><span class="p">,</span> <span class="n">dist_len</span><span class="p">,</span>
+    <span class="n">roi_width_real</span><span class="p">,</span> <span class="n">roi_height_real</span>
+<span class="p">)</span>
+
+<span class="c1"># 绘制矩形与距离文字 / Draw bounding box and distance text</span>
+<span class="n">img</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">(</span><span class="n">roi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">roi</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">roi</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">roi</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="n">roi</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">roi</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">distance</span><span class="p">),</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，包括寬高，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>roi</p></td>
+<td><p>待估算距離的ROI區域，list型別，包括xywh</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>camera_matrix</p></td>
+<td><p>相機內參矩陣</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>dist_coeffs</p></td>
+<td><p>畸變係數</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>dist_len</p></td>
+<td><p>畸變係數長度</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>roi_width_real</p></td>
+<td><p>實際ROI寬度，單位cm</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>roi_height_real</p></td>
+<td><p>實際ROI高度，單位cm</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>distance</p></td>
+<td><p>估算距離，單位cm</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_pnp_distance.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+<section id="rgb888-pnp-distance-from-corners">
+<h3>rgb888_pnp_distance_from_corners<a class="headerlink" href="#rgb888-pnp-distance-from-corners" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>方法 rgb888_pnp_distance_from_corners 實現了基於 RGB888 影象的矩形目標自動識別與距離估算：它先對影象進行畸變校正與邊緣檢測，提取出最大的矩形輪廓並計算其四個角點，然後結合實際目標尺寸與攝像頭標定引數，透過 PnP 演算法解算目標到相機的三維距離，最終返回目標與相機之間的直線距離（單位為 cm），最小外接矩形和角點資訊。</p>
+<p><strong>語法</strong></p>
+<p>請保證Sensor配置的出圖為RGB888圖，否則會導致錯誤。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">cv_lite</span>
+
+<span class="n">image_shape</span> <span class="o">=</span> <span class="p">[</span><span class="mi">480</span><span class="p">,</span> <span class="mi">640</span><span class="p">]</span>  <span class="c1"># 图像高 x 宽 / Height x Width</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 相机参数</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">camera_matrix</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="mf">789.1207591978101</span><span class="p">,</span><span class="mf">0.0</span><span class="p">,</span><span class="mf">308.8211709453399</span><span class="p">,</span>
+    <span class="mf">0.0</span><span class="p">,</span><span class="mf">784.6402477892891</span><span class="p">,</span><span class="mf">220.80604393744628</span><span class="p">,</span>
+    <span class="mf">0.0</span><span class="p">,</span><span class="mf">0.0</span><span class="p">,</span><span class="mf">1.0</span>
+<span class="p">]</span>
+<span class="n">dist_coeffs</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mf">0.0032975761115662697</span><span class="p">,</span><span class="o">-</span><span class="mf">0.009984467065645562</span><span class="p">,</span><span class="o">-</span><span class="mf">0.01301691382446514</span><span class="p">,</span><span class="o">-</span><span class="mf">0.00805834837844004</span><span class="p">,</span><span class="o">-</span><span class="mf">1.063818733754765</span><span class="p">]</span>
+<span class="n">dist_len</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">dist_coeffs</span><span class="p">)</span>
+
+<span class="c1"># -------------------------------</span>
+<span class="c1"># 目标实际尺寸（单位 cm）</span>
+<span class="c1"># -------------------------------</span>
+<span class="n">obj_width_real</span> <span class="o">=</span> <span class="mf">20.1</span>
+<span class="n">obj_height_real</span> <span class="o">=</span> <span class="mf">28.9</span>
+
+<span class="c1"># 获取一帧RGB888图像</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">()</span>
+<span class="c1"># 处理成ulab.numpy.ndarray格式</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">img</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span>
+
+<span class="c1"># 距离估计（通过轮廓+PnP）返回格式[distance,[x,y,w,h],[[x1,y1],[x2,y2],[x3,y3],[x4,y4]]]</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">cv_lite</span><span class="o">.</span><span class="n">rgb888_pnp_distance_from_corners</span><span class="p">(</span>
+    <span class="n">image_shape</span><span class="p">,</span> <span class="n">img_np</span><span class="p">,</span>
+    <span class="n">camera_matrix</span><span class="p">,</span> <span class="n">dist_coeffs</span><span class="p">,</span> <span class="n">dist_len</span><span class="p">,</span>
+    <span class="n">obj_width_real</span><span class="p">,</span> <span class="n">obj_height_real</span>
+<span class="p">)</span>
+<span class="c1"># 距离</span>
+<span class="n">distance</span><span class="o">=</span><span class="n">res</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="c1"># 最小外接矩形xywh</span>
+<span class="n">rect</span><span class="o">=</span><span class="n">res</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<span class="c1"># 矩形角点坐标</span>
+<span class="n">corners</span><span class="o">=</span><span class="n">res</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+
+<span class="c1"># 如果距离估计成功</span>
+<span class="k">if</span> <span class="n">distance</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;Dist: </span><span class="si">%.2f</span><span class="s2">cm&quot;</span> <span class="o">%</span> <span class="n">distance</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">(</span><span class="n">rect</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">rect</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">rect</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">rect</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="n">corners</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="n">corners</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="n">corners</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="n">corners</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="n">corners</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="n">corners</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="n">corners</span><span class="p">[</span><span class="mi">3</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span><span class="n">corners</span><span class="p">[</span><span class="mi">3</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span><span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">,</span><span class="mi">255</span><span class="p">),</span><span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;No Rect Found&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>image_shape</p></td>
+<td><p>影象形狀，list型別，包括寬高，如[480,640]</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>img_np</p></td>
+<td><p>影象資料引用</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>camera_matrix</p></td>
+<td><p>相機內參矩陣</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>dist_coeffs</p></td>
+<td><p>畸變係數</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>dist_len</p></td>
+<td><p>畸變係數長度</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p>roi_width_real</p></td>
+<td><p>實際寬度，單位cm</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p>roi_height_real</p></td>
+<td><p>實際高度，單位cm</p></td>
+<td><p>輸入</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>res</p></td>
+<td><p>res[0]估算距離，單位cm，res[1]最小外接矩形xywh，res[2]矩形角點座標</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>示例</strong></p>
+<p>提供的示例位於<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/23-CV_Lite/rgb888_pnp_distance_from_corners.py</span></code>,請在K230 CanMV IDE中開啟執行。</p>
+</section>
+</section>
+<section id="id2">
+<h2>最佳化對比<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>上述一些方法和openmv方法在輸入為相同解析度的前提下，openmv處理RGB565的彩圖，cv_lite處理RGB888的彩圖，對處理效率進行對比，得到的幀率對比結果如下表所示，下述幀率僅在處理固定場景時進行對比，具體幀率會收到場景複雜程度限制，比如圓形的數量等的影響，請以具體場景測試為準。</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>任務</p></th>
+<th class="head"><p>輸入解析度</p></th>
+<th class="head"><p>cv_lite處理幀率（fps）</p></th>
+<th class="head"><p>openmv處理幀率（fps）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>灰度圖find_blobs</p></td>
+<td><p>480x640</p></td>
+<td><p>90</p></td>
+<td><p>57</p></td>
+</tr>
+<tr class="row-odd"><td><p>彩色圖find_blobs</p></td>
+<td><p>480x640</p></td>
+<td><p>80</p></td>
+<td><p>44</p></td>
+</tr>
+<tr class="row-even"><td><p>灰度圖find_circles</p></td>
+<td><p>480x640</p></td>
+<td><p>24</p></td>
+<td><p>1.2</p></td>
+</tr>
+<tr class="row-odd"><td><p>彩色圖find_circles</p></td>
+<td><p>480x640</p></td>
+<td><p>24</p></td>
+<td><p>1.2</p></td>
+</tr>
+<tr class="row-even"><td><p>灰度圖find_rectangles</p></td>
+<td><p>480x640</p></td>
+<td><p>40</p></td>
+<td><p>8</p></td>
+</tr>
+<tr class="row-odd"><td><p>彩色圖find_rectangles</p></td>
+<td><p>480x640</p></td>
+<td><p>38</p></td>
+<td><p>4.6</p></td>
+</tr>
+<tr class="row-even"><td><p>灰度圖find_edges</p></td>
+<td><p>480x640</p></td>
+<td><p>57</p></td>
+<td><p>11</p></td>
+</tr>
+<tr class="row-odd"><td><p>彩色圖find_edges</p></td>
+<td><p>480x640</p></td>
+<td><p>53</p></td>
+<td><p>僅支援灰度圖</p></td>
+</tr>
+<tr class="row-even"><td><p>灰度圖二值化</p></td>
+<td><p>480x640</p></td>
+<td><p>90</p></td>
+<td><p>90</p></td>
+</tr>
+<tr class="row-odd"><td><p>彩色圖二值化</p></td>
+<td><p>480x640</p></td>
+<td><p>90</p></td>
+<td><p>40</p></td>
+</tr>
+<tr class="row-even"><td><p>彩色圖均值濾波</p></td>
+<td><p>480x640</p></td>
+<td><p>26</p></td>
+<td><p>19</p></td>
+</tr>
+<tr class="row-odd"><td><p>彩色圖高斯濾波</p></td>
+<td><p>480x640</p></td>
+<td><p>12</p></td>
+<td><p>4</p></td>
+</tr>
+</tbody>
+</table>
+<p>除上述最佳化外，cv_lite還增加了使用軟體處理實現對RGB888影象的形態學操作、白平衡、曝光調整和RGB888影象直方圖統計的介面：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>任務</p></th>
+<th class="head"><p>輸入解析度</p></th>
+<th class="head"><p>cv_lite處理幀率（fps）</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>腐蝕</p></td>
+<td><p>480x640</p></td>
+<td><p>90</p></td>
+</tr>
+<tr class="row-odd"><td><p>膨脹</p></td>
+<td><p>480x640</p></td>
+<td><p>32</p></td>
+</tr>
+<tr class="row-even"><td><p>開運算</p></td>
+<td><p>480x640</p></td>
+<td><p>31</p></td>
+</tr>
+<tr class="row-odd"><td><p>閉運算</p></td>
+<td><p>480x640</p></td>
+<td><p>32</p></td>
+</tr>
+<tr class="row-even"><td><p>形態學梯度</p></td>
+<td><p>480x640</p></td>
+<td><p>12</p></td>
+</tr>
+<tr class="row-odd"><td><p>頂帽變換</p></td>
+<td><p>480x640</p></td>
+<td><p>12</p></td>
+</tr>
+<tr class="row-even"><td><p>黑帽變換</p></td>
+<td><p>480x640</p></td>
+<td><p>12</p></td>
+</tr>
+<tr class="row-odd"><td><p>灰度世界白平衡</p></td>
+<td><p>480x640</p></td>
+<td><p>47</p></td>
+</tr>
+<tr class="row-even"><td><p>白色patch白平衡</p></td>
+<td><p>480x640</p></td>
+<td><p>22</p></td>
+</tr>
+<tr class="row-odd"><td><p>曝光調整</p></td>
+<td><p>480x640</p></td>
+<td><p>65</p></td>
+</tr>
+<tr class="row-even"><td><p>RGB888影象直方圖統計</p></td>
+<td><p>480x640</p></td>
+<td><p>77</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition- admonition">
+<p class="admonition-title">注意</p>
+<p>上述方法作為openmv的補充，儘可能的對影象處理的一些常見任務進行最佳化，但是上述模組並不能代替openmv的image模組，您可以根據自己的任務將兩個模組結合使用。</p>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>

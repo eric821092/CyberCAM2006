@@ -1,0 +1,682 @@
+{
+  "source_root": "https://www.kendryte.com/k230_canmv/zh/main/",
+  "pages": [
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/quick_start.html",
+      "file": "quick_start.html",
+      "title": "CanMV-K230 快速入門指南#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/ai_dev_doc.html",
+      "file": "ai_dev_doc.html",
+      "title": "AI開發文件#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/ai2d_module_api_manual.html",
+      "file": "api/aidemo/ai2d_module_api_manual.html",
+      "title": "Ai2d 模組API手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/aibase_module_api_manual.html",
+      "file": "api/aidemo/aibase_module_api_manual.html",
+      "title": "AIBase 模組API手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/pipeline_module_api_manual.html",
+      "file": "api/aidemo/pipeline_module_api_manual.html",
+      "title": "Pipeline 模組API手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/utils_module_api_manual.html",
+      "file": "api/aidemo/utils_module_api_manual.html",
+      "title": "Utils 模組API手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/yolo_module_api_manual.html",
+      "file": "api/aidemo/yolo_module_api_manual.html",
+      "title": "YOLO 模組API手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/aidemo_libs.html",
+      "file": "api/aidemo_libs.html",
+      "title": "AI Demo#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/canmv_spec.html",
+      "file": "api/canmv_spec.html",
+      "title": "Micropython特有庫#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/cipher/k230_canmv_hashlib_api_manual.html",
+      "file": "api/cipher/k230_canmv_hashlib_api_manual.html",
+      "title": "uhashlib 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/cipher/k230_canmv_ucryptolib_api_manual.html",
+      "file": "api/cipher/k230_canmv_ucryptolib_api_manual.html",
+      "title": "Ucryptolib 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/cv_lite/cv_lite.html",
+      "file": "api/cv_lite/cv_lite.html",
+      "title": "cv_lite 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_network_api_manual.html",
+      "file": "api/extmod/k230_canmv_network_api_manual.html",
+      "title": "network 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_socket_api_manual.html",
+      "file": "api/extmod/k230_canmv_socket_api_manual.html",
+      "title": "socket 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/extmod/k230_canmv_uctypes_api_manual.html",
+      "file": "api/extmod/k230_canmv_uctypes_api_manual.html",
+      "title": "uctypes 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/extmod/usb_hid.html",
+      "file": "api/extmod/usb_hid.html",
+      "title": "usb_hid 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/extmod/usb_serial.html",
+      "file": "api/extmod/usb_serial.html",
+      "title": "USB Serial 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/image_video.html",
+      "file": "api/image_video.html",
+      "title": "影象多媒體#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/index.html",
+      "file": "api/index.html",
+      "title": "API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/lvgl/lvgl.html",
+      "file": "api/lvgl/lvgl.html",
+      "title": "LVGL 使用手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_adc_api_manual.html",
+      "file": "api/machine/k230_canmv_adc_api_manual.html",
+      "title": "ADC 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_fft_api_manual.html",
+      "file": "api/machine/k230_canmv_fft_api_manual.html",
+      "title": "FFT 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_fpioa_api_manual.html",
+      "file": "api/machine/k230_canmv_fpioa_api_manual.html",
+      "title": "FPIOA 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_i2c_api_manual.html",
+      "file": "api/machine/k230_canmv_i2c_api_manual.html",
+      "title": "I2C 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_i2c_slave_api_manual.html",
+      "file": "api/machine/k230_canmv_i2c_slave_api_manual.html",
+      "title": "I2C_Slave 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_led_api_manual.html",
+      "file": "api/machine/k230_canmv_led_api_manual.html",
+      "title": "neopixel 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_machine_api_manual.html",
+      "file": "api/machine/k230_canmv_machine_api_manual.html",
+      "title": "machine 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_otp_api_manual.html",
+      "file": "api/machine/k230_canmv_otp_api_manual.html",
+      "title": "OTP 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_pin_api_manual.html",
+      "file": "api/machine/k230_canmv_pin_api_manual.html",
+      "title": "Pin 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_pwm_api_manual.html",
+      "file": "api/machine/k230_canmv_pwm_api_manual.html",
+      "title": "PWM 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_rtc_api_manual.html",
+      "file": "api/machine/k230_canmv_rtc_api_manual.html",
+      "title": "RTC 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_spi_api_manual.html",
+      "file": "api/machine/k230_canmv_spi_api_manual.html",
+      "title": "SPI 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_spi_lcd_module_api.html",
+      "file": "api/machine/k230_canmv_spi_lcd_module_api.html",
+      "title": "SPI_LCD 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_timer_api_manual.html",
+      "file": "api/machine/k230_canmv_timer_api_manual.html",
+      "title": "Timer 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_touch_api_manual.html",
+      "file": "api/machine/k230_canmv_touch_api_manual.html",
+      "title": "TOUCH 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_uart_api_manual.html",
+      "file": "api/machine/k230_canmv_uart_api_manual.html",
+      "title": "UART 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_uart_periodic_tx_api_manual.html",
+      "file": "api/machine/k230_canmv_uart_periodic_tx_api_manual.html",
+      "title": "uart_periodic_tx 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_wdt_api_manual.html",
+      "file": "api/machine/k230_canmv_wdt_api_manual.html",
+      "title": "WDT 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_audio_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_audio_module_api_manual.html",
+      "title": "音訊模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_display_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_display_module_api_manual.html",
+      "title": "Display 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_media_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_media_module_api_manual.html",
+      "title": "媒體模組 API 手冊`#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_mp4_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_mp4_module_api_manual.html",
+      "title": "MP4 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_player_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_player_module_api_manual.html",
+      "title": "播放器模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_pm_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_pm_module_api_manual.html",
+      "title": "PM 模組API手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_rtsp_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_rtsp_module_api_manual.html",
+      "title": "RTSP 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_sensor_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_sensor_module_api_manual.html",
+      "title": "Sensor 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_vdec_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_vdec_module_api_manual.html",
+      "title": "VDEC模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_venc_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_venc_module_api_manual.html",
+      "title": "VENC 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_webrtc_module_api_manual.html",
+      "file": "api/mpp/k230_canmv_webrtc_module_api_manual.html",
+      "title": "webrtc 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/media_mjpeg.html",
+      "file": "api/mpp/media_mjpeg.html",
+      "title": "MJPEGEncoder 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/media_uvc.html",
+      "file": "api/mpp/media_uvc.html",
+      "title": "UVC 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/mpp/nonai2d_csc.html",
+      "file": "api/mpp/nonai2d_csc.html",
+      "title": "NONAI2D CSC 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/nncase.html",
+      "file": "api/nncase.html",
+      "title": "nncase#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/nncase/k230_canmv_nncase_runtime_api_manual.html",
+      "file": "api/nncase/k230_canmv_nncase_runtime_api_manual.html",
+      "title": "nncase_runtime 模組 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/opencv/opencv.html",
+      "file": "api/opencv/opencv.html",
+      "title": "OpenCV API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/openmv/image.html",
+      "file": "api/openmv/image.html",
+      "title": "影象處理 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/python_micropython.html",
+      "file": "api/python_micropython.html",
+      "title": "Python 標準庫和 Micropython 標準微庫#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/gc.html",
+      "file": "api/stdlib/gc.html",
+      "title": "gc – 記憶體管理 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/os.html",
+      "file": "api/stdlib/os.html",
+      "title": "uos – 基本作業系統服務#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/utime.html",
+      "file": "api/stdlib/utime.html",
+      "title": "utime 時間相關功能 API 手冊#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/changelog.html",
+      "file": "changelog.html",
+      "title": "版本說明#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/ai2d_examples.html",
+      "file": "example/ai/ai2d_examples.html",
+      "title": "Ai2d預處理示例#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/ai_demo_user_manual.html",
+      "file": "example/ai/ai_demo_user_manual.html",
+      "title": "AI Demo說明文件#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/cloudplat_deploy.html",
+      "file": "example/ai/cloudplat_deploy.html",
+      "title": "雲訓練平臺模型部署#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/index.html",
+      "file": "example/ai/index.html",
+      "title": "AI例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/nncase_usage.html",
+      "file": "example/ai/nncase_usage.html",
+      "title": "nncase_runtime 模組使用說明#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/yolo_battle.html",
+      "file": "example/ai/yolo_battle.html",
+      "title": "K230 YOLO 大作戰#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/ai/yolov8n_detection.html",
+      "file": "example/ai/yolov8n_detection.html",
+      "title": "YOLOv8檢測示例#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/index.html",
+      "file": "example/index.html",
+      "title": "例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/audio.html",
+      "file": "example/media/audio.html",
+      "title": "Audio例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/display.html",
+      "file": "example/media/display.html",
+      "title": "Display 示例講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/index.html",
+      "file": "example/media/index.html",
+      "title": "多媒體例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/lvgl.html",
+      "file": "example/media/lvgl.html",
+      "title": "Lvgl 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/mjpeg.html",
+      "file": "example/media/mjpeg.html",
+      "title": "MJPEG 編碼與網頁影片流例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/sensor.html",
+      "file": "example/media/sensor.html",
+      "title": "Sensor 示例講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/video.html",
+      "file": "example/media/video.html",
+      "title": "Video例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/media/webrtc.html",
+      "file": "example/media/webrtc.html",
+      "title": "WebRTC Camera 示例#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/http_client.html",
+      "file": "example/network/http_client.html",
+      "title": "HTTP Client 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/http_server.html",
+      "file": "example/network/http_server.html",
+      "title": "HTTP Server 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/https_client.html",
+      "file": "example/network/https_client.html",
+      "title": "HTTPS Client 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/index.html",
+      "file": "example/network/index.html",
+      "title": "網路例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/lan.html",
+      "file": "example/network/lan.html",
+      "title": "使用有線網例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/lte.html",
+      "file": "example/network/lte.html",
+      "title": "USB 4G LTE 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/network_manager.html",
+      "file": "example/network/network_manager.html",
+      "title": "公共網路管理例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/tcp_client.html",
+      "file": "example/network/tcp_client.html",
+      "title": "TCP Client 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/tcp_server.html",
+      "file": "example/network/tcp_server.html",
+      "title": "TCP Server 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/udp_client.html",
+      "file": "example/network/udp_client.html",
+      "title": "UDP Client 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/udp_multicast.html",
+      "file": "example/network/udp_multicast.html",
+      "title": "UDP 組播例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/udp_server.html",
+      "file": "example/network/udp_server.html",
+      "title": "UDP Server 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/wlan.html",
+      "file": "example/network/wlan.html",
+      "title": "使用無線網例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/apriltages.html",
+      "file": "example/omv/apriltages.html",
+      "title": "識別 AprilTags 例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/barcodes.html",
+      "file": "example/omv/barcodes.html",
+      "title": "識別條形碼例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/colortrack.html",
+      "file": "example/omv/colortrack.html",
+      "title": "顏色識別(find_blobs)例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/datamatrices.html",
+      "file": "example/omv/datamatrices.html",
+      "title": "識別 DM 碼例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/draw.html",
+      "file": "example/omv/draw.html",
+      "title": "常用影象繪製例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/feature_decection.html",
+      "file": "example/omv/feature_decection.html",
+      "title": "特徵值檢測例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/image_process.html",
+      "file": "example/omv/image_process.html",
+      "title": "影象處理例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/index.html",
+      "file": "example/omv/index.html",
+      "title": "Openmv例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/omv/qrcodes.html",
+      "file": "example/omv/qrcodes.html",
+      "title": "識別二維碼例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/adc.html",
+      "file": "example/peripheral/adc.html",
+      "title": "ADC 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/aes.html",
+      "file": "example/peripheral/aes.html",
+      "title": "K230 AES 加解密教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/fft.html",
+      "file": "example/peripheral/fft.html",
+      "title": "FFT 例程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/fpioa.html",
+      "file": "example/peripheral/fpioa.html",
+      "title": "FPIOA 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/i2c.html",
+      "file": "example/peripheral/i2c.html",
+      "title": "I2C 使用教程(主機模式)#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/index.html",
+      "file": "example/peripheral/index.html",
+      "title": "外設例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/led.html",
+      "file": "example/peripheral/led.html",
+      "title": "K230 控制 NeoPixel 燈帶教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/otp.html",
+      "file": "example/peripheral/otp.html",
+      "title": "OTP 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/pin.html",
+      "file": "example/peripheral/pin.html",
+      "title": "GPIO 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/pwm.html",
+      "file": "example/peripheral/pwm.html",
+      "title": "PWM 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/rotary_encoder.html",
+      "file": "example/peripheral/rotary_encoder.html",
+      "title": "Rotary Encoder 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/rtc.html",
+      "file": "example/peripheral/rtc.html",
+      "title": "RTC 實時時鐘使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/sha256.html",
+      "file": "example/peripheral/sha256.html",
+      "title": "K230 SHA256 教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/spi.html",
+      "file": "example/peripheral/spi.html",
+      "title": "SPI 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/timer.html",
+      "file": "example/peripheral/timer.html",
+      "title": "Timer 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/touch.html",
+      "file": "example/peripheral/touch.html",
+      "title": "K230 觸控式螢幕（TOUCH）使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/uart.html",
+      "file": "example/peripheral/uart.html",
+      "title": "UART 使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/uart_periodic_tx.html",
+      "file": "example/peripheral/uart_periodic_tx.html",
+      "title": "UARTPeriodicTx 硬體定時傳送#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/usb_hid.html",
+      "file": "example/peripheral/usb_hid.html",
+      "title": "USB HID 示例#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/wdt.html",
+      "file": "example/peripheral/wdt.html",
+      "title": "WDT 看門狗使用教程#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/xiaozhi/index.html",
+      "file": "example/xiaozhi/index.html",
+      "title": "小智#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/xiaozhi/xiaozhi.html",
+      "file": "example/xiaozhi/xiaozhi.html",
+      "title": "小智語音助手例程講解#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/faq.html",
+      "file": "faq.html",
+      "title": "常見問題解答#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/index.html",
+      "file": "overview.html",
+      "title": "CanMV-K230 快速入門指南#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/bluetooth.html",
+      "file": "userguide/bluetooth.html",
+      "title": "NimBLE 低功耗藍芽#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/boards/canmv_k230.html",
+      "file": "userguide/boards/canmv_k230.html",
+      "title": "CanMV-K230 開發板#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/boards/canmv_k230d.html",
+      "file": "userguide/boards/canmv_k230d.html",
+      "title": "CanMV-K230D-Zero 開發板#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/boards/index.html",
+      "file": "userguide/boards/index.html",
+      "title": "獲取開發板#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_build.html",
+      "file": "userguide/how_to_build.html",
+      "title": "進階 - 自定義韌體#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_burn_firmware.html",
+      "file": "userguide/how_to_burn_firmware.html",
+      "title": "燒錄韌體#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_run_examples.html",
+      "file": "userguide/how_to_run_examples.html",
+      "title": "執行示例程式#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_use_adb.html",
+      "file": "userguide/how_to_use_adb.html",
+      "title": "K230 ADB使用指南#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/how_to_use_ide.html",
+      "file": "userguide/how_to_use_ide.html",
+      "title": "使用 CanMV Visual Studio Code 擴充套件#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/index.html",
+      "file": "userguide/index.html",
+      "title": "使用者指南#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/userguide/wifi_drivers.html",
+      "file": "userguide/wifi_drivers.html",
+      "title": "Wi-Fi 驅動與裝置選擇#"
+    },
+    {
+      "source": "https://www.kendryte.com/k230_canmv/zh/main/example/network/modules/ec200m.html",
+      "file": "example/network/modules/ec200m.html",
+      "title": "EC200M-CN模組使用#"
+    }
+  ],
+  "assets": 103,
+  "generated_at_utc": "2026-10-09T10:04:26Z"
+}

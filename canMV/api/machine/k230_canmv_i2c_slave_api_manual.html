@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_i2c_slave_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/machine/k230_canmv_i2c_slave_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="i2c-slave-api">
+<h1><code class="docutils literal notranslate"><span class="pre">I2C_Slave</span></code> 模組 API 手冊<a class="headerlink" href="#i2c-slave-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>K230 I2C 控制器預設工作在主機模式，但也能透過定製韌體，切換為從機模式。要想開啟從模式，請在編譯韌體時使用 <code class="docutils literal notranslate"><span class="pre">make</span> <span class="pre">rtsmart-menuconfig</span></code> 配置開啟 <code class="docutils literal notranslate"><span class="pre">Enable</span> <span class="pre">I2Cx</span> <span class="pre">SLAVE</span> <span class="pre">mode</span></code> 選項（路徑：Drivers Configuration &gt; InterDriver &gt; Enable I2C &gt; Enable I2Cx SLAVE mode），然後重新編譯韌體。</p>
+<p><img alt="menuconfig" src="../../assets/e8d658e6896da138.png"></p>
+</section>
+<section id="api">
+<h2>從裝置 API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">I2C_Slave</span></code> 類位於 <code class="docutils literal notranslate"><span class="pre">machine</span></code> 模組中。</p>
+<section id="id2">
+<h3>示例程式碼<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<p>以下示例應用中，我們將一個 K230 作為主裝置，使用另一個 K230 作為從裝置，演示主機和從機透過 I2C 匯流排進行通訊。其中從機 IO14 用於在資料發生變化時通知主裝置讀取資料。</p>
+<p><strong>從機程式碼</strong>：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">FPIOA</span><span class="p">,</span> <span class="n">I2C_Slave</span>
+<span class="kn">import</span> <span class="nn">time</span>
+<span class="kn">import</span> <span class="nn">os</span>
+
+<span class="c1"># 实例化 FPIOA</span>
+<span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+<span class="c1"># 设置 Pin14 为 GPIO输出模式，用于通知主机有数据更新，初始化为输出高电平</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO14</span><span class="p">)</span>
+<span class="n">pin</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">OUT</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+
+<span class="c1"># 设置I2C2的iomux，gpio11为SCL，gpio12为SDA</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIC2_SCL</span><span class="p">,</span> <span class="n">pu</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIC2_SDA</span><span class="p">,</span> <span class="n">pu</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span>
+
+
+<span class="c1"># I2C 从设备 ID 列表</span>
+<span class="n">device_id</span> <span class="o">=</span> <span class="n">I2C_Slave</span><span class="o">.</span><span class="n">list</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Find I2C slave device:&quot;</span><span class="p">,</span> <span class="n">device_id</span><span class="p">)</span>
+
+<span class="c1"># 构造 I2C 从设备，设备地址为 0x10，模拟 EEPROM 映射的内存大小为 20 字节</span>
+<span class="n">i2c_slave</span> <span class="o">=</span> <span class="n">I2C_Slave</span><span class="p">(</span><span class="n">device_id</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">addr</span><span class="o">=</span><span class="mh">0x10</span><span class="p">,</span> <span class="n">mem_size</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+
+<span class="c1"># 等待主设备发送数据，并读取映射内存中的值</span>
+<span class="n">last_dat</span> <span class="o">=</span> <span class="n">i2c_slave</span><span class="o">.</span><span class="n">readfrom_mem</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="n">dat</span> <span class="o">=</span> <span class="n">last_dat</span>
+<span class="k">while</span> <span class="n">dat</span> <span class="o">==</span> <span class="n">last_dat</span><span class="p">:</span>
+    <span class="n">dat</span> <span class="o">=</span> <span class="n">i2c_slave</span><span class="o">.</span><span class="n">readfrom_mem</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+
+<span class="c1"># 等待总线数据传输完毕</span>
+<span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">dat</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+
+<span class="n">i2c_slave</span><span class="o">.</span><span class="n">writeto_mem</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">dat</span><span class="p">)</span>
+<span class="c1"># 通知主机数据已经写入成功</span>
+<span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+<span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">1000</span><span class="p">)</span>
+
+</pre></div>
+</div>
+<p><strong>主機程式碼</strong>：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">Pin</span><span class="p">,</span> <span class="n">FPIOA</span><span class="p">,</span> <span class="n">I2C</span>
+
+<span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO14</span><span class="p">)</span>
+
+<span class="n">pin</span> <span class="o">=</span> <span class="n">Pin</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">Pin</span><span class="o">.</span><span class="n">IN</span><span class="p">,</span> <span class="n">pull</span><span class="o">=</span><span class="n">Pin</span><span class="o">.</span><span class="n">PULL_UP</span><span class="p">,</span> <span class="n">drive</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+
+<span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">scl</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">sda</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">freq</span><span class="o">=</span><span class="mi">100000</span><span class="p">)</span>
+
+<span class="n">buf</span> <span class="o">=</span> <span class="sa">b</span><span class="s2">&quot;01234567890123456789&quot;</span>
+<span class="n">i2c</span><span class="o">.</span><span class="n">writeto_mem</span><span class="p">(</span><span class="mh">0x10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">buf</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="n">pin</span><span class="o">.</span><span class="n">value</span><span class="p">()</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+    <span class="k">pass</span>
+
+<span class="n">buf</span> <span class="o">=</span> <span class="n">i2c</span><span class="o">.</span><span class="n">readfrom_mem</span><span class="p">(</span><span class="mh">0x10</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">buf</span><span class="o">.</span><span class="n">hex</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="list">
+<h3><code class="docutils literal notranslate"><span class="pre">list</span></code> 方法<a class="headerlink" href="#list" title="此标题的永久链接">#</a></h3>
+<p>獲取當前系統中所有可用的 I2C 從機裝置 ID 列表。該列表在初始化 <code class="docutils literal notranslate"><span class="pre">I2C_Slave</span></code> 物件時指定正確的裝置 ID 至關重要。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p>此方法不接受任何引數。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回一個列表，包含系統中所有可用的 I2C 從機裝置 ID。這些 ID 是整數或類似識別符號，用於在建立 <code class="docutils literal notranslate"><span class="pre">I2C_Slave</span></code> 物件時指定具體的從機裝置。</p>
+<p><strong>注意事項</strong></p>
+<ul class="simple">
+<li><p>ID 值及其所代表的裝置取決於硬體平臺和系統配置。</p></li>
+<li><p>在沒有可用從機裝置的情況下，返回的列表可能為空。</p></li>
+</ul>
+</section>
+<section id="id3">
+<h3>建構函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i2c</span> <span class="o">=</span> <span class="n">I2C_Slave</span><span class="p">(</span><span class="nb">id</span><span class="p">,</span> <span class="n">addr</span><span class="o">=</span><span class="mh">0x01</span><span class="p">,</span> <span class="n">mem_size</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>此建構函式用於建立一個 I2C 從機物件，使裝置能夠以從機模式執行，並模擬具有指定記憶體大小的 EEPROM。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">id</span></code>: I2C 從裝置的 ID，唯一識別符號。可透過呼叫 <code class="docutils literal notranslate"><span class="pre">I2C_Slave.list()</span></code> 方法獲取可用的從裝置 ID 列表。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">addr</span></code>: 從機模式下的 I2C 地址，用於主裝置識別並與之通訊。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mem_size</span></code>: 模擬 EEPROM 對映的記憶體大小，以位元組為單位。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回建立的 I2C 從裝置物件。</p>
+</section>
+<section id="readfrom-mem">
+<h3><code class="docutils literal notranslate"><span class="pre">readfrom_mem</span></code> 方法<a class="headerlink" href="#readfrom-mem" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i2c</span><span class="o">.</span><span class="n">readfrom_mem</span><span class="p">(</span><span class="n">addr</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>從對映的記憶體地址讀取資料（主裝置透過 EEPROM 時序寫入的資料）。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">addr</span></code>: 起始記憶體地址，從該地址開始讀取資料。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">n</span></code>: 要讀取的位元組數。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>返回一個位元組陣列（<code class="docutils literal notranslate"><span class="pre">bytearray</span></code>），包含從指定地址讀取的 n 個位元組的資料。</p>
+</section>
+<section id="writeto-mem">
+<h3><code class="docutils literal notranslate"><span class="pre">writeto_mem</span></code> 方法<a class="headerlink" href="#writeto-mem" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i2c</span><span class="o">.</span><span class="n">writeto_mem</span><span class="p">(</span><span class="n">addr</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>向對映的記憶體地址寫入資料（主裝置透過 EEPROM 時序讀取的資料）。</p>
+<p><strong>引數</strong></p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">addr</span></code>: 起始記憶體地址，從該地址開始寫入資料。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code>: 一個位元組陣列（<code class="docutils literal notranslate"><span class="pre">bytearray</span></code>），包含要寫入的資料。</p></li>
+</ul>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/network/lte.html">https://www.kendryte.com/k230_canmv/zh/main/example/network/lte.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="usb-4g-lte">
+<h1>USB 4G LTE 例程講解<a class="headerlink" href="#usb-4g-lte" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>例程位置<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/14-Socket/network_lte.py</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/14-Socket/network_lte.py</span></code></p></li>
+</ul>
+<p>該例程透過 USB 串列埠向 EC200M 類 4G 模組傳送 AT 命令，先查詢模組版本，再發起
+ECM 資料撥號。撥號成功後，系統網路驅動會把模組的資料介面自動註冊為 LAN 型別
+的網路裝置。</p>
+</section>
+<section id="id2">
+<h2>執行前準備<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<ol class="arabic simple">
+<li><p>為 4G 模組安裝天線並插入可用的 SIM 卡。</p></li>
+<li><p>將模組接到開發板的 USB Host 介面。</p></li>
+<li><p>確認韌體已啟用該模組需要的 USB Serial 和 CDC ECM 驅動。</p></li>
+<li><p>在 RT-Smart 命令列檢查模組列舉出的 <code class="docutils literal notranslate"><span class="pre">/dev/ttyUSB*</span></code> 裝置。</p></li>
+</ol>
+<p>具體驅動選項、SIM 卡檢查和 AT 除錯方法見 <a class="reference internal" href="modules/ec200m.html"><span class="std std-doc">EC200M-CN 模組說明</span></a>。</p>
+</section>
+<section id="id3">
+<h2>程式碼流程<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="at">
+<h3>開啟 AT 串列埠<a class="headerlink" href="#at" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">usb</span> <span class="kn">import</span> <span class="n">Serial</span>
+
+<span class="n">ser</span> <span class="o">=</span> <span class="n">Serial</span><span class="p">(</span><span class="s2">&quot;/dev/ttyUSB1&quot;</span><span class="p">,</span> <span class="mi">200</span><span class="p">)</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">ser</span><span class="o">.</span><span class="n">open</span><span class="p">():</span>
+        <span class="k">break</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>例程預設使用 <code class="docutils literal notranslate"><span class="pre">/dev/ttyUSB1</span></code>，並在開啟失敗時每秒重試。不同模組、韌體或 USB
+列舉順序可能產生不同節點；若沒有響應，應先確認真正的 AT 命令埠並修改該路徑。</p>
+</section>
+<section id="id4">
+<h3>查詢模組韌體版本<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ser</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;AT+GMR</span><span class="se">\r\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">ser</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">AT+GMR</span></code> 用於確認串列埠通訊正常並讀取模組版本。正常情況下輸出中應包含版本資訊和
+<code class="docutils literal notranslate"><span class="pre">OK</span></code>；亂碼通常表示串列埠引數或埠不正確，沒有響應則應檢查供電、USB 列舉和埠。</p>
+</section>
+<section id="ecm">
+<h3>發起 ECM 撥號<a class="headerlink" href="#ecm" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ser</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;AT+QNETDEVCTL=1,1,1</span><span class="se">\r\n</span><span class="s2">&quot;</span><span class="p">)</span>
+<span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+<span class="n">data</span> <span class="o">=</span> <span class="n">ser</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>該命令請求模組建立資料連線。AT 命令返回 <code class="docutils literal notranslate"><span class="pre">OK</span></code> 只表示命令已受理，模組仍可能需要
+一段時間完成駐網、撥號、USB 網路介面註冊和地址配置。</p>
+</section>
+<section id="id5">
+<h3>關閉 AT 串列埠<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ser</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>關閉 Python 串列埠物件不會主動斷開已經建立的資料連線。後續若仍要查詢訊號、註冊
+狀態或撥號狀態，應在應用中保留串列埠並按模組 AT 手冊管理它。</p>
+</section>
+</section>
+<section id="id6">
+<h2>驗證網路介面<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h2>
+<p>指令碼完成後，可在 RT-Smart 命令列使用 <code class="docutils literal notranslate"><span class="pre">ifconfig</span></code> 檢查新介面和 IP。在 Python 中
+也可以執行公共網路管理例程，確認裝置已動態註冊並取得地址：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">network</span>
+<span class="kn">from</span> <span class="nn">libs.Network</span> <span class="kn">import</span> <span class="n">connect_network</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">network</span><span class="o">.</span><span class="n">get_dev_list</span><span class="p">())</span>
+<span class="n">netif</span><span class="p">,</span> <span class="n">ip</span> <span class="o">=</span> <span class="n">connect_network</span><span class="p">(</span><span class="s2">&quot;lan&quot;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">netif</span><span class="o">.</span><span class="n">netdev_name</span><span class="p">(),</span> <span class="n">ip</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">connect_network(&quot;lan&quot;)</span></code> 會等待 LAN 型別介面取得有效地址並設定預設上行，不需要
+假設 4G 資料介面一定名為 <code class="docutils literal notranslate"><span class="pre">eth0</span></code>。</p>
+<p>若沒有出現網路介面，依次檢查 SIM 狀態、天線、訊號、APN、ECM 模式和 CDC ECM
+驅動。介面已出現但沒有 IP 時，繼續檢查撥號狀態和運營商資料業務。</p>
+</section>
+</section>
+
+
+                </main></body></html>

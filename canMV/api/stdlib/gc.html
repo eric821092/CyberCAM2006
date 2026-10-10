@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/gc.html">https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/gc.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="gc-api">
+<h1><code class="docutils literal notranslate"><span class="pre">gc</span></code> – 記憶體管理 API 手冊<a class="headerlink" href="#gc-api" title="此标题的永久链接">#</a></h1>
+<p>該模組實現了部分 CPython 記憶體管理模組的功能子集。有關詳細資訊，請參閱 CPython 原始文件：<a class="reference external" href="https://docs.python.org/3.5/library/gc.html#module-gc">gc</a>。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">K230</span></code> 上，新增了以下介面來獲取 <code class="docutils literal notranslate"><span class="pre">RT-Smart</span></code> 系統的記憶體資訊：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">sys_totoal</span></code>: 系統記憶體大小</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sys_heap</span></code>: 用於核心應用的記憶體管理。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sys_page</span></code>: 用於使用者應用的記憶體管理。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sys_mmz</span></code>: 用於多媒體驅動記憶體管理，適用於 <code class="docutils literal notranslate"><span class="pre">Sensor</span></code>、<code class="docutils literal notranslate"><span class="pre">Display</span></code> 等模組。</p></li>
+</ul>
+<section id="id1">
+<h2>函式<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<section id="enable">
+<h3><code class="docutils literal notranslate"><span class="pre">enable</span></code><a class="headerlink" href="#enable" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">enable</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>啟用自動垃圾回收機制。</p>
+</section>
+<section id="disable">
+<h3><code class="docutils literal notranslate"><span class="pre">disable</span></code><a class="headerlink" href="#disable" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">disable</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>禁用自動垃圾回收機制。在禁用狀態下，仍可進行堆記憶體的分配，並且可以透過手動呼叫 <code class="docutils literal notranslate"><span class="pre">gc.collect()</span></code> 來執行垃圾回收。</p>
+</section>
+<section id="collect">
+<h3><code class="docutils literal notranslate"><span class="pre">collect</span></code><a class="headerlink" href="#collect" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>手動執行垃圾回收過程，回收不再使用的記憶體。</p>
+</section>
+<section id="mem-alloc">
+<h3><code class="docutils literal notranslate"><span class="pre">mem_alloc</span></code><a class="headerlink" href="#mem-alloc" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">mem_alloc</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回當前已分配的堆記憶體位元組數。</p>
+<div class="admonition-cpython admonition">
+<p class="admonition-title">與 CPython 的差異</p>
+<p>此功能為 MicroPython 的擴充套件功能，CPython 並不包含此方法。</p>
+</div>
+</section>
+<section id="mem-free">
+<h3><code class="docutils literal notranslate"><span class="pre">mem_free</span></code><a class="headerlink" href="#mem-free" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">mem_free</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回當前可用的堆記憶體位元組數。如果堆剩餘的記憶體數量無法確定，則返回 <code class="docutils literal notranslate"><span class="pre">-1</span></code>。</p>
+<div class="admonition-cpython admonition">
+<p class="admonition-title">與 CPython 的差異</p>
+<p>此功能為 MicroPython 的擴充套件功能，CPython 並不包含此方法。</p>
+</div>
+</section>
+<section id="threshold">
+<h3><code class="docutils literal notranslate"><span class="pre">threshold</span></code><a class="headerlink" href="#threshold" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">threshold</span><span class="p">([</span><span class="n">amount</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>設定或查詢垃圾回收的分配閾值。當堆記憶體不足時，通常會觸發垃圾回收。如果設定了閾值，則在總共分配了超過設定值的位元組後，也會觸發垃圾回收。<code class="docutils literal notranslate"><span class="pre">amount</span></code> 引數通常小於整個堆的大小，目的是在堆耗盡之前提前觸發回收，減少記憶體碎片。此值的效果因應用而異，最佳值需要根據應用場景調整。</p>
+<p>不傳入引數時，此函式將返回當前的閾值設定。返回值為 <code class="docutils literal notranslate"><span class="pre">-1</span></code> 表示分配閾值已禁用。</p>
+<div class="admonition-cpython admonition">
+<p class="admonition-title">與 CPython 的差異</p>
+<p>此函式為 MicroPython 的擴充套件。CPython 中有類似的 <code class="docutils literal notranslate"><span class="pre">set_threshold()</span></code> 函式，但由於垃圾回收機制的不同，其簽名和語義有所差異。</p>
+</div>
+</section>
+<section id="sys-total">
+<h3><code class="docutils literal notranslate"><span class="pre">sys_total</span></code><a class="headerlink" href="#sys-total" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">sys_total</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>查詢系統記憶體大小，單位為位元組（Bytes）</p>
+</section>
+<section id="sys-heap">
+<h3><code class="docutils literal notranslate"><span class="pre">sys_heap</span></code><a class="headerlink" href="#sys-heap" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">sys_heap</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>查詢系統 <code class="docutils literal notranslate"><span class="pre">heap</span></code> 記憶體的使用情況，返回一個包含 3 個元素的元組，分別表示 <code class="docutils literal notranslate"><span class="pre">total</span></code>（總記憶體）、<code class="docutils literal notranslate"><span class="pre">used</span></code>（已用記憶體）和 <code class="docutils literal notranslate"><span class="pre">free</span></code>（可用記憶體），單位為位元組（Byte）。</p>
+</section>
+<section id="sys-page">
+<h3><code class="docutils literal notranslate"><span class="pre">sys_page</span></code><a class="headerlink" href="#sys-page" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">sys_page</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>查詢系統 <code class="docutils literal notranslate"><span class="pre">page</span></code> 記憶體的使用情況，返回一個包含 3 個元素的元組，分別表示 <code class="docutils literal notranslate"><span class="pre">total</span></code>（總記憶體）、<code class="docutils literal notranslate"><span class="pre">used</span></code>（已用記憶體）和 <code class="docutils literal notranslate"><span class="pre">free</span></code>（可用記憶體），單位為位元組（Byte）。</p>
+</section>
+<section id="sys-mmz">
+<h3><code class="docutils literal notranslate"><span class="pre">sys_mmz</span></code><a class="headerlink" href="#sys-mmz" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">gc</span><span class="o">.</span><span class="n">sys_mmz</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>查詢系統 <code class="docutils literal notranslate"><span class="pre">mmz</span></code> 記憶體的使用情況，返回一個包含 3 個元素的元組，分別表示 <code class="docutils literal notranslate"><span class="pre">total</span></code>（總記憶體）、<code class="docutils literal notranslate"><span class="pre">used</span></code>（已用記憶體）和 <code class="docutils literal notranslate"><span class="pre">free</span></code>（可用記憶體），單位為位元組（Byte）。</p>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

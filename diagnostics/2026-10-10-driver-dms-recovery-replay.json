@@ -1,0 +1,128 @@
+[
+  {
+    "orientation": 0,
+    "input_shape": [
+      480,
+      640,
+      3
+    ],
+    "legacy_count": 1,
+    "recovered_count": 1,
+    "legacy_scores": [
+      0.9993040561676025
+    ],
+    "recovery_turns": null,
+    "boxes": [
+      [
+        82,
+        53,
+        203,
+        267,
+        0.9993040561676025
+      ]
+    ],
+    "landmark_shape": [
+      106,
+      2
+    ],
+    "landmark_finite": true,
+    "eye_mouth": [
+      0.2932188492437273,
+      0.05775588286101268
+    ]
+  },
+  {
+    "orientation": 1,
+    "input_shape": [
+      480,
+      640,
+      3
+    ],
+    "legacy_count": 0,
+    "recovered_count": 1,
+    "legacy_scores": [],
+    "recovery_turns": 3,
+    "boxes": [
+      [
+        185.5,
+        264.16666666666663,
+        186.66666666666669,
+        146.66666666666669,
+        0.9942025542259216
+      ]
+    ],
+    "landmark_shape": [
+      106,
+      2
+    ],
+    "landmark_finite": true,
+    "eye_mouth": [
+      0.2983238528570381,
+      0.05991029891152987
+    ]
+  },
+  {
+    "orientation": 2,
+    "input_shape": [
+      480,
+      640,
+      3
+    ],
+    "legacy_count": 1,
+    "recovered_count": 1,
+    "legacy_scores": [
+      0.9909971952438354
+    ],
+    "recovery_turns": 2,
+    "boxes": [
+      [
+        354.0,
+        159.0,
+        203.0,
+        267.0,
+        0.9993040561676025
+      ]
+    ],
+    "landmark_shape": [
+      106,
+      2
+    ],
+    "landmark_finite": true,
+    "eye_mouth": [
+      0.2932188492437273,
+      0.05775588286101268
+    ]
+  },
+  {
+    "orientation": 3,
+    "input_shape": [
+      480,
+      640,
+      3
+    ],
+    "legacy_count": 1,
+    "recovered_count": 1,
+    "legacy_scores": [
+      0.6240071654319763
+    ],
+    "recovery_turns": 1,
+    "boxes": [
+      [
+        266.8333333333333,
+        68.16666666666667,
+        186.66666666666669,
+        146.66666666666669,
+        0.9942025542259216
+      ]
+    ],
+    "landmark_shape": [
+      106,
+      2
+    ],
+    "landmark_finite": true,
+    "eye_mouth": [
+      0.2983238528570381,
+      0.05991029891152987
+    ]
+  }
+]

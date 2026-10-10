@@ -1,0 +1,425 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/aibase_module_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/aidemo/aibase_module_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="aibase-api">
+<h1><code class="docutils literal notranslate"><span class="pre">AIBase</span></code> 模組API手冊<a class="headerlink" href="#aibase-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>本手冊旨在指導開發人員使用 MicroPython 開發 AI Demo 時，構建完整的 AI 推理流程，實現從載入模型、預處理、推理、獲取模型輸出、後處理的功能。該模組封裝了單個模型的推理過程，將預處理、推理、獲取輸出操作封裝在框架內，使用者在開發 AI 應用時只需要關注預處理配置和後處理過程即可。</p>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<section id="init">
+<h3>init<a class="headerlink" href="#init" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>AIBase 建構函式，初始化 AI 程式獲取影象的解析度和顯示相關的引數。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">libs.AIBase</span> <span class="kn">import</span> <span class="n">AIBase</span>
+
+<span class="n">aibase</span><span class="o">=</span><span class="n">AIBase</span><span class="p">(</span><span class="n">kmodel_path</span><span class="o">=</span><span class="s2">&quot;**.kmodel&quot;</span><span class="p">,</span> <span class="n">model_input_size</span><span class="o">=</span><span class="p">[</span><span class="mi">224</span><span class="p">,</span><span class="mi">224</span><span class="p">],</span> <span class="n">rgb888p_size</span><span class="o">=</span><span class="p">[</span><span class="mi">1280</span><span class="p">,</span><span class="mi">720</span><span class="p">],</span> <span class="n">debug_mode</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>kmodel_path</p></td>
+<td><p>kmodel 模型路徑</p></td>
+<td><p>輸入</p></td>
+<td><p>必填</p></td>
+</tr>
+<tr class="row-odd"><td><p>model_input_size</p></td>
+<td><p>模型輸入解析度，list型別，包括寬高，如[512,512]</p></td>
+<td><p>輸入</p></td>
+<td><p>必填</p></td>
+</tr>
+<tr class="row-even"><td><p>rgb888p_size</p></td>
+<td><p>AI 程式的輸入影象解析度，list型別，包括寬高，如[1280,720]</p></td>
+<td><p>輸入</p></td>
+<td><p>必填</p></td>
+</tr>
+<tr class="row-odd"><td><p>debug_mode</p></td>
+<td><p>除錯計時模式，0計時，1不計時，int型別</p></td>
+<td><p>輸入</p></td>
+<td><p>預設為0</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>備註</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>AIBase</p></td>
+<td><p>AIBase例項</p></td>
+<td><p>該類一般作為父類被子類繼承，基於該類編寫不同場景的 AI Demo 類</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="get-kmodel-inputs-num">
+<h3>get_kmodel_inputs_num<a class="headerlink" href="#get-kmodel-inputs-num" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>獲取kmodel的輸入數目。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aibase</span><span class="o">.</span><span class="n">get_kmodel_inputs_num</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>inputs_num</p></td>
+<td><p>kmodel輸入數目</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="get-kmodel-outputs-num">
+<h3>get_kmodel_outputs_num<a class="headerlink" href="#get-kmodel-outputs-num" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>獲取kmodel的輸出數目。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aibase</span><span class="o">.</span><span class="n">get_kmodel_outputs_num</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>outputs_num</p></td>
+<td><p>kmodel輸出數目</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="preprocess">
+<h3>preprocess<a class="headerlink" href="#preprocess" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>呼叫子類中定義的ai2d執行預處理的方法。如果預處理方法無法用ai2d實現或不需要預處理，需要在子類中重寫。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aibase</span><span class="o">.</span><span class="n">preprocess</span><span class="p">(</span><span class="n">input_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>input_np</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ulab.numpy.ndarray</span></code> 格式輸入資料，shape 需要和 <code class="docutils literal notranslate"><span class="pre">Ai2d.build</span></code> 中配置的一致</p></td>
+<td><p>輸入</p></td>
+<td><p>必填</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>input_tensors</p></td>
+<td><p>ai2d預處理後得到的輸入tensor列表</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="inference">
+<h3>inference<a class="headerlink" href="#inference" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>使用kmodel進行推理並獲取模型輸出的方法。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">results</span><span class="o">=</span><span class="n">aibase</span><span class="o">.</span><span class="n">inference</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>results</p></td>
+<td><p>kmodel推理輸出的列表，每個輸出為 <code class="docutils literal notranslate"><span class="pre">ulab.numpy.ndarray</span></code> 格式</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="postprocess">
+<h3>postprocess<a class="headerlink" href="#postprocess" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>後處理介面定義，因為不同的 AI 應用需要不同的後處理步驟，該方法需要在子類重寫。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aibase</span><span class="o">.</span><span class="n">postprocess</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="run">
+<h3>run<a class="headerlink" href="#run" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>單模型推理全部過程，包含預處理、推理、獲取輸出、後處理，返回後處理輸出，用於在 Display 繪製結果。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aibase</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">input_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入 / 輸出</p></th>
+<th class="head"><p>說明</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>input_np</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ulab.numpy.ndarray</span></code> 格式輸入資料，shape 需要和 <code class="docutils literal notranslate"><span class="pre">Ai2d.build</span></code> 中配置的一致</p></td>
+<td><p>輸入</p></td>
+<td><p>必填</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="deinit">
+<h3>deinit<a class="headerlink" href="#deinit" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>AIBase反初始化方法，銷燬kpu例項，釋放記憶體。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aibase</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id2">
+<h2>示例程式<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<div class="admonition attention">
+<p class="admonition-title">注意</p>
+<p>AIBase 類基本上不單獨使用，其作為 AI Demo 應用開發的父類，提供基礎介面，子類繼承 AIBase， 按照任務型別重寫部分方法實現具體場景的開發。開發時需要在子類定義 draw_result 方法按照任務繪製結果。</p>
+</div>
+<p>以下為人臉檢測示例程式：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">libs.PipeLine</span> <span class="kn">import</span> <span class="n">PipeLine</span><span class="p">,</span> <span class="n">ScopedTiming</span>
+<span class="kn">from</span> <span class="nn">libs.AIBase</span> <span class="kn">import</span> <span class="n">AIBase</span>
+<span class="kn">from</span> <span class="nn">libs.AI2D</span> <span class="kn">import</span> <span class="n">Ai2d</span>
+<span class="kn">import</span> <span class="nn">os</span><span class="o">,</span><span class="nn">sys</span><span class="o">,</span><span class="nn">gc</span><span class="o">,</span><span class="nn">time</span><span class="o">,</span><span class="nn">random</span><span class="o">,</span><span class="nn">utime</span>
+<span class="kn">import</span> <span class="nn">ujson</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">time</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span> <span class="nn">nncase_runtime</span> <span class="k">as</span> <span class="nn">nn</span>
+<span class="kn">import</span> <span class="nn">ulab.numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">image</span>
+<span class="kn">import</span> <span class="nn">aidemo</span>
+
+<span class="c1"># 自定义人脸检测类，继承自AIBase基类</span>
+<span class="k">class</span> <span class="nc">FaceDetectionApp</span><span class="p">(</span><span class="n">AIBase</span><span class="p">):</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">kmodel_path</span><span class="p">,</span> <span class="n">model_input_size</span><span class="p">,</span> <span class="n">anchors</span><span class="p">,</span> <span class="n">confidence_threshold</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">nms_threshold</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span> <span class="n">rgb888p_size</span><span class="o">=</span><span class="p">[</span><span class="mi">224</span><span class="p">,</span><span class="mi">224</span><span class="p">],</span> <span class="n">display_size</span><span class="o">=</span><span class="p">[</span><span class="mi">1920</span><span class="p">,</span><span class="mi">1080</span><span class="p">],</span> <span class="n">debug_mode</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">kmodel_path</span><span class="p">,</span> <span class="n">model_input_size</span><span class="p">,</span> <span class="n">rgb888p_size</span><span class="p">,</span> <span class="n">debug_mode</span><span class="p">)</span>  <span class="c1"># 调用基类的构造函数</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">kmodel_path</span> <span class="o">=</span> <span class="n">kmodel_path</span>  <span class="c1"># 模型文件路径</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">model_input_size</span> <span class="o">=</span> <span class="n">model_input_size</span>  <span class="c1"># 模型输入分辨率</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">confidence_threshold</span> <span class="o">=</span> <span class="n">confidence_threshold</span>  <span class="c1"># 置信度阈值</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">nms_threshold</span> <span class="o">=</span> <span class="n">nms_threshold</span>  <span class="c1"># NMS（非极大值抑制）阈值</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">anchors</span> <span class="o">=</span> <span class="n">anchors</span>  <span class="c1"># 锚点数据，用于目标检测</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span> <span class="o">=</span> <span class="p">[</span><span class="n">ALIGN_UP</span><span class="p">(</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">16</span><span class="p">),</span> <span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># sensor给到AI的图像分辨率，并对宽度进行16的对齐</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">display_size</span> <span class="o">=</span> <span class="p">[</span><span class="n">ALIGN_UP</span><span class="p">(</span><span class="n">display_size</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">16</span><span class="p">),</span> <span class="n">display_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span>  <span class="c1"># 显示分辨率，并对宽度进行16的对齐</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">debug_mode</span> <span class="o">=</span> <span class="n">debug_mode</span>  <span class="c1"># 是否开启调试模式</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ai2d</span> <span class="o">=</span> <span class="n">Ai2d</span><span class="p">(</span><span class="n">debug_mode</span><span class="p">)</span>  <span class="c1"># 实例化Ai2d，用于实现模型预处理</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">ai2d</span><span class="o">.</span><span class="n">set_ai2d_dtype</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">ai2d_format</span><span class="o">.</span><span class="n">NCHW_FMT</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">ai2d_format</span><span class="o">.</span><span class="n">NCHW_FMT</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>  <span class="c1"># 设置Ai2d的输入输出格式和类型</span>
+
+    <span class="c1"># 配置预处理操作，这里使用了pad和resize，Ai2d支持crop/shift/pad/resize/affine，具体代码请打开/sdcard/app/libs/AI2D.py查看</span>
+    <span class="k">def</span> <span class="nf">config_preprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">input_image_size</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">ScopedTiming</span><span class="p">(</span><span class="s2">&quot;set preprocess config&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug_mode</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>  <span class="c1"># 计时器，如果debug_mode大于0则开启</span>
+            <span class="n">ai2d_input_size</span> <span class="o">=</span> <span class="n">input_image_size</span> <span class="k">if</span> <span class="n">input_image_size</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span>  <span class="c1"># 初始化ai2d预处理配置，默认为sensor给到AI的尺寸，可以通过设置input_image_size自行修改输入尺寸</span>
+            <span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_padding_param</span><span class="p">()</span>  <span class="c1"># 获取padding参数</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ai2d</span><span class="o">.</span><span class="n">pad</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">],</span> <span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="mi">104</span><span class="p">,</span> <span class="mi">117</span><span class="p">,</span> <span class="mi">123</span><span class="p">])</span>  <span class="c1"># 填充边缘</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ai2d</span><span class="o">.</span><span class="n">resize</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">interp_method</span><span class="o">.</span><span class="n">tf_bilinear</span><span class="p">,</span> <span class="n">nn</span><span class="o">.</span><span class="n">interp_mode</span><span class="o">.</span><span class="n">half_pixel</span><span class="p">)</span>  <span class="c1"># 缩放图像</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">ai2d</span><span class="o">.</span><span class="n">build</span><span class="p">([</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="n">ai2d_input_size</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="n">ai2d_input_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]],[</span><span class="mi">1</span><span class="p">,</span><span class="mi">3</span><span class="p">,</span><span class="bp">self</span><span class="o">.</span><span class="n">model_input_size</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span><span class="bp">self</span><span class="o">.</span><span class="n">model_input_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]])</span>  <span class="c1"># 构建预处理流程</span>
+
+    <span class="c1"># 自定义当前任务的后处理，results是模型输出array列表，这里使用了aidemo库的face_det_post_process接口</span>
+    <span class="k">def</span> <span class="nf">postprocess</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">results</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">ScopedTiming</span><span class="p">(</span><span class="s2">&quot;postprocess&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug_mode</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="n">post_ret</span> <span class="o">=</span> <span class="n">aidemo</span><span class="o">.</span><span class="n">face_det_post_process</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">confidence_threshold</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nms_threshold</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_input_size</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="bp">self</span><span class="o">.</span><span class="n">anchors</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">post_ret</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">post_ret</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">post_ret</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+    <span class="c1"># 绘制检测结果到画面上</span>
+    <span class="k">def</span> <span class="nf">draw_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">pl</span><span class="p">,</span> <span class="n">dets</span><span class="p">):</span>
+        <span class="k">with</span> <span class="n">ScopedTiming</span><span class="p">(</span><span class="s2">&quot;display_draw&quot;</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">debug_mode</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">dets</span><span class="p">:</span>
+                <span class="n">pl</span><span class="o">.</span><span class="n">osd_img</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>  <span class="c1"># 清除OSD图像</span>
+                <span class="k">for</span> <span class="n">det</span> <span class="ow">in</span> <span class="n">dets</span><span class="p">:</span>
+                    <span class="c1"># 将检测框的坐标转换为显示分辨率下的坐标</span>
+                    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span> <span class="o">=</span> <span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">)),</span> <span class="n">det</span><span class="p">[:</span><span class="mi">4</span><span class="p">])</span>
+                    <span class="n">x</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">display_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">y</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">display_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                    <span class="n">w</span> <span class="o">=</span> <span class="n">w</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">display_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+                    <span class="n">h</span> <span class="o">=</span> <span class="n">h</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">display_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">//</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+                    <span class="n">pl</span><span class="o">.</span><span class="n">osd_img</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 绘制矩形框</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">pl</span><span class="o">.</span><span class="n">osd_img</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+    <span class="c1"># 获取padding参数</span>
+    <span class="k">def</span> <span class="nf">get_padding_param</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">dst_w</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_input_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 模型输入宽度</span>
+        <span class="n">dst_h</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_input_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 模型输入高度</span>
+        <span class="n">ratio_w</span> <span class="o">=</span> <span class="n">dst_w</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>  <span class="c1"># 宽度缩放比例</span>
+        <span class="n">ratio_h</span> <span class="o">=</span> <span class="n">dst_h</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>  <span class="c1"># 高度缩放比例</span>
+        <span class="n">ratio</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">ratio_w</span><span class="p">,</span> <span class="n">ratio_h</span><span class="p">)</span>  <span class="c1"># 取较小的缩放比例</span>
+        <span class="n">new_w</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">ratio</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>  <span class="c1"># 新宽度</span>
+        <span class="n">new_h</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">ratio</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">rgb888p_size</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>  <span class="c1"># 新高度</span>
+        <span class="n">dw</span> <span class="o">=</span> <span class="p">(</span><span class="n">dst_w</span> <span class="o">-</span> <span class="n">new_w</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># 宽度差</span>
+        <span class="n">dh</span> <span class="o">=</span> <span class="p">(</span><span class="n">dst_h</span> <span class="o">-</span> <span class="n">new_h</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span>  <span class="c1"># 高度差</span>
+        <span class="n">top</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">bottom</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">dh</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="mf">0.1</span><span class="p">))</span>
+        <span class="n">left</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="mi">0</span><span class="p">))</span>
+        <span class="n">right</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">round</span><span class="p">(</span><span class="n">dw</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">-</span> <span class="mf">0.1</span><span class="p">))</span>
+        <span class="k">return</span> <span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">,</span> <span class="n">left</span><span class="p">,</span> <span class="n">right</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="c1"># 显示模式，默认&quot;hdmi&quot;,可以选择&quot;hdmi&quot;和&quot;lcd&quot;</span>
+    <span class="n">display_mode</span><span class="o">=</span><span class="s2">&quot;hdmi&quot;</span>
+    <span class="c1"># k230保持不变，k230d可调整为[640,360]</span>
+    <span class="n">rgb888p_size</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1920</span><span class="p">,</span> <span class="mi">1080</span><span class="p">]</span>
+
+    <span class="k">if</span> <span class="n">display_mode</span><span class="o">==</span><span class="s2">&quot;hdmi&quot;</span><span class="p">:</span>
+        <span class="n">display_size</span><span class="o">=</span><span class="p">[</span><span class="mi">1920</span><span class="p">,</span><span class="mi">1080</span><span class="p">]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">display_size</span><span class="o">=</span><span class="p">[</span><span class="mi">800</span><span class="p">,</span><span class="mi">480</span><span class="p">]</span>
+    <span class="c1"># 设置模型路径和其他参数</span>
+    <span class="n">kmodel_path</span> <span class="o">=</span> <span class="s2">&quot;/sdcard/examples/kmodel/face_detection_320.kmodel&quot;</span>
+    <span class="c1"># 其它参数</span>
+    <span class="n">confidence_threshold</span> <span class="o">=</span> <span class="mf">0.5</span>
+    <span class="n">nms_threshold</span> <span class="o">=</span> <span class="mf">0.2</span>
+    <span class="n">anchor_len</span> <span class="o">=</span> <span class="mi">4200</span>
+    <span class="n">det_dim</span> <span class="o">=</span> <span class="mi">4</span>
+    <span class="n">anchors_path</span> <span class="o">=</span> <span class="s2">&quot;/sdcard/examples/utils/prior_data_320.bin&quot;</span>
+    <span class="n">anchors</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">fromfile</span><span class="p">(</span><span class="n">anchors_path</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">float</span><span class="p">)</span>
+    <span class="n">anchors</span> <span class="o">=</span> <span class="n">anchors</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="n">anchor_len</span><span class="p">,</span> <span class="n">det_dim</span><span class="p">))</span>
+
+    <span class="c1"># 初始化PipeLine，用于图像处理流程</span>
+    <span class="n">pl</span> <span class="o">=</span> <span class="n">PipeLine</span><span class="p">(</span><span class="n">rgb888p_size</span><span class="o">=</span><span class="n">rgb888p_size</span><span class="p">,</span> <span class="n">display_size</span><span class="o">=</span><span class="n">display_size</span><span class="p">,</span> <span class="n">display_mode</span><span class="o">=</span><span class="n">display_mode</span><span class="p">)</span>
+    <span class="n">pl</span><span class="o">.</span><span class="n">create</span><span class="p">()</span>  <span class="c1"># 创建PipeLine实例</span>
+    <span class="c1"># 初始化自定义人脸检测实例</span>
+    <span class="n">face_det</span> <span class="o">=</span> <span class="n">FaceDetectionApp</span><span class="p">(</span><span class="n">kmodel_path</span><span class="p">,</span> <span class="n">model_input_size</span><span class="o">=</span><span class="p">[</span><span class="mi">320</span><span class="p">,</span> <span class="mi">320</span><span class="p">],</span> <span class="n">anchors</span><span class="o">=</span><span class="n">anchors</span><span class="p">,</span> <span class="n">confidence_threshold</span><span class="o">=</span><span class="n">confidence_threshold</span><span class="p">,</span> <span class="n">nms_threshold</span><span class="o">=</span><span class="n">nms_threshold</span><span class="p">,</span> <span class="n">rgb888p_size</span><span class="o">=</span><span class="n">rgb888p_size</span><span class="p">,</span> <span class="n">display_size</span><span class="o">=</span><span class="n">display_size</span><span class="p">,</span> <span class="n">debug_mode</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+    <span class="n">face_det</span><span class="o">.</span><span class="n">config_preprocess</span><span class="p">()</span>  <span class="c1"># 配置预处理</span>
+
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+            <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>                      <span class="c1"># 检查是否有退出信号</span>
+            <span class="k">with</span> <span class="n">ScopedTiming</span><span class="p">(</span><span class="s2">&quot;total&quot;</span><span class="p">,</span><span class="mi">1</span><span class="p">):</span>
+                <span class="n">img</span> <span class="o">=</span> <span class="n">pl</span><span class="o">.</span><span class="n">get_frame</span><span class="p">()</span>            <span class="c1"># 获取当前帧数据</span>
+                <span class="n">res</span> <span class="o">=</span> <span class="n">face_det</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>         <span class="c1"># 推理当前帧</span>
+                <span class="n">face_det</span><span class="o">.</span><span class="n">draw_result</span><span class="p">(</span><span class="n">pl</span><span class="p">,</span> <span class="n">res</span><span class="p">)</span>   <span class="c1"># 绘制结果</span>
+                <span class="n">pl</span><span class="o">.</span><span class="n">show_image</span><span class="p">()</span>                 <span class="c1"># 显示结果</span>
+                <span class="n">gc</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span>                    <span class="c1"># 垃圾回收</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="n">sys</span><span class="o">.</span><span class="n">print_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>                  <span class="c1"># 打印异常信息</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">face_det</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>                       <span class="c1"># 反初始化</span>
+        <span class="n">pl</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>                            <span class="c1"># 销毁PipeLine实例</span>
+</pre></div>
+</div>
+</section>
+<section id="tips">
+<h2>開發Tips<a class="headerlink" href="#tips" title="此标题的永久链接">#</a></h2>
+<p>對於開發中常見的資料型別轉換，這裡給出對應的示例供參考。</p>
+<blockquote>
+<div><p><strong>Tips:</strong></p>
+<p>Image物件轉ulab.numpy.ndarray：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">image</span>
+<span class="n">img</span><span class="o">.</span><span class="n">to_rgb888</span><span class="p">()</span><span class="o">.</span><span class="n">to_numpy_ref</span><span class="p">()</span> <span class="c1">#返回的array是HWC排布</span>
+</pre></div>
+</div>
+<p>ulab.numpy.ndarray轉Image物件：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">ulab.numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">image</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">height</span><span class="p">,</span><span class="n">width</span><span class="p">,</span><span class="mi">4</span><span class="p">),</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">img</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">ARGB8888</span><span class="p">,</span> <span class="n">alloc</span><span class="o">=</span><span class="n">image</span><span class="o">.</span><span class="n">ALLOC_REF</span><span class="p">,</span><span class="n">data</span> <span class="o">=</span><span class="n">img_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>ulab.numpy.ndarray轉tensor型別：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">ulab.numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">nncase_runtime</span> <span class="k">as</span> <span class="nn">nn</span>
+<span class="n">img_np</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="n">height</span><span class="p">,</span><span class="n">width</span><span class="p">,</span><span class="mi">4</span><span class="p">),</span><span class="n">dtype</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+<span class="n">tensor</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">from_numpy</span><span class="p">(</span><span class="n">img_np</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>tensor 型別轉ulab.numpy.ndarray：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">ulab.numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="kn">import</span> <span class="nn">nncase_runtime</span> <span class="k">as</span> <span class="nn">nn</span>
+<span class="n">img_np</span><span class="o">=</span><span class="n">tensor</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+</pre></div>
+</div>
+</div></blockquote>
+</section>
+</section>
+
+
+                </main></body></html>

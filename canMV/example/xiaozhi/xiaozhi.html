@@ -1,0 +1,273 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/xiaozhi/xiaozhi.html">https://www.kendryte.com/k230_canmv/zh/main/example/xiaozhi/xiaozhi.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>小智語音助手例程講解<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>概述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>本例程在 CanMV K230 上實現「小智」語音助手客戶端，透過 WebSocket 與雲端小智服務通訊，完成語音採集、上傳、TTS 播放、介面狀態顯示，並支援人臉檢測/註冊喚醒與 MCP / IoT 裝置控制能力。</p>
+<p>例程位置：</p>
+<ul class="simple">
+<li><p>開發板韌體路徑：<code class="docutils literal notranslate"><span class="pre">/sdcard/examples/26-xiaozhi/</span></code></p></li>
+<li><p>SDK 原始碼路徑：<code class="docutils literal notranslate"><span class="pre">src/canmv/resources/examples/26-xiaozhi/</span></code></p></li>
+</ul>
+</section>
+<section id="id3">
+<h2>環境準備<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<p>執行本例程前，請確認：</p>
+<ul class="simple">
+<li><p><strong>硬體</strong>：CanMV K230 開發板、攝像頭模組、板載麥克風與揚聲器/耳機；預設對話按鍵為 <strong>GPIO21</strong>（低電平有效），狀態燈為 <strong>GPIO52</strong>。可在 <code class="docutils literal notranslate"><span class="pre">run.py</span></code> 頂部的 <code class="docutils literal notranslate"><span class="pre">PROJECT_CONFIG</span></code> 中修改。</p></li>
+<li><p><strong>網路</strong>：開發板已透過 LAN 或 WLAN 接入網際網路，可訪問小智 OTA / WebSocket 服務（預設 <code class="docutils literal notranslate"><span class="pre">api.tenclass.net</span></code>）。</p></li>
+<li><p><strong>儲存</strong>：SD 卡中已包含本例程目錄及相關資源（字型、表情圖等）。</p></li>
+<li><p><strong>配置</strong>：所有使用者配置統一位於 <code class="docutils literal notranslate"><span class="pre">run.py</span></code> 頂部的 <code class="docutils literal notranslate"><span class="pre">PROJECT_CONFIG</span></code>。首次執行會生成 <code class="docutils literal notranslate"><span class="pre">/data/xiaozhi.cfg</span></code>，該檔案只儲存自動生成的 UUID 和 MAC，不需要手動修改。</p></li>
+</ul>
+</section>
+<section id="id4">
+<h2>執行方式<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<section id="id5">
+<h3>首次啟用<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<p>第一次啟動時需要先完成裝置啟用，否則無法正常連線小智服務。</p>
+<ul>
+<li><p>在瀏覽器開啟小智官網：<a class="reference external" href="https://xiaozhi.me/">https://xiaozhi.me/</a>，按頁面指引完成裝置繫結/啟用。</p></li>
+<li><p>啟用碼會在<strong>第一次啟動</strong>時列印在串列埠 log 中，請注意檢視，例如：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>收到激活码: xxxxxx
+设备需要激活，激活码: xxxxxx
+</pre></div>
+</div>
+</li>
+<li><p>將 log 中的啟用碼填入官網對應位置完成啟用。啟用成功後，再次執行例程即可正常建連；後續啟動一般無需重複啟用。</p></li>
+</ul>
+</section>
+<section id="id6">
+<h3>啟動<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<p>在 CanMV IDE 中開啟並執行：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/sdcard/examples/26-xiaozhi/run.py
+</pre></div>
+</div>
+<p>執行前只需修改 <code class="docutils literal notranslate"><span class="pre">run.py</span></code> 頂部的 <code class="docutils literal notranslate"><span class="pre">PROJECT_CONFIG</span></code>，其他專案檔案無需修改：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">PROJECT_CONFIG</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">&quot;hardware&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;key_pin&quot;</span><span class="p">:</span> <span class="mi">21</span><span class="p">,</span>
+        <span class="s2">&quot;led_pin&quot;</span><span class="p">:</span> <span class="mi">52</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;network&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;wifi_sta&quot;</span><span class="p">,</span>       <span class="c1"># &quot;default&quot;、&quot;lan&quot; 或 &quot;wifi_sta&quot;</span>
+        <span class="s2">&quot;wlan_device&quot;</span><span class="p">:</span> <span class="s2">&quot;auto&quot;</span><span class="p">,</span>    <span class="c1"># &quot;auto&quot;、&quot;usb&quot;、&quot;sdio&quot; 或 &quot;spi&quot;</span>
+        <span class="s2">&quot;timeout&quot;</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
+        <span class="s2">&quot;ssid&quot;</span><span class="p">:</span> <span class="s2">&quot;canaan&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;password&quot;</span><span class="p">:</span> <span class="s2">&quot;Canaan314&quot;</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;xiaozhi&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;ota_url&quot;</span><span class="p">:</span> <span class="s2">&quot;https://api.tenclass.net/xiaozhi/ota/&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;websocket_url&quot;</span><span class="p">:</span> <span class="s2">&quot;wss://api.tenclass.net:443/xiaozhi/v1/&quot;</span><span class="p">,</span>
+    <span class="p">},</span>
+    <span class="s2">&quot;webtts&quot;</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">&quot;app_id&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;api_key&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;api_secret&quot;</span><span class="p">:</span> <span class="s2">&quot;&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;sample_rate&quot;</span><span class="p">:</span> <span class="mi">16000</span><span class="p">,</span>
+        <span class="s2">&quot;voice_name&quot;</span><span class="p">:</span> <span class="s2">&quot;xiaoyan&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;speed&quot;</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+    <span class="p">},</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">network.type</span></code> 設為 <code class="docutils literal notranslate"><span class="pre">&quot;default&quot;</span></code> 時會複用已經聯網的預設介面；設為 <code class="docutils literal notranslate"><span class="pre">&quot;lan&quot;</span></code>
+時使用 LAN；設為 <code class="docutils literal notranslate"><span class="pre">&quot;wifi_sta&quot;</span></code> 時使用上面的 SSID 和密碼連線 Wi-Fi。</p>
+<p>程式會依次完成：UI / 攝像頭初始化 → 裝置初始化 → OTA 啟用 → 連線小智 WebSocket 服務。</p>
+<p>啟動成功後，串列埠與介面狀態會提示類似：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>小智语音助手已启动，按Ctrl+C退出
+</pre></div>
+</div>
+<p>介面狀態最終會進入 <strong>「等待按鍵喚醒」</strong>。</p>
+</section>
+<section id="id7">
+<h3>重要提醒：先等「等待按鍵喚醒」，再按鍵對話<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h3>
+<blockquote>
+<div><p><strong>請務必先等到介面/狀態顯示「等待按鍵喚醒」之後，再按下按鍵開始對話。</strong>
+若在網路連線、裝置啟用或會話建立完成前就按鍵，可能出現「網路連線中，請稍後」等提示，此時需等待連線完成後再試。</p>
+</div></blockquote>
+<p>推薦互動流程：</p>
+<ul class="simple">
+<li><p>等待狀態變為 <strong>「等待按鍵喚醒」</strong>。</p></li>
+<li><p><strong>按下並按住</strong> 板載對話按鍵（GPIO21）：開始錄音，狀態變為「等待您的指令」，LED（GPIO52）點亮。</p></li>
+<li><p><strong>對著麥克風說話</strong>。</p></li>
+<li><p><strong>鬆開按鍵</strong>：結束錄音並上傳，等待雲端回覆；TTS 播放時狀態為「說話中」。</p></li>
+<li><p>播放結束後再次回到 <strong>「等待按鍵喚醒」</strong>，可進行下一輪對話。</p></li>
+</ul>
+<p>補充說明：</p>
+<ul class="simple">
+<li><p>本例程預設使用 <strong>手動按鍵</strong> 互動模式（按住說話、鬆開結束）。</p></li>
+<li><p>若已註冊人臉，識別到已註冊使用者時，也可觸發人臉喚醒（傳送喚醒文字），無需按鍵。</p></li>
+<li><p>在 IDE 中停止指令碼或 Ctrl+C 可退出；退出時會先停人臉檢測與 WebSocket / 音訊執行緒。</p></li>
+</ul>
+</section>
+</section>
+<section id="id8">
+<h2>程式碼架構<a class="headerlink" href="#id8" title="此标题的永久链接">#</a></h2>
+<p>例程按職責拆分為多層，入口為 <code class="docutils literal notranslate"><span class="pre">run.py</span></code>：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>run.py                 # 启动入口：UI + Client 组装、主循环、退出清理
+├── xiaozhiclient.py   # 业务中枢：激活、会话、按键/人脸唤醒、消息分发
+├── websocket_client.py# WebSocket 收发（含 Opus 音频帧）
+├── http_client.py     # OTA / 激活 HTTP 请求
+├── audio_manager.py   # 录音 / Opus 编解码 / TTS 播放队列
+├── config.py          # 配置加载、UUID/MAC、WS 地址与 hello
+├── state.py           # 协议消息类型、会话状态、消息构建/解析
+├── lvgl_ai.py         # LVGL UI + 摄像头 + 人脸检测线程
+├── face_reg_rec.py    # 人脸识别 / 注册
+└── iot/               # MCP / IoT 设备抽象
+    ├── thing.py
+    ├── thing_manager.py
+    └── things/speaker.py   # 示例设备：扬声器音量控制
+</pre></div>
+</div>
+<section id="id9">
+<h3>模組說明<a class="headerlink" href="#id9" title="此标题的永久链接">#</a></h3>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>模組</p></th>
+<th class="head"><p>作用</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">run.py</span></code></p></td>
+<td><p>建立 <code class="docutils literal notranslate"><span class="pre">XiaoZhi_UI</span></code> 與 <code class="docutils literal notranslate"><span class="pre">XiaoZhiClient</span></code>，註冊回撥，主迴圈中重新整理 LVGL 與 UI 更新佇列</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">xiaozhiclient.py</span></code></p></td>
+<td><p>裝置生命週期、按鍵錄音、人臉喚醒、處理 hello / STT / TTS / LLM / IoT / MCP 訊息</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">websocket_client.py</span></code></p></td>
+<td><p>維護 WSS 連線、心跳、文字/二進位制幀收發</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">audio_manager.py</span></code></p></td>
+<td><p>AI/AO 採集播放，Opus 編碼上傳與解碼播放（播放側使用預緩衝佇列減輕卡頓）</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">lvgl_ai.py</span></code></p></td>
+<td><p>介面狀態、表情、字幕；人臉檢測疊加；跨執行緒 UI 更新透過佇列在主迴圈 <code class="docutils literal notranslate"><span class="pre">flush</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">iot/</span></code></p></td>
+<td><p>將板端能力抽象為 Thing，上報 descriptors / states，執行雲端下發的控制命令</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id10">
+<h3>資料流（簡圖）<a class="headerlink" href="#id10" title="此标题的永久链接">#</a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>按键按下
+  → AudioManager 录音 → Opus 编码
+  → WebSocket 二进制上传
+  → 云端 ASR / LLM / TTS
+  → WebSocket 下发 Opus + 文本消息
+  → AudioManager 播放 + UI 更新状态/字幕/表情
+
+云端 IoT / MCP 控制
+  → ThingManager.invoke(...)
+  → 如 Speaker.setvolume 调节音量
+  → 回传 states
+</pre></div>
+</div>
+</section>
+<section id="id11">
+<h3>啟動流程（核心邏輯）<a class="headerlink" href="#id11" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">xiaozhi_client</span> <span class="o">=</span> <span class="n">XiaoZhiClient</span><span class="o">.</span><span class="n">get_instance</span><span class="p">(</span><span class="n">PROJECT_CONFIG</span><span class="p">)</span>
+<span class="n">xiaozhi_gui</span> <span class="o">=</span> <span class="n">XiaoZhi_UI</span><span class="p">()</span>
+<span class="n">xiaozhi_gui</span><span class="o">.</span><span class="n">user_gui_init</span><span class="p">()</span>
+
+<span class="n">xiaozhi_client</span><span class="o">.</span><span class="n">init_device</span><span class="p">(</span><span class="n">audio_download_callback</span><span class="p">,</span> <span class="n">tts_state_callback</span><span class="p">,</span> <span class="n">ws_state_callback</span><span class="p">)</span>
+<span class="n">xiaozhi_client</span><span class="o">.</span><span class="n">active_device</span><span class="p">()</span>
+<span class="n">xiaozhi_client</span><span class="o">.</span><span class="n">connect_to_server</span><span class="p">()</span>
+<span class="n">xiaozhi_client</span><span class="o">.</span><span class="n">register_update_callback</span><span class="p">(</span><span class="n">text_callback</span><span class="p">,</span> <span class="n">llm_callback</span><span class="p">,</span> <span class="n">status_callback</span><span class="p">)</span>
+<span class="n">xiaozhi_client</span><span class="o">.</span><span class="n">start_key_trigle_thread</span><span class="p">()</span>
+<span class="n">xiaozhi_client</span><span class="o">.</span><span class="n">start_face_wakeup_thread</span><span class="p">()</span>
+
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">xiaozhi_gui</span><span class="o">.</span><span class="n">flush_ui_updates</span><span class="p">()</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">lv</span><span class="o">.</span><span class="n">task_handler</span><span class="p">())</span>
+    <span class="c1"># ... 人脸结果同步、按需重连等</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="mcp-iot">
+<h2>MCP 與 IoT 功能<a class="headerlink" href="#mcp-iot" title="此标题的永久链接">#</a></h2>
+<p>本例程在連線握手的 <code class="docutils literal notranslate"><span class="pre">hello</span></code> 訊息中宣告支援 MCP：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="s2">&quot;features&quot;</span><span class="p">:</span> <span class="p">{</span>
+    <span class="s2">&quot;mcp&quot;</span><span class="p">:</span> <span class="kc">True</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>對應實現要點：</p>
+<ul>
+<li><p><strong>能力宣告</strong>：<code class="docutils literal notranslate"><span class="pre">state.MessageBuilder.build_hello_message()</span></code> 中設定 <code class="docutils literal notranslate"><span class="pre">features.mcp</span> <span class="pre">=</span> <span class="pre">True</span></code>，告知雲端客戶端支援 MCP 相關能力。</p></li>
+<li><p><strong>IoT 裝置模型</strong>：透過 <code class="docutils literal notranslate"><span class="pre">ThingManager</span></code> 註冊板端裝置（當前示例為 <code class="docutils literal notranslate"><span class="pre">Speaker</span></code>），會話建立後上報 <code class="docutils literal notranslate"><span class="pre">descriptors</span></code>（裝置與方法描述，如音量屬性、<code class="docutils literal notranslate"><span class="pre">setvolume</span></code> 方法）以及 <code class="docutils literal notranslate"><span class="pre">states</span></code>（當前裝置狀態）。</p></li>
+<li><p><strong>命令執行</strong>：收到 <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">&quot;iot&quot;</span></code> 訊息後，由 <code class="docutils literal notranslate"><span class="pre">ThingManager.invoke()</span></code> 分發執行，例如：</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
+<span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;iot&quot;</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">&quot;commands&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">&quot;name&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Speaker&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;method&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;setvolume&quot;</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">&quot;parameters&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">&quot;volume&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">50</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">],</span>
+<span class="w">  </span><span class="nt">&quot;session_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>執行後若狀態變化，會再次上報 <code class="docutils literal notranslate"><span class="pre">states</span></code>。</p>
+</li>
+<li><p><strong>MCP 訊息通道</strong>：協議側已支援 <code class="docutils literal notranslate"><span class="pre">type:</span> <span class="pre">&quot;mcp&quot;</span></code> 的解析與分發入口（<code class="docutils literal notranslate"><span class="pre">_hanle_mcp_message</span></code>），可在此基礎上擴充套件 MCP 工具呼叫；當前示例以 IoT Thing（如揚聲器音量）演示端側可控能力。</p></li>
+</ul>
+<p>擴充套件新裝置時，可參考 <code class="docutils literal notranslate"><span class="pre">iot/things/speaker.py</span></code>：</p>
+<ul class="simple">
+<li><p>繼承 <code class="docutils literal notranslate"><span class="pre">Thing</span></code>，定義屬性與方法；</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">ThingManager.initialize_iot_devices()</span></code> 中 <code class="docutils literal notranslate"><span class="pre">add_thing(...)</span></code> 註冊。</p></li>
+</ul>
+</section>
+<section id="id12">
+<h2>介面與狀態提示<a class="headerlink" href="#id12" title="此标题的永久链接">#</a></h2>
+<p>常見介面/狀態文案含義如下：</p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>狀態文案</p></th>
+<th class="head"><p>含義</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>網路連線中，請稍後。。。。</p></td>
+<td><p>WebSocket 尚未就緒，請稍候再按鍵</p></td>
+</tr>
+<tr class="row-odd"><td><p>等待按鍵喚醒</p></td>
+<td><p>已就緒，可按住按鍵開始說話</p></td>
+</tr>
+<tr class="row-even"><td><p>等待您的指令</p></td>
+<td><p>正在錄音，請說話</p></td>
+</tr>
+<tr class="row-odd"><td><p>獲取指令結束</p></td>
+<td><p>已松鍵，結束本輪錄音</p></td>
+</tr>
+<tr class="row-even"><td><p>說話中 / 說話結束</p></td>
+<td><p>TTS 播放開始 / 結束</p></td>
+</tr>
+<tr class="row-odd"><td><p>網路已連線 / 網路連線中斷</p></td>
+<td><p>WebSocket 連線狀態變化</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="id13">
+<h2>注意事項<a class="headerlink" href="#id13" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p><strong>先等「等待按鍵喚醒」，再按鍵對話</strong>，避免在啟用或建連過程中誤觸發錄音。</p></li>
+<li><p><strong>首次啟動請先完成官網啟用</strong>（<a class="reference external" href="https://xiaozhi.me/">https://xiaozhi.me/</a>），啟用碼見串列埠 log。</p></li>
+<li><p>需要穩定網路；首次啟用依賴 OTA 介面，請確認防火牆/代理不會攔截 HTTPS / WSS。</p></li>
+<li><p>人臉檢測與 TTS 播放會同時佔用算力與記憶體，長時間執行請保證散熱與電源穩定。</p></li>
+<li><p>從 IDE 停止指令碼時可能出現 soft reboot 相關日誌（如 Display unbind、ISP stop），屬資源回收過程，一般不影響再次執行。</p></li>
+</ul>
+<p>具體多媒體、網路相關介面可參考文件：<a class="reference internal" href="../media/audio.html"><span class="std std-doc">audio</span></a>、<a class="reference internal" href="../media/display.html"><span class="std std-doc">display</span></a>、<a class="reference internal" href="../media/sensor.html"><span class="std std-doc">sensor</span></a>、<a class="reference internal" href="../media/lvgl.html"><span class="std std-doc">lvgl</span></a>、<a class="reference internal" href="../network/index.html"><span class="std std-doc">network</span></a>、<a class="reference internal" href="../../api/extmod/k230_canmv_socket_api_manual.html"><span class="std std-doc">socket</span></a>。</p>
+</section>
+</section>
+
+
+                </main></body></html>

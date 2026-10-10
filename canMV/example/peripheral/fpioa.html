@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/fpioa.html">https://www.kendryte.com/k230_canmv/zh/main/example/peripheral/fpioa.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="fpioa">
+<h1>FPIOA 使用教程<a class="headerlink" href="#fpioa" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>在嵌入式系統中，SoC（System on Chip）通常整合了多種外設模組，如 UART、SPI、I2C、PWM 和 GPIO 等。然而，由於物理引腳數量有限，這些模組往往需要<strong>共享引腳</strong>。為了解決這一衝突，就需要使用 <strong>IOMUX（引腳複用）機制</strong>。在 K230 晶片中，這一機制被稱為 <strong>FPIOA（Field Programmable IO Array）</strong>。</p>
+<p>FPIOA 允許我們為任意引腳分配所需的功能。例如，你可以將引腳 10 設定為 UART0 的傳送腳，也可以設定為 GPIO 用於通用輸入輸出。</p>
+<blockquote>
+<div><p><strong>FPIOA 有什麼作用？</strong></p>
+<ul class="simple">
+<li><p><strong>提升靈活性</strong>：開發者可根據實際應用需求自由分配引腳功能。</p></li>
+<li><p><strong>減少限制</strong>：一套硬體可適配多種引腳配置，便於模組化設計。</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="id2">
+<h2>FPIOA 使用示例<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>K230 晶片內建多個外設資源，包括 5 路 UART、5 路 I2C、6 路 PWM 及最多 64 個 GPIO 輸出等。這些外設透過 FPIOA 實現引腳複用，因此不同廠家的 K230 開發板可能存在不同的引腳分配方案。這些廠家一般都會提供相應的開發板介面資料，供軟體開發時參考使用。</p>
+<p>我們以 <strong>立創·廬山派K230CanMV開發板</strong> 開發板為例進行說明。該開發板提供了一張介面定義圖，如下所示：</p>
+<p><img alt="立创·庐山派K230CanMV开发板" src="../../assets/1a434f9b933f93bb.jpg"></p>
+<section id="id3">
+<h3>檢視當前所有引腳功能狀態<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">fpioa.help()</span></code> 可檢視所有管腳的當前配置情況：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">machine</span> <span class="kn">import</span> <span class="n">FPIOA</span>
+
+<span class="n">fpioa</span> <span class="o">=</span> <span class="n">FPIOA</span><span class="p">()</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>輸出如下：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">|</span> <span class="n">pin</span>  <span class="o">|</span> <span class="n">cur</span> <span class="n">func</span>   <span class="o">|</span>                <span class="n">can</span> <span class="n">be</span> <span class="n">func</span>                              <span class="o">|</span>
+<span class="o">|</span> <span class="o">----</span> <span class="o">|------------|---------------------------------------------------------|</span>
+<span class="o">|</span> <span class="mi">0</span>    <span class="o">|</span> <span class="n">GPIO0</span>      <span class="o">|</span> <span class="n">GPIO0</span><span class="o">/</span><span class="n">BOOT0</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span>                              <span class="o">|</span>
+<span class="o">|</span> <span class="mi">1</span>    <span class="o">|</span> <span class="n">BOOT1</span>      <span class="o">|</span> <span class="n">GPIO1</span><span class="o">/</span><span class="n">BOOT1</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span>                              <span class="o">|</span>
+<span class="o">|</span> <span class="mi">2</span>    <span class="o">|</span> <span class="n">JTAG_TCK</span>   <span class="o">|</span> <span class="n">GPIO2</span><span class="o">/</span><span class="n">JTAG_TCK</span><span class="o">/</span><span class="n">PULSE_CNTR0</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span>                    <span class="o">|</span>
+<span class="o">|</span> <span class="mi">3</span>    <span class="o">|</span> <span class="n">JTAG_TDI</span>   <span class="o">|</span> <span class="n">GPIO3</span><span class="o">/</span><span class="n">JTAG_TDI</span><span class="o">/</span><span class="n">PULSE_CNTR1</span><span class="o">/</span><span class="n">UART1_TXD</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="mi">4</span>    <span class="o">|</span> <span class="n">JTAG_TDO</span>   <span class="o">|</span> <span class="n">GPIO4</span><span class="o">/</span><span class="n">JTAG_TDO</span><span class="o">/</span><span class="n">PULSE_CNTR2</span><span class="o">/</span><span class="n">UART1_RXD</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="mi">5</span>    <span class="o">|</span> <span class="n">JTAG_TMS</span>   <span class="o">|</span> <span class="n">GPIO5</span><span class="o">/</span><span class="n">JTAG_TMS</span><span class="o">/</span><span class="n">PULSE_CNTR3</span><span class="o">/</span><span class="n">UART2_TXD</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="mi">6</span>    <span class="o">|</span> <span class="n">JTAG_RST</span>   <span class="o">|</span> <span class="n">GPIO6</span><span class="o">/</span><span class="n">JTAG_RST</span><span class="o">/</span><span class="n">PULSE_CNTR4</span><span class="o">/</span><span class="n">UART2_RXD</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="mi">7</span>    <span class="o">|</span> <span class="n">IIC4_SCL</span>   <span class="o">|</span> <span class="n">GPIO7</span><span class="o">/</span><span class="n">PWM2</span><span class="o">/</span><span class="n">IIC4_SCL</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span>                           <span class="o">|</span>
+<span class="o">|</span> <span class="mi">8</span>    <span class="o">|</span> <span class="n">IIC4_SDA</span>   <span class="o">|</span> <span class="n">GPIO8</span><span class="o">/</span><span class="n">PWM3</span><span class="o">/</span><span class="n">IIC4_SDA</span><span class="o">/</span><span class="n">RESV</span><span class="o">/</span><span class="n">RESV</span>                           <span class="o">|</span>
+<span class="o">|</span> <span class="mi">9</span>    <span class="o">|</span> <span class="n">GPIO9</span>      <span class="o">|</span> <span class="n">GPIO9</span><span class="o">/</span><span class="n">PWM4</span><span class="o">/</span><span class="n">UART1_TXD</span><span class="o">/</span><span class="n">IIC1_SCL</span><span class="o">/</span><span class="n">RESV</span>                      <span class="o">|</span>
+<span class="o">|</span> <span class="mi">10</span>   <span class="o">|</span> <span class="n">GPIO10</span>     <span class="o">|</span> <span class="n">GPIO10</span><span class="o">/</span><span class="n">CTRL_IN_3D</span><span class="o">/</span><span class="n">UART1_RXD</span><span class="o">/</span><span class="n">IIC1_SDA</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="mi">11</span>   <span class="o">|</span> <span class="n">GPIO11</span>     <span class="o">|</span> <span class="n">GPIO11</span><span class="o">/</span><span class="n">CTRL_O1_3D</span><span class="o">/</span><span class="n">UART2_TXD</span><span class="o">/</span><span class="n">IIC2_SCL</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="mi">12</span>   <span class="o">|</span> <span class="n">GPIO12</span>     <span class="o">|</span> <span class="n">GPIO12</span><span class="o">/</span><span class="n">CTRL_O2_3D</span><span class="o">/</span><span class="n">UART2_RXD</span><span class="o">/</span><span class="n">IIC2_SDA</span><span class="o">/</span><span class="n">RESV</span>               <span class="o">|</span>
+<span class="o">|</span> <span class="o">...</span>  <span class="o">|</span> <span class="o">...</span>        <span class="o">|</span> <span class="o">...</span>                                                     <span class="o">|</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>設定引腳的目標功能<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<p>假設我們希望將 IO11 和 IO12 設定為 I2C 介面(I2C2)，用於連線外部 I2C 裝置。根據引腳功能表，它們預設是 GPIO，需要重新配置。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">11</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIC2_SCL</span><span class="p">,</span> <span class="n">pu</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># 启用上拉</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">IIC2_SDA</span><span class="p">,</span> <span class="n">pu</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>設定後，我們可以透過 <code class="docutils literal notranslate"><span class="pre">help()</span></code> 檢視狀態是否生效：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="mi">11</span><span class="p">)</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>輸出如下：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">|</span><span class="n">pin</span> <span class="n">num</span>         <span class="o">|</span><span class="mi">11</span>                                                           <span class="o">|</span>
+<span class="o">|</span><span class="n">current</span> <span class="n">config</span>  <span class="o">|</span><span class="n">IIC2_SCL</span><span class="p">,</span><span class="n">ie</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="n">oe</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="n">pd</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="n">pu</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="n">msc</span><span class="p">:</span><span class="mi">0</span><span class="o">-</span><span class="mf">3.3</span><span class="p">,</span><span class="n">ds</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span><span class="n">st</span><span class="p">:</span><span class="mi">1</span><span class="p">,</span><span class="n">sl</span><span class="p">:</span><span class="mi">0</span><span class="p">,</span><span class="n">di</span><span class="p">:</span><span class="mi">1</span>   <span class="o">|</span>
+<span class="o">|</span><span class="n">can</span> <span class="n">be</span> <span class="n">function</span> <span class="o">|</span><span class="n">GPIO11</span><span class="o">/</span><span class="n">CTRL_O1_3D</span><span class="o">/</span><span class="n">UART2_TXD</span><span class="o">/</span><span class="n">IIC2_SCL</span><span class="o">/</span><span class="n">RESV</span>                    <span class="o">|</span>
+</pre></div>
+</div>
+<p>此時，即可透過 <code class="docutils literal notranslate"><span class="pre">machine.I2C(2)</span></code> 使用該介面。</p>
+</section>
+<section id="id5">
+<h3>設定引腳的電氣屬性<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<p>除了功能設定外，FPIOA 還支援設定電氣引數：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">set_function</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">FPIOA</span><span class="o">.</span><span class="n">GPIO2</span><span class="p">,</span> <span class="n">ie</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">oe</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">pu</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">pd</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">st</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">ds</span><span class="o">=</span><span class="mi">7</span><span class="p">)</span>
+<span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>關於電氣引數的更多詳細配置，可以參考 <a class="reference external" href="https://www.kendryte.com/zh/tools/dts_config_generation_tool">K230 IOMUX 配置工具</a></p>
+</section>
+<section id="id6">
+<h3>獲取功能與引腳的對應關係<a class="headerlink" href="#id6" title="此标题的永久链接">#</a></h3>
+<p>查詢功能對應的引腳號：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">get_pin_num</span><span class="p">(</span><span class="n">FPIOA</span><span class="o">.</span><span class="n">UART0_TXD</span><span class="p">)</span>  <span class="c1"># → 38</span>
+</pre></div>
+</div>
+<p>查詢引腳當前配置的功能號：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">get_pin_func</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>  <span class="c1"># → 0</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="faq">
+<h2>常見問題 FAQ<a class="headerlink" href="#faq" title="此标题的永久链接">#</a></h2>
+<section id="q1">
+<h3>Q1：我不知道某個功能可以對映到哪些引腳，怎麼辦？<a class="headerlink" href="#q1" title="此标题的永久链接">#</a></h3>
+<p>你可以使用 <code class="docutils literal notranslate"><span class="pre">help()</span></code> 查詢該功能支援的所有引腳：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">fpioa</span><span class="o">.</span><span class="n">help</span><span class="p">(</span><span class="n">FPIOA</span><span class="o">.</span><span class="n">IIC0_SDA</span><span class="p">,</span> <span class="n">func</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>輸出：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">function</span> <span class="n">IIC0_SDA</span> <span class="n">can</span> <span class="n">be</span> <span class="nb">set</span> <span class="n">to</span> <span class="n">PIN33</span><span class="p">,</span> <span class="n">PIN49</span><span class="p">,</span> <span class="n">PIN61</span>
+<span class="n">current</span> <span class="nb">set</span> <span class="n">PIN49</span> <span class="k">as</span> <span class="n">IIC0_SDA</span>
+</pre></div>
+</div>
+<p>更多引腳功能對應表請參考官方文件： <a class="reference external" href="https://kendryte-download.canaan-creative.com/developer/k230/HDK/K230%E7%A1%AC%E4%BB%B6%E6%96%87%E6%A1%A3/K230_PINOUT_V1.2_20240822.xlsx">K230 晶片引腳定義列表</a></p>
+</section>
+<section id="q2">
+<h3>Q2：我設定了引腳功能，但通訊仍然不正常，是什麼原因？<a class="headerlink" href="#q2" title="此标题的永久链接">#</a></h3>
+<p>請確認以下幾點：</p>
+<ul class="simple">
+<li><p>所選引腳是否支援該功能</p></li>
+<li><p>引腳是否已被其他模組佔用</p></li>
+<li><p>是否正確設定輸入/輸出使能（<code class="docutils literal notranslate"><span class="pre">ie</span></code>/<code class="docutils literal notranslate"><span class="pre">oe</span></code>）</p></li>
+<li><p>是否需要啟用上拉/下拉電阻（特別是 I2C）</p></li>
+</ul>
+</section>
+</section>
+<section id="id7">
+<h2>延伸閱讀<a class="headerlink" href="#id7" title="此标题的永久链接">#</a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="../../api/machine/k230_canmv_fpioa_api_manual.html"><span class="std std-doc">FPIOA 模組完整 API 手冊</span></a></p></li>
+<li><p><a class="reference external" href="https://kendryte-download.canaan-creative.com/developer/k230/HDK/K230%E7%A1%AC%E4%BB%B6%E6%96%87%E6%A1%A3/K230_PINOUT_V1.2_20240822.xlsx">K230 晶片引腳定義列表（Excel）</a></p></li>
+<li><p><a class="reference external" href="https://www.kendryte.com/zh/tools/dts_config_generation_tool">K230 IOMUX 配置工具</a></p></li>
+</ul>
+</section>
+</section>
+
+
+                </main></body></html>

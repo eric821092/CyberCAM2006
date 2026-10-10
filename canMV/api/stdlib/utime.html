@@ -1,0 +1,174 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/utime.html">https://www.kendryte.com/k230_canmv/zh/main/api/stdlib/utime.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="utime-api">
+<h1><code class="docutils literal notranslate"><span class="pre">utime</span></code> 時間相關功能 API 手冊<a class="headerlink" href="#utime-api" title="此标题的永久链接">#</a></h1>
+<p>該模組實現了部分 CPython 模組的功能子集，具體如下所述。更多詳細資訊，請參考 CPython 原始文件：<a class="reference external" href="https://docs.python.org/3.5/library/time.html#module-time">time</a>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">utime</span></code> 模組提供獲取當前時間與日期、測量時間間隔以及延遲操作的相關功能。</p>
+<p><strong>紀元時間</strong>：Unix 系統移植版本使用 1970-01-01 00:00:00 UTC 作為 POSIX 系統的標準紀元時間。</p>
+<p><strong>維護實際日曆日期/時間</strong>：這需要使用實時時鐘（RTC）。在執行底層作業系統（包括部分實時作業系統，RTOS）的系統上，RTC 可能預設啟用。設定和維護實際日曆時間的工作由作業系統或 RTOS 負責，並且是在 MicroPython 之外完成的，MicroPython 只透過作業系統的 API 查詢日期和時間。</p>
+<section id="id1">
+<h2>函式<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<section id="ntp-sync">
+<h3><code class="docutils literal notranslate"><span class="pre">ntp_sync</span></code><a class="headerlink" href="#ntp-sync" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ntp_sync</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>當系統聯網後，呼叫該函式可以從網際網路同步當前時間。函式返回 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>，表示同步是否成功。某些開發板不支援 RTC 模組，因此該函式在這些板上總是返回 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p>
+</section>
+<section id="localtime">
+<h3><code class="docutils literal notranslate"><span class="pre">localtime</span></code><a class="headerlink" href="#localtime" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">localtime</span><span class="p">([</span><span class="n">secs</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>將自紀元以來以秒為單位的時間轉換為 8 元組，包含以下資訊：(年，月，日，小時，分鐘，秒，工作日，yearday)。如果未提供秒數，則返回來自 RTC 的當前時間。</p>
+<ul class="simple">
+<li><p>年份包含世紀（如 2014 年）</p></li>
+<li><p>月份範圍為 1-12</p></li>
+<li><p>日（mday）範圍為 1-31</p></li>
+<li><p>小時範圍為 0-23</p></li>
+<li><p>分鐘範圍為 0-59</p></li>
+<li><p>秒範圍為 0-59</p></li>
+<li><p>工作日範圍為 0（週一）至 6（週日）</p></li>
+<li><p>yearday 範圍為 1-366</p></li>
+</ul>
+</section>
+<section id="mktime">
+<h3><code class="docutils literal notranslate"><span class="pre">mktime</span></code><a class="headerlink" href="#mktime" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">mktime</span><span class="p">(</span><span class="nb">tuple</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>該函式是 <code class="docutils literal notranslate"><span class="pre">localtime()</span></code> 的逆函式。它接受一個 8 元組，表示本地時間，並返回自 1970-01-01 00:00:00 以來的秒數。</p>
+</section>
+<section id="sleep">
+<h3><code class="docutils literal notranslate"><span class="pre">sleep</span></code><a class="headerlink" href="#sleep" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>延遲執行指定的秒數。部分開發板支援以浮點數傳入秒數，以實現亞秒級的延遲。不過，為確保相容性，推薦使用 <code class="docutils literal notranslate"><span class="pre">sleep_ms()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sleep_us()</span></code> 函式來處理毫秒和微秒級的延遲。</p>
+</section>
+<section id="sleep-ms">
+<h3><code class="docutils literal notranslate"><span class="pre">sleep_ms</span></code><a class="headerlink" href="#sleep-ms" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">ms</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>延遲指定的毫秒數。</p>
+</section>
+<section id="sleep-us">
+<h3><code class="docutils literal notranslate"><span class="pre">sleep_us</span></code><a class="headerlink" href="#sleep-us" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">sleep_us</span><span class="p">(</span><span class="n">us</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>延遲指定的微秒數。</p>
+</section>
+<section id="ticks-ms">
+<h3><code class="docutils literal notranslate"><span class="pre">ticks_ms</span></code><a class="headerlink" href="#ticks-ms" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回一個遞增的毫秒計數器，參考點為系統內部的任意時間點，該計數器會在某個值後迴繞。</p>
+</section>
+<section id="ticks-us">
+<h3><code class="docutils literal notranslate"><span class="pre">ticks_us</span></code><a class="headerlink" href="#ticks-us" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ticks_us</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>與 <code class="docutils literal notranslate"><span class="pre">ticks_ms()</span></code> 類似，但返回的是微秒級計數。</p>
+</section>
+<section id="ticks-cpu">
+<h3><code class="docutils literal notranslate"><span class="pre">ticks_cpu</span></code><a class="headerlink" href="#ticks-cpu" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ticks_cpu</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>提供最高解析度的計數器，通常與 CPU 時鐘相關，用於高精度基準測試或緊湊的實時迴圈。</p>
+</section>
+<section id="ticks-add">
+<h3><code class="docutils literal notranslate"><span class="pre">ticks_add</span></code><a class="headerlink" href="#ticks-add" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ticks_add</span><span class="p">(</span><span class="n">ticks</span><span class="p">,</span> <span class="n">delta</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>根據指定的時間增量（<code class="docutils literal notranslate"><span class="pre">delta</span></code>，可以為正或負數）計算新的 ticks 值，用於設定任務的截止時間等。</p>
+</section>
+<section id="ticks-diff">
+<h3><code class="docutils literal notranslate"><span class="pre">ticks_diff</span></code><a class="headerlink" href="#ticks-diff" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ticks_diff</span><span class="p">(</span><span class="n">ticks1</span><span class="p">,</span> <span class="n">ticks2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>計算兩個 <code class="docutils literal notranslate"><span class="pre">ticks</span></code> 值之間的差異，支援處理計數器迴繞。</p>
+</section>
+<section id="time">
+<h3><code class="docutils literal notranslate"><span class="pre">time</span></code><a class="headerlink" href="#time" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回自紀元以來的秒數，前提是已設定 RTC。如果未設定 RTC，則返回自系統上電或復位以來的秒數。</p>
+</section>
+<section id="ticks">
+<h3><code class="docutils literal notranslate"><span class="pre">ticks</span></code><a class="headerlink" href="#ticks" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">ticks</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>等同於 <code class="docutils literal notranslate"><span class="pre">utime.ticks_ms()</span></code>。</p>
+</section>
+<section id="clock">
+<h3><code class="docutils literal notranslate"><span class="pre">clock</span></code><a class="headerlink" href="#clock" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>返回一個 <code class="docutils literal notranslate"><span class="pre">clock</span></code> 物件，用於時間測量和 FPS 計算。</p>
+</section>
+</section>
+<section id="id2">
+<h2><code class="docutils literal notranslate"><span class="pre">clock</span></code> 類<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="id3">
+<h3>建構函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">utime</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="id4">
+<h3>方法<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<section id="tick">
+<h4><code class="docutils literal notranslate"><span class="pre">tick</span></code><a class="headerlink" href="#tick" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clock</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>記錄當前時間（毫秒），可用於 FPS 計算。</p>
+</section>
+<section id="fps">
+<h4><code class="docutils literal notranslate"><span class="pre">fps</span></code><a class="headerlink" href="#fps" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clock</span><span class="o">.</span><span class="n">fps</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>根據上一次 <code class="docutils literal notranslate"><span class="pre">clock.tick()</span></code> 呼叫後的時間間隔，計算幀率（FPS）。</p>
+<p>示例：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">utime</span>
+<span class="n">clock</span> <span class="o">=</span> <span class="n">utime</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+<span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+    <span class="n">clock</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+    <span class="n">utime</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;fps = &quot;</span><span class="p">,</span> <span class="n">clock</span><span class="o">.</span><span class="n">fps</span><span class="p">())</span>
+</pre></div>
+</div>
+</section>
+<section id="reset">
+<h4><code class="docutils literal notranslate"><span class="pre">reset</span></code><a class="headerlink" href="#reset" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clock</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>重置所有計時標記。</p>
+</section>
+<section id="avg">
+<h4><code class="docutils literal notranslate"><span class="pre">avg</span></code><a class="headerlink" href="#avg" title="此标题的永久链接">#</a></h4>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">clock</span><span class="o">.</span><span class="n">avg</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>計算每幀的平均時間消耗。</p>
+</section>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

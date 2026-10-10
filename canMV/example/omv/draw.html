@@ -1,0 +1,396 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/example/omv/draw.html">https://www.kendryte.com/k230_canmv/zh/main/example/omv/draw.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="id1">
+<h1>常用影象繪製例程講解<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h1>
+<section id="id2">
+<h2>概述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<p>OpenMV 是一個小型嵌入式機器視覺模組，廣泛用於快速開發計算機視覺應用。OpenMV 的影象繪製方法可以用於在影象上繪製各種形狀和文字，以便進行視覺反饋和除錯。</p>
+<p>CanMV支援OpenMV 影象繪製方法，並增加了一些，如繪製中文字串的<a class="reference internal" href="../../api/openmv/image.html#draw-string-advanced"><span class="std std-ref">draw_string_advanced</span></a></p>
+</section>
+<section id="id3">
+<h2>常用函式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="draw-string-advanced">
+<h3>draw_string_advanced<a class="headerlink" href="#draw-string-advanced" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_string_advanced</span></code> 函式使用freetype渲染文字，支援中文，使用者也可指定字型</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="n">x</span><span class="p">,</span><span class="n">y</span><span class="p">,</span><span class="n">char_size</span><span class="p">,</span><span class="nb">str</span><span class="p">,[</span><span class="n">color</span><span class="p">,</span> <span class="n">font</span><span class="p">])</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>起點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">char_size</span></code>:字元大小</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">str</span></code>:需要繪製的中文字元</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：字的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">font</span></code>： 字型檔案路徑</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;你好世界&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># 绘制红色线</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-line">
+<h3>draw_line<a class="headerlink" href="#draw-line" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_line</span></code> 函式可實現在影象上繪製一條線。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_line</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">color</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x0,</span> <span class="pre">y0</span></code>：起點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x1,</span> <span class="pre">y1</span></code>：終點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：線的顏色。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">draw_line</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>  <span class="c1"># 绘制红色线</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-rectangle">
+<h3>draw_rectangle<a class="headerlink" href="#draw-rectangle" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_rectangle</span></code> 函式可實現在影象上繪製一個矩形。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">h</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>：矩形的左上角座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">w,</span> <span class="pre">h</span></code>：矩形的寬度和高度。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：矩形的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>：矩形邊框的厚度（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 绘制绿色矩形</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-circle">
+<h3>draw_circle<a class="headerlink" href="#draw-circle" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_circle</span></code>函式可實現在影象上繪製一個圓。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_circle</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">r</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>：圓心座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">r</span></code>：圓的半徑。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：圓的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>：圓邊框的厚度（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="n">img</span><span class="o">.</span><span class="n">draw_circle</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 绘制蓝色圆</span>
+
+</pre></div>
+</div>
+</section>
+<section id="draw-cross">
+<h3>draw_cross<a class="headerlink" href="#draw-cross" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_cross</span></code>函式可實現在影象上繪製一個十字交叉。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>：交叉點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：交叉的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>：交叉的大小（預設為5）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>：交叉線條的厚度（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>    <span class="n">img</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 绘制黄色交叉</span>
+
+</pre></div>
+</div>
+</section>
+<section id="draw-arrow">
+<h3>draw_arrow<a class="headerlink" href="#draw-arrow" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_arrow</span></code>函式可實現在影象上繪製一條箭頭線。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_arrow</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x0,</span> <span class="pre">y0</span></code>：起點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x1,</span> <span class="pre">y1</span></code>：終點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：箭頭的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>：箭頭線條的厚度（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">draw_arrow</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 绘制红色箭头</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-ellipse">
+<h3>draw_ellipse<a class="headerlink" href="#draw-ellipse" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_ellipse</span></code>函式可實現在影象上繪製一個橢圓。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_ellipse</span><span class="p">(</span><span class="n">cx</span><span class="p">,</span> <span class="n">cy</span><span class="p">,</span> <span class="n">rx</span><span class="p">,</span> <span class="n">ry</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">cx,</span> <span class="pre">cy</span></code>：橢圓中心的座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rx,</span> <span class="pre">ry</span></code>：橢圓的半徑（x軸和y軸方向）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：橢圓的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>：橢圓邊框的厚度（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">draw_ellipse</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>  <span class="c1"># 绘制蓝色椭圆</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-image">
+<h3>draw_image<a class="headerlink" href="#draw-image" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_image</span></code>函式可實現在當前影象上繪製另一個影象。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_image</span><span class="p">(</span><span class="n">img</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">img</span></code>：要繪製的影象物件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>：繪製位置的左上角座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">alpha</span></code>：透明度（0-256）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scale</span></code>：縮放比例（預設為1.0）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">overlay</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="s2">&quot;overlay.bmp&quot;</span><span class="p">)</span>
+  <span class="n">img</span><span class="o">.</span><span class="n">draw_image</span><span class="p">(</span><span class="n">overlay</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>  <span class="c1"># 在(10, 10)位置绘制 overlay.bmp</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-keypoints">
+<h3>draw_keypoints<a class="headerlink" href="#draw-keypoints" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_keypoints</span></code>函式可實現在影象上繪製關鍵點。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_keypoints</span><span class="p">(</span><span class="n">keypoints</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">keypoints</span></code>：關鍵點列表，每個關鍵點是一個(x, y)元組。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">size</span></code>：關鍵點的大小（預設為10）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：關鍵點的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">thickness</span></code>：關鍵點邊框的厚度（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">keypoints</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">70</span><span class="p">)]</span>
+<span class="n">img</span><span class="o">.</span><span class="n">draw_keypoints</span><span class="p">(</span><span class="n">keypoints</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 绘制黄色关键点</span>
+</pre></div>
+</div>
+</section>
+<section id="flood-fill">
+<h3>flood_fill<a class="headerlink" href="#flood-fill" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">flood_fill</span></code>函式可實現在影象上執行洪水填充演算法，從指定的起點開始填充指定的顏色。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">flood_fill</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">threshold</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">clear_background</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>：起點座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：填充的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">threshold</span></code>：填充閾值，表示起點畫素與相鄰畫素顏色的允許差異範圍。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">invert</span></code>：布林值，如果為 True，則反轉填充條件。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">clear_background</span></code>：布林值，如果為 True，則清除填充區域以外的背景。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">flood_fill</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">clear_background</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># 从(30, 30)开始填充红色</span>
+</pre></div>
+</div>
+</section>
+<section id="draw-string">
+<h3>draw_string<a class="headerlink" href="#draw-string" title="此标题的永久链接">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">draw_string</span></code>函式可實現在影象上繪製字串。</p>
+<ul class="simple">
+<li><p>語法</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">image</span><span class="o">.</span><span class="n">draw_string</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">text</span><span class="p">,</span> <span class="n">color</span><span class="p">,</span> <span class="n">scale</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<ul class="simple">
+<li><p>引數解釋</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">y</span></code>：字串的起始座標。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">text</span></code>：要繪製的字串內容。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">color</span></code>：字串的顏色。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">scale</span></code>：字串的縮放比例（預設為1）。</p></li>
+</ul>
+</li>
+<li><p>示例</p></li>
+</ul>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">img</span><span class="o">.</span><span class="n">draw_string</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="s2">&quot;Hello OpenMV&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">scale</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># 绘制白色字符串</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="id4">
+<h2>示例<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<p>本示例僅做功能展示</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">os</span><span class="o">,</span> <span class="nn">gc</span><span class="o">,</span> <span class="nn">sys</span><span class="o">,</span> <span class="nn">urandom</span>
+
+<span class="kn">from</span> <span class="nn">media.display</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+
+<span class="n">DISPLAY_IS_HDMI</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">DISPLAY_IS_LCD</span> <span class="o">=</span> <span class="kc">True</span>
+<span class="n">DISPLAY_IS_IDE</span> <span class="o">=</span> <span class="kc">False</span>
+
+<span class="k">try</span><span class="p">:</span>
+    <span class="c1"># 设置默认大小</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="mi">640</span>
+    <span class="n">height</span> <span class="o">=</span> <span class="mi">480</span>
+    <span class="k">if</span> <span class="n">DISPLAY_IS_HDMI</span><span class="p">:</span>
+        <span class="c1"># 使用HDMI作为显示输出，设置1080P</span>
+        <span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">LT9611</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="mi">1920</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="mi">1080</span><span class="p">,</span> <span class="n">to_ide</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="mi">1920</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="mi">1080</span>
+    <span class="k">elif</span> <span class="n">DISPLAY_IS_LCD</span><span class="p">:</span>
+        <span class="c1"># 使用LCD作为显示输出</span>
+        <span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">ST7701</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="mi">800</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="mi">480</span><span class="p">,</span> <span class="n">to_ide</span> <span class="o">=</span> <span class="kc">True</span><span class="p">)</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="mi">800</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="mi">480</span>
+    <span class="k">elif</span> <span class="n">DISPLAY_IS_IDE</span><span class="p">:</span>
+        <span class="c1"># 使用IDE作为显示输出</span>
+        <span class="n">Display</span><span class="o">.</span><span class="n">init</span><span class="p">(</span><span class="n">Display</span><span class="o">.</span><span class="n">VIRT</span><span class="p">,</span> <span class="n">width</span> <span class="o">=</span> <span class="mi">800</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="mi">480</span><span class="p">,</span> <span class="n">fps</span> <span class="o">=</span> <span class="mi">100</span><span class="p">)</span>
+        <span class="n">width</span> <span class="o">=</span> <span class="mi">800</span>
+        <span class="n">height</span> <span class="o">=</span> <span class="mi">480</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Shoule select a display.&quot;</span><span class="p">)</span>
+    <span class="c1"># 初始化媒体管理器</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">init</span><span class="p">()</span>
+
+    <span class="n">fps</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">clock</span><span class="p">()</span>
+    <span class="c1"># 创建绘制的图像</span>
+    <span class="n">img</span> <span class="o">=</span> <span class="n">image</span><span class="o">.</span><span class="n">Image</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">,</span> <span class="n">image</span><span class="o">.</span><span class="n">ARGB8888</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">fps</span><span class="o">.</span><span class="n">tick</span><span class="p">()</span>
+        <span class="c1"># 检查是否在退出点</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
+
+        <span class="c1"># 绘制红色线</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_line</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+
+        <span class="c1"># 绘制绿色矩形</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_rectangle</span><span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+        <span class="c1"># 绘制蓝色圆</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_circle</span><span class="p">(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
+        <span class="c1"># 绘制黄色交叉</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_cross</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+        <span class="c1"># 绘制红色字符串</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;你好世界&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span>
+        <span class="c1"># 绘制白色字符串</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_string_advanced</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">32</span><span class="p">,</span> <span class="s2">&quot;Hello CanMV&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">scale</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+        <span class="c1"># 绘制红色箭头</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_arrow</span><span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">thickness</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+        <span class="c1"># 绘制蓝色椭圆</span>
+        <span class="n">radius_x</span> <span class="o">=</span> <span class="n">urandom</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">height</span><span class="p">(),</span> <span class="n">img</span><span class="o">.</span><span class="n">width</span><span class="p">())</span><span class="o">//</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">radius_y</span> <span class="o">=</span> <span class="n">urandom</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span> <span class="o">%</span> <span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">img</span><span class="o">.</span><span class="n">height</span><span class="p">(),</span> <span class="n">img</span><span class="o">.</span><span class="n">width</span><span class="p">())</span><span class="o">//</span><span class="mi">2</span><span class="p">)</span>
+        <span class="n">rot</span> <span class="o">=</span> <span class="n">urandom</span><span class="o">.</span><span class="n">getrandbits</span><span class="p">(</span><span class="mi">30</span><span class="p">)</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_ellipse</span><span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="n">radius_x</span><span class="p">,</span> <span class="n">radius_y</span><span class="p">,</span> <span class="n">rot</span><span class="p">,</span> <span class="n">color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">),</span> <span class="n">thickness</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">fill</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+        <span class="c1"># 绘制另一个图像</span>
+        <span class="c1"># overlay = image.Image(&quot;overlay.bmp&quot;)</span>
+        <span class="c1"># img.draw_image(overlay, 10, 10, alpha=128, scale=1.0)</span>
+
+        <span class="c1"># 绘制黄色关键点</span>
+        <span class="n">keypoints</span> <span class="o">=</span> <span class="p">[(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">30</span><span class="p">),</span> <span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span> <span class="p">(</span><span class="mi">70</span><span class="p">,</span> <span class="mi">70</span><span class="p">)]</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">draw_keypoints</span><span class="p">([(</span><span class="mi">30</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="n">rot</span><span class="p">)],</span> <span class="n">color</span> <span class="o">=</span> <span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">size</span> <span class="o">=</span> <span class="mi">20</span><span class="p">,</span> <span class="n">thickness</span> <span class="o">=</span> <span class="mi">2</span><span class="p">,</span> <span class="n">fill</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span>
+
+        <span class="c1"># 执行洪水填充</span>
+        <span class="n">img</span><span class="o">.</span><span class="n">flood_fill</span><span class="p">(</span><span class="mi">90</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="p">(</span><span class="mi">255</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">30</span><span class="p">,</span> <span class="n">invert</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">clear_background</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+        <span class="c1"># 显示绘制结果</span>
+        <span class="n">Display</span><span class="o">.</span><span class="n">show_image</span><span class="p">(</span><span class="n">img</span><span class="p">)</span>
+
+        <span class="c1">#print(fps.fps())</span>
+
+        <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;user stop&quot;</span><span class="p">)</span>
+<span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;Exception &#39;</span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">&#39;&quot;</span><span class="p">)</span>
+<span class="k">finally</span><span class="p">:</span>
+    <span class="c1"># 销毁 display</span>
+    <span class="n">Display</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE_SLEEP</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">100</span><span class="p">)</span>
+
+    <span class="c1"># 释放媒体缓冲区</span>
+    <span class="n">MediaManager</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
+</pre></div>
+</div>
+<div class="admonition- admonition">
+<p class="admonition-title">提示</p>
+<p>具體介面定義請參考 <a class="reference internal" href="../../api/openmv/image.html"><span class="std std-doc">image</span></a></p>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>

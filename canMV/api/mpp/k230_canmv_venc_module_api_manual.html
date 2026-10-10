@@ -1,0 +1,783 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_venc_module_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/mpp/k230_canmv_venc_module_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="venc-api">
+<h1><code class="docutils literal notranslate"><span class="pre">VENC</span></code> 模組 API 手冊<a class="headerlink" href="#venc-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p>本手冊詳細介紹了 K230_CanMV VENC 模組的 API。開發者可以透過呼叫這些 API 進行影片編碼，生成不同解析度和編碼格式的碼流。VENC 模組需與相機模組結合使用以實現編碼功能。</p>
+</section>
+<section id="api">
+<h2>API 介紹<a class="headerlink" href="#api" title="此标题的永久链接">#</a></h2>
+<p>VENC 模組提供了 <code class="docutils literal notranslate"><span class="pre">Encoder</span></code> 類，該類包含以下方法：</p>
+<section id="encoder-init">
+<h3>Encoder.__init__<a class="headerlink" href="#encoder-init" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>建構函式，用於初始化解碼器例項。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">encoder</span> <span class="o">=</span> <span class="n">Encoder</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Encoder 物件</p></td>
+<td><p>編碼器物件</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="encoder-setoutbufs">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.SetOutBufs</span></code><a class="headerlink" href="#encoder-setoutbufs" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>配置編碼器的輸出緩衝區。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">SetOutBufs</span><span class="p">(</span><span class="n">buf_num</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>buf_num</p></td>
+<td><p>輸出緩衝區數量</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-odd"><td><p>width</p></td>
+<td><p>編碼影象寬度</p></td>
+<td><p>輸入</p></td>
+</tr>
+<tr class="row-even"><td><p>height</p></td>
+<td><p>編碼影象高度</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">必须在</span> <span class="pre">Encoder.Create()</span> <span class="pre">之前调用</span></code></strong></p>
+</section>
+<section id="encoder-create">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.Create</span></code><a class="headerlink" href="#encoder-create" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>建立編碼器例項。編碼通道號由內部自動透過 <code class="docutils literal notranslate"><span class="pre">kd_mpi_venc_request_chn</span></code> 申請，無需外部傳入。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">Create</span><span class="p">(</span><span class="n">chnAttr</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>chnAttr</p></td>
+<td><p>編碼通道屬性結構</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<p>編碼通道號在 <code class="docutils literal notranslate"><span class="pre">Create</span></code> 時自動申請，可透過 <code class="docutils literal notranslate"><span class="pre">encoder.chn</span></code> 獲取。<code class="docutils literal notranslate"><span class="pre">Destroy</span></code> 時自動釋放通道。</p>
+</section>
+<section id="encoder-start">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.Start</span></code><a class="headerlink" href="#encoder-start" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>啟動編碼過程。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">Start</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="encoder-requestidr">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.RequestIDR</span></code><a class="headerlink" href="#encoder-requestidr" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>請求編碼器將後續輸入幀編碼為 IDR 關鍵幀。該方法適用於已建立的 H.264/H.265 編碼通道，常用於 RTSP/WebRTC 等場景中有新接收端接入時，減少等待下一個週期性 GOP 關鍵幀的時間。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">RequestIDR</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無。</p>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p>請求成功時不返回值；底層請求失敗時丟擲 <code class="docutils literal notranslate"><span class="pre">OSError</span></code>。</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<ul class="simple">
+<li><p>需要先呼叫 <code class="docutils literal notranslate"><span class="pre">Create()</span></code> 建立 H.264 或 H.265 編碼通道。</p></li>
+<li><p>請求非同步生效，呼叫本身不返回編碼資料。</p></li>
+<li><p>若接收端需要從關鍵幀開始解碼，仍應一併傳送 H.264 的 SPS/PPS 或 H.265 的 VPS/SPS/PPS。</p></li>
+</ul>
+</section>
+<section id="encoder-sendframe">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.SendFrame</span></code><a class="headerlink" href="#encoder-sendframe" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>向編碼器傳送影象資料進行編碼。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">SendFrame</span><span class="p">(</span><span class="n">frame_info</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>frame_info</p></td>
+<td><p>原始影象資訊結構</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>非0</p></td>
+<td><p>失敗</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<p>可編碼完整的一幀資料或不定長度的資料流。</p>
+</section>
+<section id="encoder-getstream">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.GetStream</span></code><a class="headerlink" href="#encoder-getstream" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>獲取一幀編碼後的碼流資料。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">GetStream</span><span class="p">(</span><span class="n">streamData</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>streamData</p></td>
+<td><p>編碼碼流結構體</p></td>
+<td><p>輸出</p></td>
+</tr>
+<tr class="row-odd"><td><p>timeout</p></td>
+<td><p>獲取碼流超時時間. 取值範圍： [-1, +∞ ) -1：阻塞。 0：非阻塞。 大於0：超時時間</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0</p></td>
+<td><p>成功</p></td>
+</tr>
+<tr class="row-odd"><td><p>非0</p></td>
+<td><p>失敗</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="encoder-releasestream">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.ReleaseStream</span></code><a class="headerlink" href="#encoder-releasestream" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>釋放一幀碼流緩衝區。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">ReleaseStream</span><span class="p">(</span><span class="n">streamData</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>streamData</p></td>
+<td><p>編碼碼流結構體</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="encoder-stop">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.Stop</span></code><a class="headerlink" href="#encoder-stop" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>停止編碼過程。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">Stop</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="encoder-destroy">
+<h3><code class="docutils literal notranslate"><span class="pre">Encoder.Destroy</span></code><a class="headerlink" href="#encoder-destroy" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>銷燬編碼器例項，自動釋放編碼通道。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">Encoder</span><span class="o">.</span><span class="n">Destroy</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>返回值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>無</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">Destroy</span></code> 會自動呼叫 <code class="docutils literal notranslate"><span class="pre">kd_mpi_venc_release_chn</span></code> 釋放編碼通道，並銷燬 <code class="docutils literal notranslate"><span class="pre">SetOutBufs</span></code> 建立的 VB pool。若需要再次使用編碼器，需重新呼叫 <code class="docutils literal notranslate"><span class="pre">SetOutBufs</span></code> 建立 VB pool。</p>
+</section>
+</section>
+<section id="id2">
+<h2>資料結構描述<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h2>
+<section id="chnattrstr">
+<h3><code class="docutils literal notranslate"><span class="pre">ChnAttrStr</span></code><a class="headerlink" href="#chnattrstr" title="此标题的永久链接">#</a></h3>
+<p><strong>說明</strong></p>
+<p>編碼通道屬性結構。</p>
+<p><strong>定義</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">ChnAttrStr</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">payloadType</span><span class="p">,</span> <span class="n">profile</span><span class="p">,</span> <span class="n">picWidth</span><span class="p">,</span> <span class="n">picHeight</span><span class="p">,</span><span class="n">bit_rate</span> <span class="o">=</span> <span class="mi">512</span><span class="p">,</span><span class="n">gopLen</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span><span class="n">src_frame_rate</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span><span class="n">dst_frame_rate</span> <span class="o">=</span> <span class="mi">30</span><span class="p">,</span><span class="n">mjpeg_quality_factor</span> <span class="o">=</span> <span class="mi">45</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">payload_type</span> <span class="o">=</span> <span class="n">payloadType</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">profile</span> <span class="o">=</span> <span class="n">profile</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pic_width</span> <span class="o">=</span> <span class="n">picWidth</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pic_height</span> <span class="o">=</span> <span class="n">picHeight</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gop_len</span> <span class="o">=</span> <span class="n">gopLen</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">bit_rate</span> <span class="o">=</span> <span class="n">bit_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">src_frame_rate</span> <span class="o">=</span> <span class="n">src_frame_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">dst_frame_rate</span> <span class="o">=</span> <span class="n">dst_frame_rate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">mjpeg_quality_factor</span> <span class="o">=</span> <span class="n">mjpeg_quality_factor</span>
+</pre></div>
+</div>
+<p><strong>成員</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>成員名稱</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>payload_type</p></td>
+<td><p>編碼格式（h264/h265）</p></td>
+</tr>
+<tr class="row-odd"><td><p>profile</p></td>
+<td><p>編碼 Profile</p></td>
+</tr>
+<tr class="row-even"><td><p>pic_width</p></td>
+<td><p>影象寬度</p></td>
+</tr>
+<tr class="row-odd"><td><p>pic_height</p></td>
+<td><p>影象高度</p></td>
+</tr>
+<tr class="row-even"><td><p>gop_len</p></td>
+<td><p>編碼 GOP 長度</p></td>
+</tr>
+<tr class="row-odd"><td><p>bit_rate</p></td>
+<td><p>目標位元速率，單位為 Kbit/s，預設 <code class="docutils literal notranslate"><span class="pre">512</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>src_frame_rate</p></td>
+<td><p>輸入幀率</p></td>
+</tr>
+<tr class="row-odd"><td><p>dst_frame_rate</p></td>
+<td><p>輸出幀率</p></td>
+</tr>
+<tr class="row-even"><td><p>mjpeg_quality_factor</p></td>
+<td><p>MJPEG 編碼質量因子（畫質壓縮比引數）</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="streamdata">
+<h3><code class="docutils literal notranslate"><span class="pre">StreamData</span></code><a class="headerlink" href="#streamdata" title="此标题的永久链接">#</a></h3>
+<p><strong>說明</strong></p>
+<p>碼流結構體。</p>
+<p><strong>定義</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span> <span class="nc">StreamData</span><span class="p">:</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">VENC_PACK_CNT_MAX</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">phy_addr</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">VENC_PACK_CNT_MAX</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">data_size</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">VENC_PACK_CNT_MAX</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">stream_type</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">VENC_PACK_CNT_MAX</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pts</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">VENC_PACK_CNT_MAX</span><span class="p">)]</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">pack_cnt</span> <span class="o">=</span> <span class="mi">0</span>
+</pre></div>
+</div>
+<p><strong>成員</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>成員名稱</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data</p></td>
+<td><p>碼流資料地址</p></td>
+</tr>
+<tr class="row-odd"><td><p>phy_addr</p></td>
+<td><p>碼流實體地址</p></td>
+</tr>
+<tr class="row-even"><td><p>data_size</p></td>
+<td><p>碼流資料大小</p></td>
+</tr>
+<tr class="row-odd"><td><p>stream_type</p></td>
+<td><p>幀型別</p></td>
+</tr>
+<tr class="row-even"><td><p>pts</p></td>
+<td><p>顯示時間戳</p></td>
+</tr>
+<tr class="row-odd"><td><p>pack_cnt</p></td>
+<td><p>碼流中 pack 的個數</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意事項</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">VENC_PACK_CNT_MAX</span></code> 表示碼流結構體中 pack 的最大個數，當前設定為 12。</p>
+</section>
+<section id="payload-type">
+<h3><code class="docutils literal notranslate"><span class="pre">payload_type</span></code><a class="headerlink" href="#payload-type" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>編碼格式型別。</p>
+<p><strong>成員</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>成員名稱</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>PAYLOAD_TYPE_H264</p></td>
+<td><p>H.264 編碼格式</p></td>
+</tr>
+<tr class="row-odd"><td><p>PAYLOAD_TYPE_H265</p></td>
+<td><p>H.265 編碼格式</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="profile">
+<h3><code class="docutils literal notranslate"><span class="pre">profile</span></code><a class="headerlink" href="#profile" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>編碼 Profile。</p>
+<p><strong>成員</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>成員名稱</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>H264_PROFILE_BASELINE</p></td>
+<td><p>H.264 Baseline Profile</p></td>
+</tr>
+<tr class="row-odd"><td><p>H264_PROFILE_MAIN</p></td>
+<td><p>H.264 Main Profile</p></td>
+</tr>
+<tr class="row-even"><td><p>H264_PROFILE_HIGH</p></td>
+<td><p>H.264 High Profile</p></td>
+</tr>
+<tr class="row-odd"><td><p>H265_PROFILE_MAIN</p></td>
+<td><p>H.265 Main Profile</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="stream-type">
+<h3><code class="docutils literal notranslate"><span class="pre">stream_type</span></code><a class="headerlink" href="#stream-type" title="此标题的永久链接">#</a></h3>
+<p><strong>描述</strong></p>
+<p>碼流幀型別。</p>
+<p><strong>成員</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>成員名稱</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>STREAM_TYPE_HEADER</p></td>
+<td><p>碼流 Header</p></td>
+</tr>
+<tr class="row-odd"><td><p>STREAM_TYPE_I</p></td>
+<td><p>I 幀</p></td>
+</tr>
+<tr class="row-even"><td><p>STREAM_TYPE_P</p></td>
+<td><p>P 幀</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="id3">
+<h2>示例程式<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h2>
+<section id="id4">
+<h3>例程 1<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h3>
+<p>將 VENC 繫結到 VICAP，並將獲取到的編碼資料儲存到檔案。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">media.vencoder</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.sensor</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">os</span>
+
+<span class="k">def</span> <span class="nf">vi_bind_venc_test</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span><span class="n">width</span><span class="o">=</span><span class="mi">1280</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">720</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;venc_test start&quot;</span><span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">ALIGN_UP</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="n">venc_payload_type</span> <span class="o">=</span> <span class="n">K_PT_H264</span>
+
+    <span class="c1"># 判断文件类型</span>
+    <span class="n">suffix</span> <span class="o">=</span> <span class="n">file_name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">suffix</span> <span class="o">==</span> <span class="s1">&#39;264&#39;</span><span class="p">:</span>
+        <span class="n">venc_payload_type</span> <span class="o">=</span> <span class="n">K_PT_H264</span>
+    <span class="k">elif</span> <span class="n">suffix</span> <span class="o">==</span> <span class="s1">&#39;265&#39;</span><span class="p">:</span>
+        <span class="n">venc_payload_type</span> <span class="o">=</span> <span class="n">K_PT_H265</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Unknown file extension&quot;</span><span class="p">)</span>
+        <span class="k">return</span>
+
+    <span class="c1"># 初始化sensor</span>
+    <span class="n">sensor</span> <span class="o">=</span> <span class="n">Sensor</span><span class="p">()</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="c1"># 设置camera 输出buffer</span>
+    <span class="c1"># set chn0 output size</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_framesize</span><span class="p">(</span><span class="n">width</span> <span class="o">=</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">height</span><span class="p">,</span> <span class="n">alignment</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+    <span class="c1"># set chn0 output format</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_pixformat</span><span class="p">(</span><span class="n">Sensor</span><span class="o">.</span><span class="n">YUV420SP</span><span class="p">)</span>
+
+
+    <span class="c1"># 实例化video encoder</span>
+    <span class="n">encoder</span> <span class="o">=</span> <span class="n">Encoder</span><span class="p">()</span>
+    <span class="c1"># 设置video encoder 输出buffer</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">SetOutBufs</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">venc_payload_type</span> <span class="o">==</span> <span class="n">K_PT_H264</span><span class="p">):</span>
+        <span class="n">chnAttr</span> <span class="o">=</span> <span class="n">ChnAttrStr</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">PAYLOAD_TYPE_H264</span><span class="p">,</span> <span class="n">encoder</span><span class="o">.</span><span class="n">H264_PROFILE_MAIN</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="p">(</span><span class="n">venc_payload_type</span> <span class="o">==</span> <span class="n">K_PT_H265</span><span class="p">):</span>
+        <span class="n">chnAttr</span> <span class="o">=</span> <span class="n">ChnAttrStr</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">PAYLOAD_TYPE_H265</span><span class="p">,</span> <span class="n">encoder</span><span class="o">.</span><span class="n">H265_PROFILE_MAIN</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+
+    <span class="n">streamData</span> <span class="o">=</span> <span class="n">StreamData</span><span class="p">()</span>
+
+    <span class="c1"># 创建编码器</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Create</span><span class="p">(</span><span class="n">chnAttr</span><span class="p">)</span>
+
+    <span class="c1"># 绑定camera和venc</span>
+    <span class="n">link</span> <span class="o">=</span> <span class="n">MediaManager</span><span class="o">.</span><span class="n">link</span><span class="p">(</span><span class="n">sensor</span><span class="o">.</span><span class="n">bind_info</span><span class="p">()[</span><span class="s1">&#39;src&#39;</span><span class="p">],</span> <span class="p">(</span><span class="n">VIDEO_ENCODE_MOD_ID</span><span class="p">,</span> <span class="n">VENC_DEV_ID</span><span class="p">,</span> <span class="n">encoder</span><span class="o">.</span><span class="n">chn</span><span class="p">))</span>
+
+    <span class="c1"># 开始编码</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Start</span><span class="p">()</span>
+    <span class="c1"># 启动camera</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+    <span class="n">frame_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;save stream to file: &quot;</span><span class="p">,</span> <span class="n">file_name</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fo</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+                <span class="n">encoder</span><span class="o">.</span><span class="n">GetStream</span><span class="p">(</span><span class="n">streamData</span><span class="p">)</span> <span class="c1"># 获取一帧码流</span>
+
+                <span class="k">for</span> <span class="n">pack_idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">streamData</span><span class="o">.</span><span class="n">pack_cnt</span><span class="p">):</span>
+                    <span class="n">stream_data</span> <span class="o">=</span> <span class="n">uctypes</span><span class="o">.</span><span class="n">bytearray_at</span><span class="p">(</span><span class="n">streamData</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">],</span> <span class="n">streamData</span><span class="o">.</span><span class="n">data_size</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">])</span>
+                    <span class="n">fo</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">stream_data</span><span class="p">)</span> <span class="c1"># 码流写文件</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;stream size: &quot;</span><span class="p">,</span> <span class="n">streamData</span><span class="o">.</span><span class="n">data_size</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">],</span> <span class="s2">&quot;stream type: &quot;</span><span class="p">,</span> <span class="n">streamData</span><span class="o">.</span><span class="n">stream_type</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">])</span>
+
+                <span class="n">encoder</span><span class="o">.</span><span class="n">ReleaseStream</span><span class="p">(</span><span class="n">streamData</span><span class="p">)</span> <span class="c1"># 释放一帧码流</span>
+
+                <span class="n">frame_count</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">frame_count</span> <span class="o">&gt;=</span> <span class="mi">200</span><span class="p">:</span>
+                    <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="kn">import</span> <span class="nn">sys</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">print_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+    <span class="c1"># 停止camera</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="c1"># 销毁camera和venc的绑定</span>
+    <span class="n">link</span><span class="o">.</span><span class="n">destroy</span><span class="p">()</span>
+    <span class="c1"># 停止编码</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Stop</span><span class="p">()</span>
+    <span class="c1"># 销毁编码器</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Destroy</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;venc_test stop&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="n">vi_bind_venc_test</span><span class="p">(</span><span class="s2">&quot;/data/test.264&quot;</span><span class="p">,</span><span class="mi">800</span><span class="p">,</span><span class="mi">480</span><span class="p">)</span>  <span class="c1"># vi绑定venc示例</span>
+
+</pre></div>
+</div>
+</section>
+<section id="id5">
+<h3>例程2<a class="headerlink" href="#id5" title="此标题的永久链接">#</a></h3>
+<p>venc編碼資料流，並儲存成檔案。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span> <span class="nn">media.vencoder</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.sensor</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">from</span> <span class="nn">media.media</span> <span class="kn">import</span> <span class="o">*</span>
+<span class="kn">import</span> <span class="nn">time</span><span class="o">,</span> <span class="nn">os</span>
+
+<span class="k">def</span> <span class="nf">stream_venc_test</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span><span class="n">width</span><span class="o">=</span><span class="mi">1280</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="mi">720</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;venc_test start&quot;</span><span class="p">)</span>
+    <span class="n">width</span> <span class="o">=</span> <span class="n">ALIGN_UP</span><span class="p">(</span><span class="n">width</span><span class="p">,</span> <span class="mi">16</span><span class="p">)</span>
+    <span class="n">venc_payload_type</span> <span class="o">=</span> <span class="n">K_PT_H264</span>
+
+    <span class="c1"># 判断文件类型</span>
+    <span class="n">suffix</span> <span class="o">=</span> <span class="n">file_name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">&#39;.&#39;</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="n">suffix</span> <span class="o">==</span> <span class="s1">&#39;264&#39;</span><span class="p">:</span>
+        <span class="n">venc_payload_type</span> <span class="o">=</span> <span class="n">K_PT_H264</span>
+    <span class="k">elif</span> <span class="n">suffix</span> <span class="o">==</span> <span class="s1">&#39;265&#39;</span><span class="p">:</span>
+        <span class="n">venc_payload_type</span> <span class="o">=</span> <span class="n">K_PT_H265</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;Unknown file extension&quot;</span><span class="p">)</span>
+        <span class="k">return</span>
+
+    <span class="c1"># 初始化sensor</span>
+    <span class="n">sensor</span> <span class="o">=</span> <span class="n">Sensor</span><span class="p">()</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+    <span class="c1"># 设置camera 输出buffer</span>
+    <span class="c1"># set chn0 output size</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_framesize</span><span class="p">(</span><span class="n">width</span> <span class="o">=</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">height</span><span class="p">,</span> <span class="n">alignment</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span>
+    <span class="c1"># set chn0 output format</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">set_pixformat</span><span class="p">(</span><span class="n">Sensor</span><span class="o">.</span><span class="n">YUV420SP</span><span class="p">)</span>
+
+
+    <span class="c1"># 实例化video encoder</span>
+    <span class="n">encoder</span> <span class="o">=</span> <span class="n">Encoder</span><span class="p">()</span>
+    <span class="c1"># 设置video encoder 输出buffer</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">SetOutBufs</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="p">(</span><span class="n">venc_payload_type</span> <span class="o">==</span> <span class="n">K_PT_H264</span><span class="p">):</span>
+        <span class="n">chnAttr</span> <span class="o">=</span> <span class="n">ChnAttrStr</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">PAYLOAD_TYPE_H264</span><span class="p">,</span> <span class="n">encoder</span><span class="o">.</span><span class="n">H264_PROFILE_MAIN</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="p">(</span><span class="n">venc_payload_type</span> <span class="o">==</span> <span class="n">K_PT_H265</span><span class="p">):</span>
+        <span class="n">chnAttr</span> <span class="o">=</span> <span class="n">ChnAttrStr</span><span class="p">(</span><span class="n">encoder</span><span class="o">.</span><span class="n">PAYLOAD_TYPE_H265</span><span class="p">,</span> <span class="n">encoder</span><span class="o">.</span><span class="n">H265_PROFILE_MAIN</span><span class="p">,</span> <span class="n">width</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span>
+
+    <span class="n">streamData</span> <span class="o">=</span> <span class="n">StreamData</span><span class="p">()</span>
+
+    <span class="c1"># 创建编码器</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Create</span><span class="p">(</span><span class="n">chnAttr</span><span class="p">)</span>
+
+    <span class="c1"># 开始编码</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Start</span><span class="p">()</span>
+    <span class="c1"># 启动camera</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
+
+    <span class="n">frame_count</span> <span class="o">=</span> <span class="mi">0</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;save stream to file: &quot;</span><span class="p">,</span> <span class="n">file_name</span><span class="p">)</span>
+
+    <span class="n">yuv420sp_img</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">frame_info</span> <span class="o">=</span> <span class="n">k_video_frame_info</span><span class="p">()</span>
+    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">file_name</span><span class="p">,</span> <span class="s2">&quot;wb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">fo</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+                <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">()</span>
+                <span class="n">frame_info</span>  <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">snapshot</span><span class="p">(</span><span class="n">chn</span><span class="o">=</span><span class="n">CAM_CHN_ID_0</span><span class="p">,</span><span class="n">dump_frame</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+                <span class="c1">#frame_info.v_frame.nv12_to_grayscale() # convert to grayscale</span>
+                <span class="n">encoder</span><span class="o">.</span><span class="n">SendFrame</span><span class="p">(</span><span class="n">frame_info</span><span class="p">)</span>
+                <span class="n">encoder</span><span class="o">.</span><span class="n">GetStream</span><span class="p">(</span><span class="n">streamData</span><span class="p">)</span> <span class="c1"># 获取一帧码流</span>
+
+                <span class="k">for</span> <span class="n">pack_idx</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">streamData</span><span class="o">.</span><span class="n">pack_cnt</span><span class="p">):</span>
+                    <span class="n">stream_data</span> <span class="o">=</span> <span class="n">uctypes</span><span class="o">.</span><span class="n">bytearray_at</span><span class="p">(</span><span class="n">streamData</span><span class="o">.</span><span class="n">data</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">],</span> <span class="n">streamData</span><span class="o">.</span><span class="n">data_size</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">])</span>
+                    <span class="n">fo</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">stream_data</span><span class="p">)</span> <span class="c1"># 码流写文件</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;stream size: &quot;</span><span class="p">,</span> <span class="n">streamData</span><span class="o">.</span><span class="n">data_size</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">],</span> <span class="s2">&quot;stream type: &quot;</span><span class="p">,</span> <span class="n">streamData</span><span class="o">.</span><span class="n">stream_type</span><span class="p">[</span><span class="n">pack_idx</span><span class="p">])</span>
+
+                <span class="n">encoder</span><span class="o">.</span><span class="n">ReleaseStream</span><span class="p">(</span><span class="n">streamData</span><span class="p">)</span> <span class="c1"># 释放一帧码流</span>
+
+                <span class="n">frame_count</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="k">if</span> <span class="n">frame_count</span> <span class="o">&gt;=</span> <span class="mi">200</span><span class="p">:</span>
+                    <span class="k">break</span>
+        <span class="k">except</span> <span class="ne">KeyboardInterrupt</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;user stop: &quot;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+        <span class="k">except</span> <span class="ne">BaseException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="kn">import</span> <span class="nn">sys</span>
+            <span class="n">sys</span><span class="o">.</span><span class="n">print_exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+
+    <span class="c1"># 停止camera</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">stop</span><span class="p">()</span>
+    <span class="c1"># 停止编码</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Stop</span><span class="p">()</span>
+    <span class="c1"># 销毁编码器</span>
+    <span class="n">encoder</span><span class="o">.</span><span class="n">Destroy</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">&quot;venc_test stop&quot;</span><span class="p">)</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">&quot;__main__&quot;</span><span class="p">:</span>
+    <span class="n">os</span><span class="o">.</span><span class="n">exitpoint</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">EXITPOINT_ENABLE</span><span class="p">)</span>
+    <span class="n">stream_venc_test</span><span class="p">(</span><span class="s2">&quot;/data/test.264&quot;</span><span class="p">,</span><span class="mi">800</span><span class="p">,</span><span class="mi">480</span><span class="p">)</span>  <span class="c1"># venc编码数据流示例</span>
+
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+                </main></body></html>

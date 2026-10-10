@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CanMV K230 離線文件</title><style>
+body { font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif; line-height:1.7; max-width:1100px; margin:0 auto; padding:2rem; color:#1f2937; } header { border-bottom:1px solid #d1d5db; margin-bottom:2rem; padding-bottom:1rem; } .source { color:#4b5563; font-size:.9rem; } img { display:block; max-width:100%; height:auto; object-fit:contain; margin:.75rem 0; } svg { display:inline-block; width:1em; height:1em; vertical-align:-.125em; } pre { overflow:auto; background:#111827; color:#e5e7eb; padding:1rem; border-radius:.4rem; } table { display:block; overflow:auto; border-collapse:collapse; } th,td { border:1px solid #d1d5db; padding:.4rem .6rem; } a { color:#075985; }
+</style></head><body><header><strong>CanMV K230 離線繁體中文文件</strong><div class="source">原始來源：<a href="https://www.kendryte.com/k230_canmv/zh/main/api/cipher/k230_canmv_hashlib_api_manual.html">https://www.kendryte.com/k230_canmv/zh/main/api/cipher/k230_canmv_hashlib_api_manual.html</a></div></header><main>
+                  
+  <section class="tex2jax_ignore mathjax_ignore" id="uhashlib-api">
+<h1><code class="docutils literal notranslate"><span class="pre">uhashlib</span></code> 模組 API 手冊<a class="headerlink" href="#uhashlib-api" title="此标题的永久链接">#</a></h1>
+<section id="id1">
+<h2>概述<a class="headerlink" href="#id1" title="此标题的永久链接">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">uhashlib</span></code> 該模組實現了二進位制資料雜湊演算法。可用演算法的具體清單取決於主機板。可能實現的演算法包括：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">SHA256</span></code> - 當前的現代雜湊演算法（ SHA2 系列）。適用於密碼學安全用途。包含在 MicroPython 核心中，任何主機板都建議提供該演算法，除非它有特定的程式碼大小限制。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">SHA1</span></code> - 一種上一代演算法。不推薦用於新用途，但 SHA1 是某些網際網路標準和現有應用程式的一部分，因此針對網路連線性和互操作性的板會嘗試提供這個。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">MD5</span></code> - 一種遺留演算法，不被認為是加密安全的。只有少數針對與遺留應用程式互操作性的板會提供這個。</p></li>
+</ul>
+<p><em><strong>具體請參考 MicroPython <a class="reference external" href="https://docs.micropython.org/en/latest/library/hashlib.html">hash 官方文件</a></strong></em></p>
+<section id="id2">
+<h3>建構函式<a class="headerlink" href="#id2" title="此标题的永久链接">#</a></h3>
+<section id="sha256">
+<h4>sha256<a class="headerlink" href="#sha256" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>建立一個 SHA256 雜湊器物件，並可選地將 <code class="docutils literal notranslate"><span class="pre">data</span></code> 輸入到其中。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">obj</span> <span class="o">=</span> <span class="n">uhashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">([</span><span class="n">data</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data (可選)</p></td>
+<td><p>二進位制資料</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>返回 SHA256 雜湊器物件。</p>
+</section>
+<section id="sha1">
+<h4>sha1<a class="headerlink" href="#sha1" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>建立一個 SHA1 雜湊器物件，並可選擇將 <code class="docutils literal notranslate"><span class="pre">data</span></code> 輸入到其中。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">obj</span> <span class="o">=</span> <span class="n">uhashlib</span><span class="o">.</span><span class="n">sha1</span><span class="p">([</span><span class="n">data</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data (可選)</p></td>
+<td><p>二進位制資料</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>返回 SHA1 雜湊器物件。</p>
+</section>
+<section id="md5">
+<h4>md5<a class="headerlink" href="#md5" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>建立一個 MD5 雜湊器物件，並可選擇將 <code class="docutils literal notranslate"><span class="pre">data</span></code> 輸入到其中。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">obj</span> <span class="o">=</span> <span class="n">uhashlib</span><span class="o">.</span><span class="n">md5</span><span class="p">([</span><span class="n">data</span><span class="p">])</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data (可選)</p></td>
+<td><p>二進位制資料</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>返回 MD5 雜湊器物件。</p>
+</section>
+</section>
+<section id="id3">
+<h3>雜湊器物件方法<a class="headerlink" href="#id3" title="此标题的永久链接">#</a></h3>
+<section id="update">
+<h4>資料更新函式 <code class="docutils literal notranslate"><span class="pre">update()</span></code><a class="headerlink" href="#update" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>將更多二進位制資料輸入到雜湊中。</p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">hash</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>引數名稱</p></th>
+<th class="head"><p>描述</p></th>
+<th class="head"><p>輸入/輸出</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>data</p></td>
+<td><p>二進位制資料</p></td>
+<td><p>輸入</p></td>
+</tr>
+</tbody>
+</table>
+<p><strong>返回值</strong></p>
+<p>無</p>
+</section>
+<section id="digest">
+<h4>訊息摘要函式 <code class="docutils literal notranslate"><span class="pre">digest()</span></code><a class="headerlink" href="#digest" title="此标题的永久链接">#</a></h4>
+<p><strong>描述</strong></p>
+<p>返回透過 hash 傳遞的所有資料的雜湊值，作為一個 bytes 物件。</p>
+<p><em><strong>注意：呼叫此方法後，無法再向雜湊中輸入更多資料。</strong></em></p>
+<p><strong>語法</strong></p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">dgst</span> <span class="o">=</span> <span class="nb">hash</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+</pre></div>
+</div>
+<p><strong>引數</strong></p>
+<p>無</p>
+<p><strong>返回值</strong></p>
+<p>返回透過 hash 傳遞的所有資料的雜湊值。</p>
+</section>
+<section id="hexdigest">
+<h4>十六進位制訊息摘要函式 <code class="docutils literal notranslate"><span class="pre">hexdigest()</span></code><a class="headerlink" href="#hexdigest" title="此标题的永久链接">#</a></h4>
+<p>該方法未實現。可以使用 <code class="docutils literal notranslate"><span class="pre">binascii.hexlify(hash.digest())</span></code> 達到類似效果。</p>
+</section>
+</section>
+</section>
+<section id="id4">
+<h2>示例程式<a class="headerlink" href="#id4" title="此标题的永久链接">#</a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span> <span class="nn">uhashlib</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;###################### SHA256 Test ##############################&#39;</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;********************** Test-1: Only Call update() Once ******************&#39;</span><span class="p">)</span>
+<span class="c1"># 初始化sha256对象</span>
+<span class="n">obj</span> <span class="o">=</span> <span class="n">uhashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+<span class="c1"># 输入消息message</span>
+<span class="n">msg</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x45\x11\x01\x25\x0e\xc6\xf2\x66\x52\x24\x9d\x59\xdc\x97\x4b\x73\x61\xd5\x71\xa8\x10\x1c\xdf\xd3\x6a\xba\x3b\x58\x54\xd3\xae\x08\x6b\x5f\xdd\x45\x97\x72\x1b\x66\xe3\xc0\xdc\x5d\x8c\x60\x6d\x96\x57\xd0\xe3\x23\x28\x3a\x52\x17\xd1\xf5\x3f\x2f\x28\x4f\x57\xb8</span><span class="s1">&#39;</span>
+<span class="c1"># 标准哈希值</span>
+<span class="n">dgst0</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x1a\xaa\xf9\x28\x5a\xf9\x45\xb8\xa9\x7c\xf1\x4f\x86\x9b\x18\x90\x14\xc3\x84\xf3\xc7\xc2\xb7\xd2\xdf\x8a\x97\x13\xbf\xfe\x0b\xf1</span><span class="s1">&#39;</span>
+<span class="c1"># 将消息更新到硬件IP中</span>
+<span class="n">obj</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+<span class="c1"># 计算哈希值</span>
+<span class="n">dgst</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">dgst0</span> <span class="o">==</span> <span class="n">dgst</span><span class="p">)</span>
+<span class="c1"># print(binascii.hexlify(dgst))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s1">&#39;********************** Test-2: Call update() Twice ******************&#39;</span><span class="p">)</span>
+<span class="n">dgst0</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;</span><span class="se">\x93\x6a\x18\x5c\xaa\xa2\x66\xbb\x9c\xbe\x98\x1e\x9e\x05\xcb\x78\xcd\x73\x2b\x0b\x32\x80\xeb\x94\x44\x12\xbb\x6f\x8f\x8f\x07\xaf</span><span class="s1">&#39;</span>
+<span class="n">obj</span> <span class="o">=</span> <span class="n">uhashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">()</span>
+<span class="c1"># 向硬件多次更新消息</span>
+<span class="n">obj</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;hello&#39;</span><span class="p">)</span>
+<span class="n">obj</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="sa">b</span><span class="s1">&#39;world&#39;</span><span class="p">)</span>
+<span class="n">dgst</span> <span class="o">=</span> <span class="n">obj</span><span class="o">.</span><span class="n">digest</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">dgst0</span> <span class="o">==</span> <span class="n">dgst</span><span class="p">)</span>
+<span class="c1"># print(&#39;********************** Test-3: Call digest() Twice ******************&#39;)</span>
+<span class="c1"># dgst0 = b&#39;\x93\x6a\x18\x5c\xaa\xa2\x66\xbb\x9c\xbe\x98\x1e\x9e\x05\xcb\x78\xcd\x73\x2b\x0b\x32\x80\xeb\x94\x44\x12\xbb\x6f\x8f\x8f\x07\xaf&#39;</span>
+<span class="c1"># obj = uhashlib.sha256()</span>
+<span class="c1"># obj.update(b&#39;hello&#39;)</span>
+<span class="c1"># obj.update(b&#39;world&#39;)</span>
+<span class="c1"># dgst = obj.digest()</span>
+<span class="c1"># dgst1 = obj.digest() # 错误，digest() 只能调用一次</span>
+<span class="c1"># print(dgst0 == dgst)</span>
+<span class="c1"># print(dgst == dgst1)</span>
+</pre></div>
+</div>
+</section>
+</section>
+
+
+                </main></body></html>
