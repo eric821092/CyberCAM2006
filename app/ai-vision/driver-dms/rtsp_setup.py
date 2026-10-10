@@ -16,6 +16,7 @@ except ImportError:  # Enables configuration-data tests on development hosts.
     np = None
 
 from rtsp_stream import RtspConfig, local_ip
+from orientation import touch_to_frame
 
 
 def load_rtsp_config(settings_path: Path) -> RtspConfig:
@@ -49,13 +50,25 @@ def _button(frame: np.ndarray, row: int, label: str, value: str) -> tuple[int, i
 
 
 def show_rtsp_setup(display: object, touch: object, settings_path: Path,
-                    render: Callable[[np.ndarray], None]) -> RtspConfig:
-    """Block only in the setup screen; no sensor/KPU object exists yet."""
+                    render: Callable[[np.ndarray], None],
+                    orientation_provider: Callable[[], int] | None = None,
+                    set_rotation: Callable[[int], None] | None = None) -> RtspConfig:
+    """Show setup before camera/KPU, while keeping display and touch upright."""
     if cv2 is None or np is None:
         raise RuntimeError("RTSP setup UI requires OpenCV and NumPy on CyberCAM")
     config = load_rtsp_config(settings_path)
     choices = {"codec": ("h265", "h264"), "resolution": ((640, 480), (1280, 720), (480, 640)), "fps": (10, 15, 25), "bitrate": (512, 1024, 2048, 4096)}
+    orientation = None
+    next_orientation_check = 0.0
     while True:
+        now = time.monotonic()
+        if orientation_provider is not None and now >= next_orientation_check:
+            detected = int(orientation_provider()) % 4
+            if detected != orientation:
+                orientation = detected
+                if set_rotation is not None:
+                    set_rotation(orientation)
+            next_orientation_check = now + .25
         frame = np.zeros((480, 640, 3), dtype=np.uint8)
         cv2.putText(frame, "DMS RTSP Server Setup", (18, 27), cv2.FONT_HERSHEY_SIMPLEX, .72, (255, 255, 255), 2, cv2.LINE_AA)
         rows = [
@@ -75,7 +88,9 @@ def show_rtsp_setup(display: object, touch: object, settings_path: Path,
         cv2.rectangle(frame, (18, 435), (622, 475), (40, 105, 40), -1)
         cv2.putText(frame, "SAVE & CONTINUE", (205, 461), cv2.FONT_HERSHEY_SIMPLEX, .62, (255, 255, 255), 2, cv2.LINE_AA)
         render(frame)
-        for x, y in touch.poll():
+        for raw_x, raw_y in touch.poll():
+            x, y = (touch_to_frame(raw_x, raw_y, orientation)
+                    if orientation is not None else (raw_x, raw_y))
             for index, (x1, y1, x2, y2) in enumerate(rects):
                 if x1 <= x <= x2 and y1 <= y <= y2:
                     if index == 0: config.enabled = not config.enabled

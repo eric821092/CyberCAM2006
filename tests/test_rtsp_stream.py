@@ -1,9 +1,12 @@
+import importlib.util
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
+
+import numpy as np
 
 APP = Path(__file__).resolve().parents[1] / "app" / "ai-vision" / "driver-dms"
 sys.path.insert(0, str(APP))
@@ -53,6 +56,15 @@ class RtspConfigTest(unittest.TestCase):
             self.assertIn("2048k", popen.call_args.args[0])
             self.assertEqual("rtsp://192.168.1.8:8554/dms", stream.url)
             stream.stop()
+
+    @unittest.skipUnless(importlib.util.find_spec("cv2"), "requires board OpenCV")
+    def test_portrait_display_is_letterboxed_without_reencoding_geometry_change(self):
+        stream = RtspStreamer(RtspConfig(enabled=True, width=640, height=480))
+        portrait = np.full((640, 480, 3), 70, dtype=np.uint8)
+        fitted = stream._fit_frame(portrait)
+        self.assertEqual((480, 640, 3), fitted.shape)
+        self.assertTrue(np.all(fitted[:, 0] == 0))
+        self.assertTrue(np.all(fitted[:, 140] == 70))
 
 
 if __name__ == "__main__":

@@ -295,8 +295,12 @@ def main():
         Display.init()
         # Configuration is deliberately first: at this point no Sensor, KPU,
         # detector, landmark model, or audio worker has been started.
+        setup_orientation = direction.get_lcd() % 4
+        Display.set_rotation(setup_orientation)
         rtsp_config = show_rtsp_setup(
-            Display, touch, HERE / "settings.json", Display.show)
+            Display, touch, HERE / "settings.json", Display.show,
+            orientation_provider=lambda: direction.get_lcd() % 4,
+            set_rotation=Display.set_rotation)
         streamer = RtspStreamer(rtsp_config)
         if rtsp_config.enabled:
             if streamer.start():
@@ -447,6 +451,8 @@ def main():
             _draw_rtsp_status(display_frame, streamer)
             _draw_camera_button(display_frame, cap is not None)
             _draw_mute_button(display_frame, beeper.muted)
+            if streamer is not None:
+                streamer.update_display_geometry(display_frame.shape[1], display_frame.shape[0], orientation)
             if SCREENSHOT_REQUEST.exists():
                 if cv2.imwrite(str(SCREENSHOT_PATH), display_frame):
                     print("DMS screenshot: {}".format(SCREENSHOT_PATH), flush=True)

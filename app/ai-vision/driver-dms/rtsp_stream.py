@@ -63,6 +63,8 @@ class RtspStreamer:
         self.diagnostic = "RTSP disabled" if not config.enabled else "RTSP not started"
         self.url: str | None = None
         self.dropped_frames = 0
+        self.display_orientation: int | None = None
+        self.source_size: tuple[int, int] | None = None
         self._latest: Any | None = None
         self._lock, self._ready, self._stop = threading.Lock(), threading.Event(), threading.Event()
         self._worker: threading.Thread | None = None
@@ -127,14 +129,40 @@ class RtspStreamer:
     def offer(self, frame: Any) -> None:
         if not self.running or self._stop.is_set() or frame is None:
             return
-        if getattr(frame, "shape", None) is None or frame.shape[:2] != (self.config.height, self.config.width):
-            self.diagnostic = "RTSP skipped: display size differs from configured resolution"
+        if getattr(frame, "shape", None) is None or len(frame.shape) != 3 or frame.shape[2] != 3:
+            self.diagnostic = "RTSP skipped: invalid display frame"
             return
         with self._lock:
             if self._latest is not None:
                 self.dropped_frames += 1
             self._latest = frame.copy()
         self._ready.set()
+
+    def update_display_geometry(self, width: int, height: int, orientation: int) -> None:
+        """Record a stable display rotation without restarting the encoder."""
+        self.source_size = (int(width), int(height))
+        self.display_orientation = int(orientation) % 4
+
+    def _fit_frame(self, frame: Any) -> Any:
+        """Letterbox a rotated display into the configured encoder geometry."""
+        # Keep configuration and queue tests runnable on host machines that
+        # intentionally do not install the board's OpenCV/NumPy stack.
+        import cv2
+        import numpy as np
+        source_height, source_width = frame.shape[:2]
+        target_width, target_height = self.config.width, self.config.height
+        if (source_width, source_height) == (target_width, target_height):
+            return frame
+        scale = min(target_width / source_width, target_height / source_height)
+        resized_width = max(2, int(round(source_width * scale)) // 2 * 2)
+        resized_height = max(2, int(round(source_height * scale)) // 2 * 2)
+        resized = cv2.resize(frame, (resized_width, resized_height),
+                             interpolation=cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR)
+        fitted = np.zeros((target_height, target_width, 3), dtype=np.uint8)
+        x = (target_width - resized_width) // 2
+        y = (target_height - resized_height) // 2
+        fitted[y:y + resized_height, x:x + resized_width] = resized
+        return fitted
 
     def _send_loop(self) -> None:
         while not self._stop.is_set():
@@ -144,6 +172,7 @@ class RtspStreamer:
                 frame, self._latest = self._latest, None
             if frame is None:
                 continue
+            frame = self._fit_frame(frame)
             process = self._publisher
             if process is None or process.poll() is not None or process.stdin is None:
                 self.running = False
