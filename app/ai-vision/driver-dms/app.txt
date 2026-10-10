@@ -1,5 +1,5 @@
 # CyberCAM APP metadata
 name_cn="駕駛監測 DMS"
 name_en="Driver DMS"
-version="0.1.18"
+version="0.1.19"
 index=20

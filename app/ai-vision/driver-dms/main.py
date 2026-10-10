@@ -32,6 +32,8 @@ from orientation import (
     touch_to_frame,
     transform_rect,
 )
+from rtsp_setup import show_rtsp_setup
+from rtsp_stream import WbcRtspStreamer
 from touch_input import TouchInput
 
 HERE = Path(__file__).resolve().parent
@@ -43,7 +45,9 @@ faulthandler.enable(all_threads=True)
 
 def _load_settings():
     with (HERE / "settings.json").open(encoding="utf-8") as f:
-        return Settings(**json.load(f))
+        values = json.load(f)
+    values.pop("rtsp", None)
+    return Settings(**values)
 
 
 def _state_color(state):
@@ -226,6 +230,18 @@ def _draw_temperature(frame, temperature_c):
                 cv2.LINE_AA)
 
 
+def _draw_rtsp_status(frame, streamer):
+    """Show the true RTSP state without leaking Wi-Fi credentials."""
+    if streamer is None or not streamer.config.preview:
+        return
+    text = streamer.url if streamer.running else streamer.diagnostic
+    color = (120, 255, 120) if streamer.running else (0, 180, 255)
+    cv2.rectangle(frame, (8, frame.shape[0] - 57),
+                  (frame.shape[1] - 8, frame.shape[0] - 31), (24, 24, 24), -1)
+    cv2.putText(frame, text[:92], (12, frame.shape[0] - 39),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.39, color, 1, cv2.LINE_AA)
+
+
 def _draw_shutdown_countdown(frame, seconds):
     text = "Camera off in {} s".format(seconds)
     x1 = max(12, frame.shape[1] // 2 - 145)
@@ -271,11 +287,22 @@ def main():
     landmark = FaceLandmark106(HERE / "face_landmark.kmodel")
     beeper = SynthAlert(settings.alert_volume)
     touch = TouchInput()
+    streamer = None
     idle_timer = CameraIdleTimer(settings.camera_idle_sec,
                                  settings.camera_shutdown_countdown_sec)
     cap = None
     try:
         Display.init()
+        # Configuration is deliberately first: at this point no Sensor, KPU,
+        # detector, landmark model, or audio worker has been started.
+        rtsp_config = show_rtsp_setup(
+            Display, touch, HERE / "settings.json", Display.show)
+        streamer = WbcRtspStreamer(rtsp_config)
+        if rtsp_config.enabled:
+            if streamer.start():
+                print("DMS RTSP started: {}".format(streamer.url), flush=True)
+            else:
+                print("DMS {}".format(streamer.diagnostic), flush=True)
         orientation = direction.get_lcd() % 4
         orientation_filter = OrientationStabilizer(
             orientation, settings.orientation_stable_sec)
@@ -284,6 +311,7 @@ def main():
         last_orientation_check = 0.0
         last_time = time.monotonic()
         next_temperature_read = 0.0
+        next_rtsp_network_check = 0.0
         temperature_c = None
         camera_half_turn = False
         fps = 0.0
@@ -292,6 +320,9 @@ def main():
             if now >= next_temperature_read:
                 temperature_c = _read_temperature_c()
                 next_temperature_read = now + 1.0
+            if streamer is not None and now >= next_rtsp_network_check:
+                streamer.refresh_network()
+                next_rtsp_network_check = now + 2.0
             if now - last_orientation_check >= 0.25:
                 raw_orientation = direction.get_lcd() % 4
                 new_orientation = orientation_filter.update(now, raw_orientation)
@@ -413,6 +444,7 @@ def main():
             if countdown is not None and countdown > 0:
                 _draw_shutdown_countdown(display_frame, countdown)
             _draw_temperature(display_frame, temperature_c)
+            _draw_rtsp_status(display_frame, streamer)
             _draw_camera_button(display_frame, cap is not None)
             _draw_mute_button(display_frame, beeper.muted)
             if SCREENSHOT_REQUEST.exists():
@@ -426,6 +458,8 @@ def main():
                     pass
             Display.show(display_frame)
     finally:
+        if streamer is not None:
+            streamer.stop()
         touch.close()
         beeper.close()
         if cap is not None:

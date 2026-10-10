@@ -9,5 +9,16 @@
   "alert_volume": 73,
   "camera_idle_sec": 180,
   "camera_shutdown_countdown_sec": 5,
-  "orientation_stable_sec": 0.75
+  "orientation_stable_sec": 0.75,
+  "rtsp": {
+    "enabled": false,
+    "codec": "h265",
+    "width": 640,
+    "height": 480,
+    "fps": 15,
+    "bitrate_kbps": 1024,
+    "preview": true,
+    "port": 8554,
+    "session": "dms"
+  }
 }
