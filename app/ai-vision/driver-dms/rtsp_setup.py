@@ -68,7 +68,8 @@ def show_rtsp_setup(display: object, touch: object, settings_path: Path,
         ]
         rects = [_button(frame, index, label, value) for index, (label, value) in enumerate(rows)]
         ip = local_ip()
-        url = "Expected vendor URL: rtsp://{}:8554/test".format(ip or "Wi-Fi disconnected")
+        url = "RTSP URL: rtsp://{}:{}/{}".format(
+            ip or "Wi-Fi disconnected", config.port, config.session)
         cv2.putText(frame, "Wi-Fi: {}".format(ip or "not connected"), (22, 400), cv2.FONT_HERSHEY_SIMPLEX, .43, (150, 180, 255), 1, cv2.LINE_AA)
         cv2.putText(frame, url, (22, 421), cv2.FONT_HERSHEY_SIMPLEX, .40, (150, 255, 150), 1, cv2.LINE_AA)
         cv2.rectangle(frame, (18, 435), (622, 475), (40, 105, 40), -1)

@@ -1,19 +1,15 @@
-"""K230 display-writeback (WBC) RTSP streaming with fail-closed diagnostics.
-
-The CyberCAM application is Linux/``walnutpi`` based while the supported WBC
-RTSP implementation is provided by the installed K230 multimedia runtime.  Do
-not emulate a successful stream: this module only becomes active after that
-runtime is present and has started a hardware encoder.
-"""
-
+"""Linux FFmpeg/V4L2 RTSP publisher for the final rendered DMS frame."""
 from __future__ import annotations
-
-import importlib
 import socket
-import time
+import subprocess
+import threading
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
+APP_DIR = Path(__file__).resolve().parent
+MEDIAMTX = APP_DIR / "bin" / "mediamtx"
+MEDIAMTX_CONFIG = APP_DIR / "rtsp" / "mediamtx.yml"
 
 @dataclass
 class RtspConfig:
@@ -31,104 +27,161 @@ class RtspConfig:
     def from_mapping(cls, value: dict[str, Any] | None) -> "RtspConfig":
         value = value or {}
         codec = str(value.get("codec", "h265")).lower()
-        if codec not in ("h264", "h265"):
-            codec = "h265"
-        width = int(value.get("width", 640))
-        height = int(value.get("height", 480))
-        if width <= 0 or height <= 0:
+        codec = codec if codec in ("h264", "h265") else "h265"
+        width, height = int(value.get("width", 640)), int(value.get("height", 480))
+        if width <= 0 or height <= 0 or width % 2 or height % 2:
             width, height = 640, 480
-        return cls(
-            enabled=bool(value.get("enabled", False)), codec=codec,
-            width=width, height=height, fps=max(1, min(60, int(value.get("fps", 15)))),
-            bitrate_kbps=max(100, min(20000, int(value.get("bitrate_kbps", 1024)))),
-            preview=bool(value.get("preview", True)),
-            port=max(1, min(65535, int(value.get("port", 8554)))),
-            session="".join(c for c in str(value.get("session", "dms")) if c.isalnum() or c in "-_")[:32] or "dms",
-        )
+        return cls(enabled=bool(value.get("enabled", False)), codec=codec, width=width, height=height,
+                   fps=max(1, min(60, int(value.get("fps", 15)))),
+                   bitrate_kbps=max(100, min(20000, int(value.get("bitrate_kbps", 1024)))),
+                   preview=bool(value.get("preview", True)),
+                   port=max(1, min(65535, int(value.get("port", 8554)))),
+                   session="".join(c for c in str(value.get("session", "dms")) if c.isalnum() or c in "-_")[:32] or "dms")
 
     def to_mapping(self) -> dict[str, Any]:
         return self.__dict__.copy()
 
-
 def local_ip() -> str | None:
-    """Return the route-selected IPv4 address without sending application data."""
     probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         probe.connect(("192.0.2.1", 9))
-        ip = probe.getsockname()[0]
-        return None if ip.startswith("127.") else ip
+        value = probe.getsockname()[0]
+        return None if value.startswith("127.") else value
     except OSError:
         return None
     finally:
         probe.close()
 
+class RtspStreamer:
+    """Background publisher with a one-frame latest-wins queue.
 
-class WbcRtspStreamer:
-    """Lifecycle wrapper around the vendor's display writeback encoder.
-
-    WBC captures the final composited display, so it includes every visual DMS
-    element.  The vendor worker is separate from the AI loop; its writeback
-    pull has a finite timeout and drops unavailable/old frames rather than
-    waiting on the application loop.
+    offer() only replaces a pending frame. Pipe writes and network backpressure
+    remain in _send_loop, keeping the DMS AI/render loop non-blocking.
     """
-
     def __init__(self, config: RtspConfig):
-        self.config = config
-        self.running = False
+        self.config, self.running = config, False
         self.diagnostic = "RTSP disabled" if not config.enabled else "RTSP not started"
         self.url: str | None = None
-        self._wbc: Any | None = None
+        self.dropped_frames = 0
+        self._latest: Any | None = None
+        self._lock, self._ready, self._stop = threading.Lock(), threading.Event(), threading.Event()
+        self._worker: threading.Thread | None = None
+        self._publisher: subprocess.Popen[bytes] | None = None
+        self._server: subprocess.Popen[bytes] | None = None
 
-    def start(self) -> bool:
-        if not self.config.enabled:
+    def _publisher_url(self) -> str:
+        return "rtsp://{}:{}/{}".format(local_ip() or "127.0.0.1", self.config.port, self.config.session)
+
+    def _reader_url(self) -> str:
+        return "rtsp://{}:{}/{}".format(local_ip() or "<wifi-disconnected>", self.config.port, self.config.session)
+
+    def _server_reachable(self) -> bool:
+        host = local_ip() or "127.0.0.1"
+        try:
+            with socket.create_connection((host, self.config.port), timeout=.3):
+                return True
+        except OSError:
+            return False
+
+    def _start_server_if_needed(self) -> bool:
+        if self._server_reachable():
+            return True
+        if not MEDIAMTX.is_file() or not MEDIAMTX_CONFIG.is_file():
+            self.diagnostic = "RTSP server unavailable: install MediaMTX first"
             return False
         try:
-            multimedia = importlib.import_module("multimedia")
-            wbc_module = importlib.import_module("libs.WBCRtsp")
-            wbc = wbc_module.WBCRtsp
-            video_type = (multimedia.multi_media_type.media_h265
-                          if self.config.codec == "h265"
-                          else multimedia.multi_media_type.media_h264)
-            # The official WBC implementation owns its worker thread.  It
-            # dumps display frames with a finite timeout, so DMS never waits
-            # for RTSP client/network back-pressure in its main loop.
-            wbc.configure(
-                wbc_width=self.config.width,
-                wbc_height=self.config.height,
-                video_type=video_type,
-                bit_rate=self.config.bitrate_kbps,
-                gop_len=max(1, self.config.fps),
-                enable_audio=False,
-            )
-            ip = local_ip()
-            wbc.start(ip)
-            self._wbc = wbc
-            self.running = True
-            # Current official WBCRtsp hard-codes its server endpoint to
-            # port 8554 and session ``test``.  Do not present user-configured
-            # values as applied until a vendor API exposes them.
-            self.url = "rtsp://{}:8554/test".format(ip or "<wifi-ip>")
-            self.diagnostic = "RTSP {} hardware encoder active".format(self.config.codec.upper())
-            return True
-        except Exception as error:
-            self.running = False
-            self._wbc = None
-            self.diagnostic = "RTSP unavailable: {}: {}".format(type(error).__name__, str(error)[:100])
+            self._server = subprocess.Popen([str(MEDIAMTX), str(MEDIAMTX_CONFIG)], stdin=subprocess.DEVNULL,
+                                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+            for _ in range(10):
+                if self._server_reachable():
+                    return True
+                self._stop.wait(.2)
+        except OSError as error:
+            self.diagnostic = "RTSP server start failed: {}".format(type(error).__name__)
             return False
+        self.diagnostic = "RTSP server did not listen on port {}".format(self.config.port)
+        return False
+
+    def start(self) -> bool:
+        if not self.config.enabled or not self._start_server_if_needed():
+            return False
+        encoder = "hevc_v4l2m2m" if self.config.codec == "h265" else "h264_v4l2m2m"
+        command = ["ffmpeg", "-hide_banner", "-loglevel", "warning", "-nostdin", "-f", "rawvideo",
+                   "-pixel_format", "bgr24", "-video_size", "{}x{}".format(self.config.width, self.config.height),
+                   "-framerate", str(self.config.fps), "-i", "pipe:0", "-pix_fmt", "yuv420p", "-c:v", encoder,
+                   "-b:v", "{}k".format(self.config.bitrate_kbps), "-g", str(self.config.fps), "-f", "rtsp",
+                   "-rtsp_transport", "tcp", self._publisher_url()]
+        try:
+            self._publisher = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                                stderr=subprocess.PIPE, start_new_session=True)
+        except OSError as error:
+            self.diagnostic = "RTSP encoder start failed: {}".format(type(error).__name__)
+            return False
+        self._stop.clear()
+        self._worker = threading.Thread(target=self._send_loop, name="dms-rtsp", daemon=True)
+        self._worker.start()
+        self.running, self.url = True, self._reader_url()
+        self.diagnostic = "RTSP {} hardware encoder active".format(self.config.codec.upper())
+        return True
+
+    def offer(self, frame: Any) -> None:
+        if not self.running or self._stop.is_set() or frame is None:
+            return
+        if getattr(frame, "shape", None) is None or frame.shape[:2] != (self.config.height, self.config.width):
+            self.diagnostic = "RTSP skipped: display size differs from configured resolution"
+            return
+        with self._lock:
+            if self._latest is not None:
+                self.dropped_frames += 1
+            self._latest = frame.copy()
+        self._ready.set()
+
+    def _send_loop(self) -> None:
+        while not self._stop.is_set():
+            self._ready.wait(.25)
+            self._ready.clear()
+            with self._lock:
+                frame, self._latest = self._latest, None
+            if frame is None:
+                continue
+            process = self._publisher
+            if process is None or process.poll() is not None or process.stdin is None:
+                self.running = False
+                self.diagnostic = "RTSP encoder stopped: {}".format(self._process_error(process))
+                return
+            try:
+                # NumPy's multidimensional memoryview is not accepted by
+                # this board's CPython buffered pipe; this conversion runs
+                # only in the worker, never on the DMS render thread.
+                process.stdin.write(frame.tobytes())
+                process.stdin.flush()
+            except (BrokenPipeError, OSError, ValueError):
+                self.running, self.diagnostic = False, "RTSP publish interrupted; Wi-Fi/server reconnect required"
+                return
+
+    @staticmethod
+    def _process_error(process: subprocess.Popen[bytes] | None) -> str:
+        if process is None or process.stderr is None:
+            return "unknown error"
+        try:
+            detail = process.stderr.read(240).decode("utf-8", "replace").replace("\n", " ").strip()
+            return detail[:180] or "no stderr output"
+        except OSError:
+            return "stderr unavailable"
 
     def refresh_network(self) -> None:
-        if not self.running:
-            return
-        ip = local_ip()
-        self.url = "rtsp://{}:8554/test".format(ip or "<wifi-disconnected>")
-        if ip is None:
-            self.diagnostic = "Wi-Fi disconnected; RTSP will be reachable after reconnect"
+        self.url = self._reader_url()
+        if self.running and local_ip() is None:
+            self.diagnostic = "Wi-Fi disconnected; RTSP will recover after reconnect"
 
     def stop(self) -> None:
-        if self._wbc is not None:
-            try:
-                self._wbc.stop()
-            except Exception as error:
-                self.diagnostic = "RTSP stop warning: {}".format(type(error).__name__)
-        self._wbc = None
+        self._stop.set(); self._ready.set()
+        if self._worker is not None:
+            self._worker.join(timeout=1.0)
+        for process in (self._publisher, self._server):
+            if process is not None and process.poll() is None:
+                process.terminate()
+        self._publisher = self._server = self._worker = None
         self.running = False
+
+WbcRtspStreamer = RtspStreamer

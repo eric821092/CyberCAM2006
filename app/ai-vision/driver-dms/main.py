@@ -33,7 +33,7 @@ from orientation import (
     transform_rect,
 )
 from rtsp_setup import show_rtsp_setup
-from rtsp_stream import WbcRtspStreamer
+from rtsp_stream import RtspStreamer
 from touch_input import TouchInput
 
 HERE = Path(__file__).resolve().parent
@@ -297,7 +297,7 @@ def main():
         # detector, landmark model, or audio worker has been started.
         rtsp_config = show_rtsp_setup(
             Display, touch, HERE / "settings.json", Display.show)
-        streamer = WbcRtspStreamer(rtsp_config)
+        streamer = RtspStreamer(rtsp_config)
         if rtsp_config.enabled:
             if streamer.start():
                 print("DMS RTSP started: {}".format(streamer.url), flush=True)
@@ -456,6 +456,10 @@ def main():
                     SCREENSHOT_REQUEST.unlink()
                 except OSError:
                     pass
+            # Offer exactly the final composited frame.  This only overwrites
+            # a one-frame background queue and can never wait for RTSP I/O.
+            if streamer is not None:
+                streamer.offer(display_frame)
             Display.show(display_frame)
     finally:
         if streamer is not None:
