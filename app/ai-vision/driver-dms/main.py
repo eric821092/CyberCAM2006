@@ -311,7 +311,15 @@ def main():
         orientation_filter = OrientationStabilizer(
             orientation, settings.orientation_stable_sec)
         Display.set_rotation(orientation)
-        cap = _open_camera()
+        # Camera release can lag briefly after the setup screen or a previous
+        # launcher-owned process exits.  Keep the UI alive instead of exiting
+        # with a non-zero status, which would make the launcher restart us.
+        try:
+            cap = _open_camera()
+        except Exception as error:
+            cap = None
+            print("DMS camera deferred at startup: {}".format(
+                type(error).__name__), flush=True)
         last_orientation_check = 0.0
         last_time = time.monotonic()
         next_temperature_read = 0.0
@@ -427,7 +435,8 @@ def main():
                             print("DMS camera: enabled", flush=True)
                         except Exception as error:
                             cap = None
-                            print("DMS camera start failed: {}".format(error), flush=True)
+                            print("DMS camera start failed: {}".format(
+                                type(error).__name__), flush=True)
                     else:
                         cap.release()
                         cap = None

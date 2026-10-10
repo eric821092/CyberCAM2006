@@ -39,14 +39,32 @@ def save_rtsp_config(settings_path: Path, config: RtspConfig) -> None:
 
 
 def _button(frame: np.ndarray, row: int, label: str, value: str) -> tuple[int, int, int, int]:
-    y1 = 42 + row * 57
-    y2 = y1 + 47
-    x1, x2 = 18, frame.shape[1] - 18
+    """Draw one setup value row within the centred 80-percent panel."""
+    y1 = 48 + row * 54
+    y2 = y1 + 46
+    panel_width = int(frame.shape[1] * .80)
+    x1 = (frame.shape[1] - panel_width) // 2
+    x2 = x1 + panel_width
     cv2.rectangle(frame, (x1, y1), (x2, y2), (40, 40, 40), -1)
     cv2.rectangle(frame, (x1, y1), (x2, y2), (120, 120, 120), 1)
-    cv2.putText(frame, label, (x1 + 12, y1 + 30), cv2.FONT_HERSHEY_SIMPLEX, .52, (235, 235, 235), 1, cv2.LINE_AA)
-    cv2.putText(frame, value, (x1 + 215, y1 + 30), cv2.FONT_HERSHEY_SIMPLEX, .52, (120, 255, 120), 1, cv2.LINE_AA)
+    cv2.putText(frame, label, (x1 + 16, y1 + 31), cv2.FONT_HERSHEY_SIMPLEX,
+                .64, (235, 235, 235), 1, cv2.LINE_AA)
+    cv2.putText(frame, value, (x1 + 286, y1 + 31), cv2.FONT_HERSHEY_SIMPLEX,
+                .66, (120, 255, 120), 1, cv2.LINE_AA)
     return x1, y1, x2, y2
+
+
+def _save_rect(frame_width: int) -> tuple[int, int, int, int]:
+    """Return the visible, right-aligned save button rectangle."""
+    panel_width = int(frame_width * .80)
+    panel_x = (frame_width - panel_width) // 2
+    return panel_x + 255, 423, panel_x + panel_width, 476
+
+
+def _save_hit_rect(frame_width: int) -> tuple[int, int, int, int]:
+    """Return a deliberately larger touch target around the save button."""
+    x1, y1, x2, y2 = _save_rect(frame_width)
+    return max(0, x1 - 32), max(0, y1 - 12), min(frame_width - 1, x2 + 20), min(479, y2 + 3)
 
 
 def show_rtsp_setup(display: object, touch: object, settings_path: Path,
@@ -70,7 +88,8 @@ def show_rtsp_setup(display: object, touch: object, settings_path: Path,
                     set_rotation(orientation)
             next_orientation_check = now + .25
         frame = np.zeros((480, 640, 3), dtype=np.uint8)
-        cv2.putText(frame, "DMS RTSP Server Setup", (18, 27), cv2.FONT_HERSHEY_SIMPLEX, .72, (255, 255, 255), 2, cv2.LINE_AA)
+        cv2.putText(frame, "DMS RTSP Server Setup", (64, 32), cv2.FONT_HERSHEY_SIMPLEX,
+                    .80, (255, 255, 255), 2, cv2.LINE_AA)
         rows = [
             ("Streaming", "ON" if config.enabled else "OFF"),
             ("Codec", config.codec.upper()),
@@ -83,10 +102,15 @@ def show_rtsp_setup(display: object, touch: object, settings_path: Path,
         ip = local_ip()
         url = "RTSP URL: rtsp://{}:{}/{}".format(
             ip or "Wi-Fi disconnected", config.port, config.session)
-        cv2.putText(frame, "Wi-Fi: {}".format(ip or "not connected"), (22, 400), cv2.FONT_HERSHEY_SIMPLEX, .43, (150, 180, 255), 1, cv2.LINE_AA)
-        cv2.putText(frame, url, (22, 421), cv2.FONT_HERSHEY_SIMPLEX, .40, (150, 255, 150), 1, cv2.LINE_AA)
-        cv2.rectangle(frame, (18, 435), (622, 475), (40, 105, 40), -1)
-        cv2.putText(frame, "SAVE & CONTINUE", (205, 461), cv2.FONT_HERSHEY_SIMPLEX, .62, (255, 255, 255), 2, cv2.LINE_AA)
+        cv2.putText(frame, "Wi-Fi: {}".format(ip or "not connected"), (64, 392),
+                    cv2.FONT_HERSHEY_SIMPLEX, .49, (150, 180, 255), 1, cv2.LINE_AA)
+        cv2.putText(frame, url, (64, 414), cv2.FONT_HERSHEY_SIMPLEX, .46,
+                    (150, 255, 150), 1, cv2.LINE_AA)
+        save_rect = _save_rect(frame.shape[1])
+        cv2.rectangle(frame, save_rect[:2], save_rect[2:], (40, 105, 40), -1)
+        cv2.putText(frame, "SAVE & CONTINUE", (save_rect[0] + 15, 457),
+                    cv2.FONT_HERSHEY_SIMPLEX, .59, (255, 255, 255), 2,
+                    cv2.LINE_AA)
         render(frame)
         for raw_x, raw_y in touch.poll():
             x, y = (touch_to_frame(raw_x, raw_y, orientation)
@@ -102,7 +126,8 @@ def show_rtsp_setup(display: object, touch: object, settings_path: Path,
                     elif index == 5: config.preview = not config.preview
                     break
             else:
-                if 18 <= x <= 622 and 435 <= y <= 475:
+                save_x1, save_y1, save_x2, save_y2 = _save_hit_rect(frame.shape[1])
+                if save_x1 <= x <= save_x2 and save_y1 <= y <= save_y2:
                     save_rtsp_config(settings_path, config)
                     return config
         time.sleep(.02)
