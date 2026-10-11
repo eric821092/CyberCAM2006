@@ -26,6 +26,7 @@ from dms_core import (
     ratios,
 )
 from landmark import FaceLandmark106
+from k230_hotspot import HotspotError, K230Hotspot
 from orientation import (
     orient_display_frame,
     prepare_inference_frame,
@@ -291,7 +292,15 @@ def main():
     idle_timer = CameraIdleTimer(settings.camera_idle_sec,
                                  settings.camera_shutdown_countdown_sec)
     cap = None
+    hotspot = K230Hotspot()
     try:
+        try:
+            ap_ip = hotspot.start()
+            print("DMS local AP ready: {} ({})".format(hotspot.ssid, ap_ip), flush=True)
+        except HotspotError as error:
+            raise RuntimeError("DMS local Wi-Fi AP is required for RTSP: {}".format(error)) from error
+        # NetworkManager launches child processes.  It must finish before
+        # WalnutPi creates its native display/KPU worker threads.
         Display.init()
         # Configuration is deliberately first: at this point no Sensor, KPU,
         # detector, landmark model, or audio worker has been started.
@@ -300,8 +309,9 @@ def main():
         rtsp_config = show_rtsp_setup(
             Display, touch, HERE / "settings.json", Display.show,
             orientation_provider=lambda: direction.get_lcd() % 4,
-            set_rotation=Display.set_rotation)
-        streamer = RtspStreamer(rtsp_config)
+            set_rotation=Display.set_rotation,
+            ip_provider=lambda: hotspot.ip)
+        streamer = RtspStreamer(rtsp_config, ip_provider=lambda: hotspot.ip)
         if rtsp_config.enabled:
             if streamer.start():
                 print("DMS RTSP started: {}".format(streamer.url), flush=True)
@@ -479,6 +489,7 @@ def main():
     finally:
         if streamer is not None:
             streamer.stop()
+        hotspot.stop()
         touch.close()
         beeper.close()
         if cap is not None:

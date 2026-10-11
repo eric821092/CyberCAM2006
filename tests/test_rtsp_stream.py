@@ -13,6 +13,7 @@ sys.path.insert(0, str(APP))
 
 from rtsp_stream import RtspConfig, RtspStreamer
 from rtsp_setup import load_rtsp_config, save_rtsp_config
+from k230_hotspot import HotspotError, K230Hotspot
 import rtsp_stream
 
 
@@ -21,7 +22,7 @@ class RtspConfigTest(unittest.TestCase):
         config = RtspConfig.from_mapping({"codec": "vp9", "width": -1, "height": 0,
                                           "fps": 100, "bitrate_kbps": 9,
                                           "port": 70000, "session": "../bad url"})
-        self.assertEqual("h265", config.codec)
+        self.assertEqual("h264", config.codec)
         self.assertEqual((640, 480), (config.width, config.height))
         self.assertEqual(60, config.fps)
         self.assertEqual(100, config.bitrate_kbps)
@@ -49,13 +50,25 @@ class RtspConfigTest(unittest.TestCase):
         process = MagicMock()
         process.poll.return_value = None
         process.stdin = MagicMock()
-        stream = RtspStreamer(RtspConfig(enabled=True, codec="h264", bitrate_kbps=2048))
-        with patch.object(stream, "_start_server_if_needed", return_value=True), patch.object(rtsp_stream.subprocess, "Popen", return_value=process) as popen, patch.object(rtsp_stream, "local_ip", return_value="192.168.1.8"):
+        stream = RtspStreamer(RtspConfig(enabled=True, codec="h264", bitrate_kbps=2048), ip_provider=lambda: "192.168.4.1")
+        with patch.object(stream, "_start_server_if_needed", return_value=True), patch.object(rtsp_stream.subprocess, "Popen", return_value=process) as popen:
             self.assertTrue(stream.start())
             self.assertIn("h264_v4l2m2m", popen.call_args.args[0])
             self.assertIn("2048k", popen.call_args.args[0])
-            self.assertEqual("rtsp://192.168.1.8:8554/dms", stream.url)
+            self.assertEqual("rtsp://192.168.4.1:8554/dms", stream.url)
             stream.stop()
+
+    def test_hotspot_rejects_missing_or_short_password(self):
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(HotspotError):
+                K230Hotspot().start()
+
+    def test_hotspot_uses_k230_ap_and_returns_its_address(self):
+        hotspot_command = MagicMock(returncode=0, stdout="", stderr="")
+        address_command = MagicMock(returncode=0, stdout="10.42.0.1/24\n", stderr="")
+        with patch("k230_hotspot.subprocess.run", side_effect=[hotspot_command, address_command]):
+            hotspot = K230Hotspot(ssid="CyberCAM-Test", password="safe-test-pass")
+            self.assertEqual("10.42.0.1", hotspot.start())
 
     @unittest.skipUnless(importlib.util.find_spec("cv2"), "requires board OpenCV")
     def test_portrait_display_is_letterboxed_without_reencoding_geometry_change(self):

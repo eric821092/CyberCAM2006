@@ -6,7 +6,22 @@ LOG_DIR="$APP_DIR/logs"
 LOG_FILE="$LOG_DIR/driver-dms.log"
 LOCK_FILE="/run/driver-dms.lock"
 PID_FILE="/run/driver-dms.pid"
+AP_ENV_FILE="/etc/driver-dms/ap.env"
 mkdir -p "$LOG_DIR"
+
+# The AP credential is provisioned outside the app package.  Reject a file
+# readable by group or others so it cannot accidentally become a shared secret.
+if [ -z "${DMS_AP_PASSWORD:-}" ] && [ -f "$AP_ENV_FILE" ]; then
+    ap_env_mode="$(stat -c '%a' "$AP_ENV_FILE" 2>/dev/null || true)"
+    if [[ "$ap_env_mode" =~ ^[0-7][0-7][0-7]$ ]] && (( (8#${ap_env_mode:1:2}) == 0 )); then
+        set -a
+        . "$AP_ENV_FILE"
+        set +a
+    else
+        echo "Driver DMS AP credentials rejected: $AP_ENV_FILE must be owner-only" | tee -a "$LOG_FILE"
+        exit 1
+    fi
+fi
 
 if [ -f "$LOG_FILE" ] && [ "$(stat -c %s "$LOG_FILE")" -gt 1048576 ]; then
     mv -f "$LOG_FILE" "$LOG_FILE.1"

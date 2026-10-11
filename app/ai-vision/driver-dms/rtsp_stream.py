@@ -1,5 +1,7 @@
 """Linux FFmpeg/V4L2 RTSP publisher for the final rendered DMS frame."""
 from __future__ import annotations
+import ipaddress
+import os
 import socket
 import subprocess
 import threading
@@ -14,7 +16,8 @@ MEDIAMTX_CONFIG = APP_DIR / "rtsp" / "mediamtx.yml"
 @dataclass
 class RtspConfig:
     enabled: bool = False
-    codec: str = "h265"
+    # H.264 is the browser-compatible baseline for the built-in HLS player.
+    codec: str = "h264"
     width: int = 640
     height: int = 480
     fps: int = 15
@@ -26,8 +29,8 @@ class RtspConfig:
     @classmethod
     def from_mapping(cls, value: dict[str, Any] | None) -> "RtspConfig":
         value = value or {}
-        codec = str(value.get("codec", "h265")).lower()
-        codec = codec if codec in ("h264", "h265") else "h265"
+        codec = str(value.get("codec", "h264")).lower()
+        codec = codec if codec in ("h264", "h265") else "h264"
         width, height = int(value.get("width", 640)), int(value.get("height", 480))
         if width <= 0 or height <= 0 or width % 2 or height % 2:
             width, height = 640, 480
@@ -58,8 +61,9 @@ class RtspStreamer:
     offer() only replaces a pending frame. Pipe writes and network backpressure
     remain in _send_loop, keeping the DMS AI/render loop non-blocking.
     """
-    def __init__(self, config: RtspConfig):
+    def __init__(self, config: RtspConfig, ip_provider: Any = local_ip):
         self.config, self.running = config, False
+        self._ip_provider = ip_provider
         self.diagnostic = "RTSP disabled" if not config.enabled else "RTSP not started"
         self.url: str | None = None
         self.dropped_frames = 0
@@ -72,13 +76,57 @@ class RtspStreamer:
         self._server: subprocess.Popen[bytes] | None = None
 
     def _publisher_url(self) -> str:
-        return "rtsp://{}:{}/{}".format(local_ip() or "127.0.0.1", self.config.port, self.config.session)
+        return "rtsp://{}:{}/{}".format(self._ip_provider() or "127.0.0.1", self.config.port, self.config.session)
 
     def _reader_url(self) -> str:
-        return "rtsp://{}:{}/{}".format(local_ip() or "<wifi-disconnected>", self.config.port, self.config.session)
+        return "rtsp://{}:{}/{}".format(self._ip_provider() or "<ap-unavailable>", self.config.port, self.config.session)
+
+    @property
+    def http_url(self) -> str:
+        """Return the MediaMTX browser player URL served from the local AP."""
+        return "http://{}:8888/{}/".format(
+            self._ip_provider() or "<ap-unavailable>", self.config.session)
+
+    def _write_mediamtx_config(self) -> bool:
+        """Bind RTSP and HLS only to the active K230 AP IPv4 address."""
+        host = self._ip_provider()
+        try:
+            host = str(ipaddress.IPv4Address(host or ""))
+        except ipaddress.AddressValueError:
+            self.diagnostic = "K230 AP has no valid IPv4 address"
+            return False
+        content = "\n".join((
+            "logLevel: info",
+            "rtsp: yes",
+            "rtmp: no",
+            "rtspTransports: [tcp]",
+            "rtspAddress: {}:{}".format(host, self.config.port),
+            "hls: yes",
+            "hlsAddress: {}:8888".format(host),
+            "hlsAlwaysRemux: yes",
+            "webrtc: no",
+            "srt: no",
+            "api: no",
+            "metrics: no",
+            "pprof: no",
+            "pathDefaults:",
+            "  source: publisher",
+            "paths:",
+            "  {}: {{}}".format(self.config.session),
+            "",
+        ))
+        try:
+            MEDIAMTX_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+            temporary = MEDIAMTX_CONFIG.with_suffix(".yml.tmp")
+            temporary.write_text(content, encoding="utf-8")
+            os.replace(temporary, MEDIAMTX_CONFIG)
+            return True
+        except OSError:
+            self.diagnostic = "RTSP server configuration write failed"
+            return False
 
     def _server_reachable(self) -> bool:
-        host = local_ip() or "127.0.0.1"
+        host = self._ip_provider() or "127.0.0.1"
         try:
             with socket.create_connection((host, self.config.port), timeout=.3):
                 return True
@@ -88,8 +136,10 @@ class RtspStreamer:
     def _start_server_if_needed(self) -> bool:
         if self._server_reachable():
             return True
-        if not MEDIAMTX.is_file() or not MEDIAMTX_CONFIG.is_file():
+        if not MEDIAMTX.is_file():
             self.diagnostic = "RTSP server unavailable: install MediaMTX first"
+            return False
+        if not self._write_mediamtx_config():
             return False
         try:
             self._server = subprocess.Popen([str(MEDIAMTX), str(MEDIAMTX_CONFIG)], stdin=subprocess.DEVNULL,
@@ -200,8 +250,8 @@ class RtspStreamer:
 
     def refresh_network(self) -> None:
         self.url = self._reader_url()
-        if self.running and local_ip() is None:
-            self.diagnostic = "Wi-Fi disconnected; RTSP will recover after reconnect"
+        if self.running and self._ip_provider() is None:
+            self.diagnostic = "K230 AP unavailable; RTSP will recover after reconnect"
 
     def stop(self) -> None:
         self._stop.set(); self._ready.set()
