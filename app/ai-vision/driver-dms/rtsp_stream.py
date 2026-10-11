@@ -5,6 +5,7 @@ import os
 import socket
 import subprocess
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -103,6 +104,8 @@ class RtspStreamer:
             "rtspAddress: {}:{}".format(host, self.config.port),
             "hls: yes",
             "hlsAddress: {}:8888".format(host),
+            # MPEG-TS avoids fMP4/low-latency MSE incompatibilities on phones.
+            "hlsVariant: mpegts",
             "hlsAlwaysRemux: yes",
             "webrtc: no",
             "srt: no",
@@ -168,6 +171,13 @@ class RtspStreamer:
                                                 stderr=subprocess.PIPE, start_new_session=True)
         except OSError as error:
             self.diagnostic = "RTSP encoder start failed: {}".format(type(error).__name__)
+            return False
+        # V4L2 can reject an unsupported codec option immediately after Popen.
+        # Do not wait on _stop here: it might still be set from a previous run.
+        time.sleep(.15)
+        if self._publisher.poll() is not None:
+            self.diagnostic = "RTSP encoder stopped: {}".format(self._process_error(self._publisher))
+            self._publisher = None
             return False
         self._stop.clear()
         self._worker = threading.Thread(target=self._send_loop, name="dms-rtsp", daemon=True)

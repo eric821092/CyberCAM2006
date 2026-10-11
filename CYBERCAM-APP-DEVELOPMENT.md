@@ -14,7 +14,7 @@
 | 106 點裁切與模型座標還原 | [landmark.py](app/ai-vision/driver-dms/landmark.py) |
 | 方向穩定、校正、無臉暫停及事件計時 | [dms_core.py](app/ai-vision/driver-dms/dms_core.py) |
 | 單一實例、再次啟動交接、持久日誌 | [run.sh](app/ai-vision/driver-dms/run.sh) |
-| 四方向與前翻的詳細規格 | [ORIENTATION-AND-DETECTION.md](app/ai-vision/driver-dms/ORIENTATION-AND-DETECTION.md) |
+| 四方向與前翻的詳細規格 | [Driver DMS README 的「其他開發重點」](app/ai-vision/driver-dms/README.md#其他開發重點) |
 
 ## 先分清楚螢幕與相機方向
 
