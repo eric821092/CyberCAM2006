@@ -1,8 +1,8 @@
 {
     "python.analysis.extraPaths": [
-        "C:\\Users\\eric\\.kendryte\\k230_canmv_stubs\\d5141688f15a8df4c5e40d34bfc0bfece189c5b2"
+        "C:\\Users\\eric\\.kendryte\\k230_canmv_stubs\\957229d3e7a7d98c6e572b342c4210ec7241fd34"
     ],
-    "python.analysis.stubPath": "C:\\Users\\eric\\.kendryte\\k230_canmv_pylance\\566058741430ec0f\\typings",
+    "python.analysis.stubPath": "C:\\Users\\eric\\.kendryte\\k230_canmv_pylance\\ac986e99fa3abdbf\\typings",
     "python.analysis.diagnosticSeverityOverrides": {
         "reportMissingModuleSource": "none"
     }
