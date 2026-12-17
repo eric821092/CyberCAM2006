@@ -12,6 +12,7 @@ import numpy as np
 from walnutpi import Display, Sensor, kpu, direction
 
 from audio_alert import SynthAlert
+from ble_band import BandAlertPolicy, BleBand, load_band_settings
 from detection import RecoveryFaceDetector
 from dms_core import (
     AlertTracker,
@@ -48,7 +49,13 @@ def _load_settings():
     with (HERE / "settings.json").open(encoding="utf-8") as f:
         values = json.load(f)
     values.pop("rtsp", None)
+    values.pop("ble_band", None)
     return Settings(**values)
+
+
+def _load_band_settings():
+    with (HERE / "settings.json").open(encoding="utf-8") as f:
+        return load_band_settings(json.load(f).get("ble_band"))
 
 
 def _state_color(state):
@@ -243,6 +250,16 @@ def _draw_rtsp_status(frame, streamer):
                 cv2.FONT_HERSHEY_SIMPLEX, 0.39, color, 1, cv2.LINE_AA)
 
 
+def _draw_band_status(frame, band):
+    if band is None or band.status == "OFF":
+        return
+    color = (80, 220, 80) if band.connected else (0, 165, 255)
+    text = "BAND {}".format(band.status)
+    h, w = frame.shape[:2]
+    cv2.putText(frame, text, (w - 150, h - 64), cv2.FONT_HERSHEY_SIMPLEX,
+                0.5, color, 1, cv2.LINE_AA)
+
+
 def _draw_shutdown_countdown(frame, seconds):
     text = "Camera off in {} s".format(seconds)
     x1 = max(12, frame.shape[1] // 2 - 145)
@@ -287,6 +304,9 @@ def main():
     detector = RecoveryFaceDetector(detector)
     landmark = FaceLandmark106(HERE / "face_landmark.kmodel")
     beeper = SynthAlert(settings.alert_volume)
+    band_settings = _load_band_settings()
+    band_policy = BandAlertPolicy(band_settings.danger_repeat_sec)
+    band = None
     touch = TouchInput()
     streamer = None
     idle_timer = CameraIdleTimer(settings.camera_idle_sec,
@@ -317,6 +337,9 @@ def main():
                 print("DMS RTSP started: {}".format(streamer.url), flush=True)
             else:
                 print("DMS {}".format(streamer.diagnostic), flush=True)
+        # The BLE worker starts after the AP/NetworkManager child processes
+        # and the setup page, and never blocks the camera loop.
+        band = BleBand(band_settings)
         orientation = direction.get_lcd() % 4
         orientation_filter = OrientationStabilizer(
             orientation, settings.orientation_stable_sec)
@@ -424,6 +447,10 @@ def main():
                 beeper.alert(max(level for _, level in events))
                 print("DMS alert: {}".format(events), flush=True)
             beeper.update(now)
+            band_command = band_policy.update(now, state, events)
+            if band_command is not None:
+                band.send(band_command)
+                print("DMS band: send {} ({})".format(band_command, band.status), flush=True)
             message = {"NO FACE": "No face - monitoring paused",
                        "CALIBRATING": "Look ahead, eyes open, mouth closed",
                        "AWAKE": "Monitoring eyes and mouth",
@@ -468,6 +495,7 @@ def main():
                 _draw_shutdown_countdown(display_frame, countdown)
             _draw_temperature(display_frame, temperature_c)
             _draw_rtsp_status(display_frame, streamer)
+            _draw_band_status(display_frame, band)
             _draw_camera_button(display_frame, cap is not None)
             _draw_mute_button(display_frame, beeper.muted)
             if streamer is not None:
@@ -489,6 +517,8 @@ def main():
     finally:
         if streamer is not None:
             streamer.stop()
+        if band is not None:
+            band.close()
         hotspot.stop()
         touch.close()
         beeper.close()

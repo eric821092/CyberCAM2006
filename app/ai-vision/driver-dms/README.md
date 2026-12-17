@@ -66,6 +66,14 @@ tail -n 100 logs/driver-dms.log
 
 ## 版本更新紀錄
 
+### 2026-12-17（0.1.20）：ESP32 藍牙震動手環
+
+- K230 以板載藍牙（BlueZ `hci0`，`python3-bleak`）作為 BLE 中心端，自動搜尋並連線 `CyberCAM-DMS-Band`（服務 `6e400001-…`），斷線自動重連；藍牙失敗不影響偵測。
+- 疲勞事件寫入 `6e400002-…` 第一個位元組：`1` 提醒（短-短-短）、`2` 危險（三組急促四連震加高音，危險狀態期間每 3 秒重送）、`0` 恢復清醒時停止、`9` 測試。
+- `settings.json` 新增 `ble_band` 區塊（`enabled`、`name`、`address`、`danger_repeat_sec`）；畫面右下顯示 `BAND ON／SEARCH`。
+- ESP32-C3 韌體在 `esp32/dms_vibration_band/`：馬達 GPIO3、無源蜂鳴器 GPIO4，Arduino-ESP32 core 4.x。特徵值權限須與屬性一致（只寫入時用 `BLEPermission::WriteOpen`），否則特徵值會被拒絕註冊。
+- 板端需先安裝：`sudo apt-get install -y python3-bleak`；單獨測試：`sudo python3 ble_band.py --level 2`。
+
 ### 2026-10-12：本機 AP、瀏覽器串流與編碼器修正
 
 - 改由 K230 自行建立 Wi-Fi 熱點，不再依賴外部 Wi-Fi。

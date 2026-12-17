@@ -10,6 +10,12 @@
   "camera_idle_sec": 180,
   "camera_shutdown_countdown_sec": 5,
   "orientation_stable_sec": 0.75,
+  "ble_band": {
+    "enabled": true,
+    "name": "CyberCAM-DMS-Band",
+    "address": null,
+    "danger_repeat_sec": 3.0
+  },
   "rtsp": {
     "enabled": false,
     "codec": "h265",
