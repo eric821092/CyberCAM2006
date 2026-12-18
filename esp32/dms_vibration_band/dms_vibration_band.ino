@@ -6,6 +6,8 @@
 //   0 = 停止   1 = WARNING（提醒）   2 = DANGER（危險）   9 = 測試
 #include <Arduino.h>
 #include <BLE.h>
+#include <Preferences.h>
+#include <esp_system.h>
 
 // ===== 依接線修改 =====
 const int  MOTOR_PIN      = 3;     // 震動馬達（經電晶體/MOS 驅動）
@@ -44,6 +46,51 @@ BLEServer server;
 BLEService svc;
 BLECharacteristic cmdChr;
 
+// ===== 電池供電診斷：每次開機記錄重開原因與最長運行秒數，接回 USB 後由序列埠讀取 =====
+Preferences diag;
+// 開機進度存在 RTC 記憶體，欠壓重開後仍保留，用來判斷卡在哪一步
+RTC_NOINIT_ATTR uint32_t bootStage;
+RTC_NOINIT_ATTR uint32_t bootStageMagic;
+void stage(uint32_t n) { bootStage = n; bootStageMagic = 0xB00757A6; }
+uint32_t lastUptimeSave = 0;
+
+void diagBoot() {
+  diag.begin("diag", false);
+  uint32_t boots = diag.getUInt("boots", 0) + 1;
+  diag.putUInt("boots", boots);
+  // 保存最近 8 次的重開原因（1=上電 3=軟體 4=例外 6/7=看門狗 9=欠壓 brownout）
+  char key[4];
+  snprintf(key, sizeof(key), "r%u", (unsigned)(boots % 8));
+  diag.putUChar(key, (uint8_t)esp_reset_reason());
+  snprintf(key, sizeof(key), "u%u", (unsigned)(boots % 8));
+  diag.putUInt(key, 0);
+  snprintf(key, sizeof(key), "s%u", (unsigned)((boots + 7) % 8));  // 上一次開機走到哪一步
+  diag.putUChar(key, bootStageMagic == 0xB00757A6 ? (uint8_t)bootStage : 0);
+  stage(1);
+}
+
+void diagUptime() {
+  if (millis() - lastUptimeSave < 5000) return;
+  lastUptimeSave = millis();
+  uint32_t boots = diag.getUInt("boots", 0);
+  char key[4];
+  snprintf(key, sizeof(key), "u%u", (unsigned)(boots % 8));
+  diag.putUInt(key, millis() / 1000);
+}
+
+void diagPrint() {
+  uint32_t boots = diag.getUInt("boots", 0);
+  Serial.printf("DIAG boots=%u\n", (unsigned)boots);
+  for (uint32_t i = boots > 7 ? boots - 7 : 1; i <= boots; i++) {
+    char rk[4], uk[4], sk[4];
+    snprintf(rk, sizeof(rk), "r%u", (unsigned)(i % 8));
+    snprintf(uk, sizeof(uk), "u%u", (unsigned)(i % 8));
+    snprintf(sk, sizeof(sk), "s%u", (unsigned)(i % 8));
+    Serial.printf("DIAG boot#%u reason=%u uptime>=%us stage=%u\n", (unsigned)i,
+                  diag.getUChar(rk, 0), (unsigned)diag.getUInt(uk, 0), diag.getUChar(sk, 0));
+  }
+}
+
 volatile int pendingCmd = -1;     // 來自 BLE 回呼，於 loop 處理
 volatile bool pendingConnect = false, pendingDisconnect = false;
 
@@ -77,13 +124,22 @@ void tick() {
 #define PLAY(p, f) play(p, sizeof(p) / sizeof(p[0]), f)
 
 void setup() {
+  // 電池供電時開機電流較大會觸發欠壓重開（記錄 reason=9）：
+  // 降 CPU 時脈、等電源穩定後再啟動藍牙，並降低發射功率以減少尖峰電流。
+  setCpuFrequencyMhz(80);
   Serial.begin(115200);
+  Serial.setTxTimeoutMs(0);  // 電池供電、沒接 USB 時，序列輸出不可卡住主程式
+  diagBoot();                // stage 1
+  delay(300);
+  stage(2);
   pinMode(MOTOR_PIN, OUTPUT);
   if (PASSIVE_BUZZER) ledcAttach(BUZZER_PIN, BEEP_FREQ, 8);
   else pinMode(BUZZER_PIN, OUTPUT);
   outputs(false);
 
   BLE.begin(DEVICE_NAME);
+  BLE.setPower(0);  // 0 dBm，車內距離足夠
+  stage(3);
   server = BLE.createServer();
   server.onConnect([](BLEServer, const BLEConnInfo &) { pendingConnect = true; });
   server.onDisconnect([](BLEServer, const BLEConnInfo &, uint8_t) { pendingDisconnect = true; });
@@ -101,7 +157,15 @@ void setup() {
   adv.addServiceUUID(SERVICE_UUID);
   adv.start();
   Serial.println("廣播中：CyberCAM-DMS-Band");
-  PLAY(CONNECT_PATTERN, BEEP_FREQ);
+  stage(4);
+  // 開機提示只用蜂鳴器，不啟動馬達，避免電池供電時馬達突波造成欠壓重開
+  for (int i = 0; i < 2; i++) {
+    if (PASSIVE_BUZZER) ledcWriteTone(BUZZER_PIN, BEEP_FREQ); else digitalWrite(BUZZER_PIN, HIGH);
+    delay(80);
+    if (PASSIVE_BUZZER) ledcWriteTone(BUZZER_PIN, 0); else digitalWrite(BUZZER_PIN, LOW);
+    delay(80);
+  }
+  stage(5);
 }
 
 void loop() {
@@ -121,5 +185,7 @@ void loop() {
     else PLAY(TEST_PATTERN, BEEP_FREQ);
   }
   tick();
+  diagUptime();
+  if (Serial.available() && Serial.read() == 'd') diagPrint();
   delay(5);
 }
